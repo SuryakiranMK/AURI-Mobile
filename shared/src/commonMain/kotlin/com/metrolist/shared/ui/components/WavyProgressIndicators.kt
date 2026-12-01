@@ -75,7 +75,7 @@ fun LoadingScreen(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        ContainedLoadingIndicator(label = label)
+        AuriLoadingIndicator(label = label)
     }
 }
 
