@@ -377,9 +377,7 @@ class PlayerViewModel(
                 snapshotFlow { Settings.shared.playerBackgroundStyle },
             ) { (id, thumbnail), style ->
                 id to
-                    thumbnail.takeIf {
-                        style == PlayerBackgroundStyle.GRADIENT || style == PlayerBackgroundStyle.ANIMATED_GRADIENT
-                    }
+                    thumbnail.takeUnless { style == PlayerBackgroundStyle.BLURRED_ARTWORK }
             }.distinctUntilChanged().collectLatestWhileVisible(artworkVisible) { (id, thumbnail) ->
                 extractColors(id, thumbnail)
             }

@@ -54,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -873,14 +874,14 @@ internal fun MiniPlayerCard(
                 showVideo = showVideo,
             )
 
-            if (!isModern && !useDesktopLayout) {
+            if (!useDesktopLayout) {
                 val progressColor = MaterialTheme.colorScheme.primary
                 Box(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.dp)
+                            .height(2.5.dp)
                             .graphicsLayer()
                             .background(contentColor.copy(alpha = 0.08f))
                             .drawBehind {
@@ -1075,21 +1076,17 @@ private fun ModernMiniPlayerContent(
                 .fillMaxSize()
                 .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
-        PlayButtonWithProgress(
+        RotatingVinylDisk(
             isPlaying = isPlaying,
+            isListenTogetherGuest = isListenTogetherGuest,
+            isMuted = isMuted,
             isLoading = isPlaybackLoading,
-            progress = progress,
             thumbnailUrl = artworkUrl,
             nextThumbnailUrl = nextArtworkUrl,
             artworkCrossfadeProgress = artworkCrossfadeProgress,
             videoPlayer = videoPlayer,
             showVideo = showVideo,
-            isListenTogetherGuest = isListenTogetherGuest,
-            isMuted = isMuted,
-            primaryColor = primaryColor,
-            outlineColor = buttonBorderColor,
             onClick = onTogglePlayPause,
-            arcAlpha = arcAlpha,
         )
 
         Spacer(modifier = Modifier.width(14.dp))
@@ -1290,21 +1287,18 @@ private fun VintageMiniPlayerContent(
 }
 
 @Composable
-private fun PlayButtonWithProgress(
+private fun RotatingVinylDisk(
     isPlaying: Boolean,
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     isLoading: Boolean,
-    progress: () -> Float,
     thumbnailUrl: String?,
     nextThumbnailUrl: String?,
     artworkCrossfadeProgress: () -> Float,
-    primaryColor: Color,
-    outlineColor: Color,
     onClick: () -> Unit,
-    arcAlpha: State<Float>,
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val actionLabel =
         stringResource(
@@ -1315,83 +1309,140 @@ private fun PlayButtonWithProgress(
                 else -> Res.string.play
             },
         )
-    val trackColor = outlineColor.copy(alpha = 0.2f)
-    val strokeWidth = 3.dp
+
+    var rotationAngle by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(isPlaying) {
+        if (isPlaying) {
+            var lastTime = withFrameNanos { it }
+            while (true) {
+                withFrameNanos { now ->
+                    val dt = (now - lastTime) / 1_000_000_000f
+                    lastTime = now
+                    rotationAngle = (rotationAngle + dt * 60f) % 360f
+                }
+            }
+        }
+    }
 
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-            Modifier
+            modifier
                 .size(MiniPlayerProgressDiameter)
-                .graphicsLayer()
-                .drawWithContent {
-                    drawContent()
-                    val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
-                    val diameter = size.minDimension
-                    val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-
-                    drawArc(
-                        color = trackColor.copy(alpha = trackColor.alpha * arcAlpha.value),
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
-                    drawArc(
-                        color = primaryColor.copy(alpha = primaryColor.alpha * arcAlpha.value),
-                        startAngle = -90f,
-                        sweepAngle = 360f * progress().coerceIn(0f, 1f),
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
-                },
+                .testTag("mini_player_play")
+                .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
+                .semantics { contentDescription = actionLabel }
+                .clickable(role = Role.Button, onClick = onClick),
     ) {
+        // Rotating Vinyl Disk
         Box(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(40.dp)
+                    .size(MiniPlayerProgressDiameter)
+                    .graphicsLayer { rotationZ = rotationAngle }
                     .clip(CircleShape)
-                    .testTag("mini_player_play")
-                    .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
-                    .semantics { contentDescription = actionLabel }
-                    .clickable(role = Role.Button, onClick = onClick),
-        ) {
-            if (showVideo) {
-                MusicVideoSurface(
-                    player = videoPlayer,
-                    artworkUrl = thumbnailUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 18.dp,
-                    fillContainer = true,
-                )
-            } else {
-                CrossfadeArtwork(
-                    currentUrl = thumbnailUrl,
-                    nextUrl = nextThumbnailUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+                    .drawBehind {
+                        // Deep vinyl black background
+                        drawCircle(color = Color(0xFF101012))
 
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), CircleShape),
-                )
-                ContainedLoadingIndicator(Modifier.size(32.dp))
-            } else if (isListenTogetherGuest || !isPlaying) {
+                        // Conic / sweep specular sheen representing light reflection across vinyl grooves
+                        val sheenBrush =
+                            Brush.sweepGradient(
+                                0.00f to Color(0xFF101012),
+                                0.22f to Color(0x30FFFFFF),
+                                0.45f to Color(0xFF101012),
+                                0.72f to Color(0x30FFFFFF),
+                                1.00f to Color(0xFF101012),
+                            )
+                        drawCircle(brush = sheenBrush)
+
+                        val centerOffset = Offset(size.width / 2f, size.height / 2f)
+                        val maxRadius = size.minDimension / 2f
+
+                        // Concentric vinyl grooves
+                        val grooveColor1 = Color(0x28FFFFFF)
+                        val grooveColor2 = Color(0x18FFFFFF)
+                        val grooveRatios = floatArrayOf(0.56f, 0.63f, 0.70f, 0.77f, 0.84f, 0.91f)
+                        grooveRatios.forEachIndexed { i, ratio ->
+                            drawCircle(
+                                color = if (i % 2 == 0) grooveColor1 else grooveColor2,
+                                radius = maxRadius * ratio,
+                                center = centerOffset,
+                                style = Stroke(width = 0.8f),
+                            )
+                        }
+
+                        // Outer vinyl rim
+                        drawCircle(
+                            color = Color(0x40FFFFFF),
+                            radius = maxRadius - 1f,
+                            center = centerOffset,
+                            style = Stroke(width = 1.2f),
+                        )
+                    },
+        ) {
+            // Circular center label (Album Art)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .border(0.75.dp, Color(0x55FFFFFF), CircleShape),
+            ) {
+                if (showVideo) {
+                    MusicVideoSurface(
+                        player = videoPlayer,
+                        artworkUrl = thumbnailUrl,
+                        modifier = Modifier.fillMaxSize(),
+                        cornerRadius = 12.dp,
+                        fillContainer = true,
+                    )
+                } else {
+                    CrossfadeArtwork(
+                        currentUrl = thumbnailUrl,
+                        nextUrl = nextThumbnailUrl,
+                        progress = artworkCrossfadeProgress,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                // Center spindle hole
                 Box(
                     modifier =
                         Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f), CircleShape),
+                            .size(5.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF0A0A0A))
+                            .border(0.5.dp, Color(0x88FFFFFF), CircleShape),
                 )
+            }
+        }
+
+        // Overlay status indicator: loading or paused/muted
+        if (isLoading) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(MiniPlayerProgressDiameter)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.45f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                ContainedLoadingIndicator(Modifier.size(24.dp))
+            }
+        } else if (isListenTogetherGuest || !isPlaying) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(MiniPlayerProgressDiameter)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.35f)),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     imageVector =
                         if (isListenTogetherGuest) {

@@ -611,12 +611,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         val playerBackgroundChoices =
             buildList {
                 add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))
-                add(SettingsChoice(PlayerBackgroundStyle.SOLID.name, stringResource(Res.string.settings_solid)))
+
                 add(SettingsChoice(PlayerBackgroundStyle.GRADIENT.name, stringResource(Res.string.gradient)))
-                add(SettingsChoice(PlayerBackgroundStyle.ANIMATED_GRADIENT.name, stringResource(Res.string.animated_gradient)))
-                add(SettingsChoice(PlayerBackgroundStyle.LIQUID.name, stringResource(Res.string.liquid)))
+                if (host.platform != SettingsPlatform.ANDROID) {
+                    add(SettingsChoice(PlayerBackgroundStyle.SOLID.name, stringResource(Res.string.settings_solid)))
+                    add(SettingsChoice(PlayerBackgroundStyle.ANIMATED_GRADIENT.name, stringResource(Res.string.animated_gradient)))
+                    add(SettingsChoice(PlayerBackgroundStyle.LIQUID.name, stringResource(Res.string.liquid)))
+                }
             }
-        val selectedBackground = settings.playerBackgroundStyle
+        val selectedBackground =
+            settings.playerBackgroundStyle.takeIf { style -> playerBackgroundChoices.any { it.id == style.name } }
+                ?: PlayerBackgroundStyle.GRADIENT
         val selectedSliderStyle =
             when (settings.sliderStyle) {
                 SliderStyle.LINEAR -> SliderStyle.SLIM
@@ -685,7 +690,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             group("background", stringResource(Res.string.background)) {
                 choice(
                     id = "playerBackground",
-                    title = stringResource(Res.string.player_background_style),
+                    title =
+                        stringResource(
+                            if (host.platform ==
+                                SettingsPlatform.ANDROID
+                            ) {
+                                Res.string.player_artwork_background_new
+                            } else {
+                                Res.string.player_background_style
+                            },
+                        ),
                     valueLabel = playerBackgroundChoices.first { it.id == selectedBackground.name }.label,
                     choices = playerBackgroundChoices,
                     selectedChoiceId = selectedBackground.name,
@@ -893,7 +907,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 if (settings.miniPlayerType != MiniPlayerType.EXPRESSIVE) {
                     choice(
                         id = "miniPlayerBackground",
-                        title = stringResource(Res.string.player_background_style),
+                        title =
+                            stringResource(
+                                if (host.platform ==
+                                    SettingsPlatform.ANDROID
+                                ) {
+                                    Res.string.player_artwork_background_new
+                                } else {
+                                    Res.string.player_background_style
+                                },
+                            ),
                         valueLabel = miniPlayerBackgroundChoices.first { it.id == selectedMiniPlayerBackground }.label,
                         choices = miniPlayerBackgroundChoices,
                         selectedChoiceId = selectedMiniPlayerBackground,

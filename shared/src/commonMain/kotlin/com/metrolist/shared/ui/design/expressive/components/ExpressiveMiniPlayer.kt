@@ -86,6 +86,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.PlayerSheetSurface
+import com.metrolist.shared.ui.components.RotatingVinylDisk
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.currentSongArtworkShape
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -224,74 +225,15 @@ fun ExpressiveMiniPlayer(
                 modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
-                val artworkSize = if (showProgress) ExpressiveMiniPlayerRingedArtworkSize else 44.dp
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(44.dp),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .size(artworkSize)
-                                .graphicsLayer { rotationZ = artworkShapeRotation }
-                                .clip(artworkShape)
-                                .then(
-                                    if (settings.expressiveMiniPlayerArtworkPlayback) {
-                                        Modifier
-                                            .tvFocusHighlight(artworkShape, scale = 1f)
-                                            .clickable(
-                                                enabled = playbackEnabled,
-                                                role = Role.Button,
-                                                onClickLabel = playLabel,
-                                                onClick = onTogglePlay,
-                                            ).semantics { contentDescription = playLabel }
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer { rotationZ = -artworkShapeRotation },
-                        ) {
-                            AsyncImage(
-                                url = song.previewThumbnailUrl,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                            )
-                            // Darkens the artwork only behind the white loading indicator.
-                            if (showProgress && isLoading && active) {
-                                Box(
-                                    Modifier
-                                        .fillMaxSize()
-                                        .background(Color.Black.copy(alpha = 0.45f)),
-                                )
-                            }
-                            if (isLoading && active) {
-                                val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
-                                    modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                    color = if (showProgress) Color.White else onContainer,
-                                )
-                            }
-                        }
-                    }
-                    if (showProgress) {
-                        WavyCircularProgressIndicator(
-                            progress = progress,
-                            modifier = Modifier.requiredSize(ExpressiveMiniPlayerProgressRingSize),
-                            color = onContainer,
-                            trackColor = onContainer.copy(alpha = 0.25f),
-                            animate = active && isPlaying && !isLoading,
-                        )
-                    }
-                }
+                RotatingVinylDisk(
+                    isPlaying = isPlaying,
+                    isLoading = isLoading && active,
+                    thumbnailUrl = song.previewThumbnailUrl,
+                    isListenTogetherGuest = false,
+                    isMuted = false,
+                    diameter = 44.dp,
+                    onClick = if (settings.expressiveMiniPlayerArtworkPlayback) onTogglePlay else null,
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Text(

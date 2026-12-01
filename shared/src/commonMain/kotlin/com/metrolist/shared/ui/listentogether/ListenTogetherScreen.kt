@@ -133,6 +133,7 @@ import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.invalid_room_code
 import com.metrolist.shared.generated.resources.join_room
 import com.metrolist.shared.generated.resources.kick_user
+import com.metrolist.shared.generated.resources.leave_room
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.listen_together_add_custom_server
 import com.metrolist.shared.generated.resources.listen_together_add_queue_title
@@ -156,6 +157,7 @@ import com.metrolist.shared.generated.resources.listen_together_disconnected
 import com.metrolist.shared.generated.resources.listen_together_edit_server
 import com.metrolist.shared.generated.resources.listen_together_end_session
 import com.metrolist.shared.generated.resources.listen_together_enter_code_hint
+import com.metrolist.shared.generated.resources.listen_together_enter_code_hint_6
 import com.metrolist.shared.generated.resources.listen_together_enter_code_title
 import com.metrolist.shared.generated.resources.listen_together_entry_subtitle
 import com.metrolist.shared.generated.resources.listen_together_error
@@ -169,6 +171,7 @@ import com.metrolist.shared.generated.resources.listen_together_how_it_works_bul
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
 import com.metrolist.shared.generated.resources.listen_together_join_tab
 import com.metrolist.shared.generated.resources.listen_together_leave
+import com.metrolist.shared.generated.resources.listen_together_listening_as
 import com.metrolist.shared.generated.resources.listen_together_lobby_code
 import com.metrolist.shared.generated.resources.listen_together_log_host_changed
 import com.metrolist.shared.generated.resources.listen_together_log_join_rejected
@@ -189,6 +192,7 @@ import com.metrolist.shared.generated.resources.listen_together_now_playing
 import com.metrolist.shared.generated.resources.listen_together_participants
 import com.metrolist.shared.generated.resources.listen_together_pending_suggestions
 import com.metrolist.shared.generated.resources.listen_together_pending_users
+import com.metrolist.shared.generated.resources.listen_together_playback_synced
 import com.metrolist.shared.generated.resources.listen_together_queue_too_large
 import com.metrolist.shared.generated.resources.listen_together_reconnecting
 import com.metrolist.shared.generated.resources.listen_together_room
@@ -278,7 +282,7 @@ import org.jetbrains.compose.resources.stringResource
 private val ButtonRadius = RoundedCornerShape(100.dp)
 private val GroupShape = RoundedCornerShape(20.dp)
 private val ListenTogetherScreenPadding = 16.dp
-private const val ROOM_CODE_LENGTH = 8
+private const val ROOM_CODE_LENGTH = 6
 private val CompactWidth = 360.dp
 
 private fun isTwoPane(
@@ -336,7 +340,6 @@ fun ListenTogetherScreen(
             pendingJoinRequests = pendingJoinRequests,
             pendingSuggestions = pendingSuggestions,
             onNavigateBack = onNavigateBack,
-            onNavigateToSettings = onNavigateToSettings,
             onCopyText = onCopyText,
             bottomInset = bottomInset,
         )
@@ -344,7 +347,6 @@ fun ListenTogetherScreen(
         ListenTogetherCreateJoinScreen(
             username = username,
             roomCode = roomCode,
-            initialJoinMode = !initialRoomCode.isNullOrBlank(),
             connectionState = connectionState,
             joinRequestPending = joinRequestPending,
             joinRequestSubmitted = joinRequestSubmitted,
@@ -361,24 +363,22 @@ fun ListenTogetherScreen(
             },
             onCreateRoom = {
                 if (username.isBlank()) {
-                    usernameError = usernameRequired
-                } else {
-                    manager.createRoom()
+                    manager.setUsername("Listener")
                 }
+                manager.createRoom()
             },
             onJoinRoom = {
                 if (username.isBlank()) {
-                    usernameError = usernameRequired
-                } else if (roomCode.length == ROOM_CODE_LENGTH) {
+                    manager.setUsername("Listener")
+                }
+                if (roomCode.length >= ROOM_CODE_LENGTH) {
                     manager.joinRoom(roomCode)
                 } else {
                     roomCodeError = invalidRoomCode
                 }
             },
             onNavigateBack = onNavigateBack,
-            onNavigateToSettings = onNavigateToSettings,
             bottomInset = bottomInset,
-            onDebugUpload = onDebugUpload,
         )
     }
 
@@ -880,7 +880,6 @@ fun ListenTogetherLogsScreen(
 private fun ListenTogetherCreateJoinScreen(
     username: String,
     roomCode: String,
-    initialJoinMode: Boolean,
     connectionState: ListenTogetherConnectionState,
     joinRequestPending: Boolean,
     joinRequestSubmitted: Boolean,
@@ -892,15 +891,12 @@ private fun ListenTogetherCreateJoinScreen(
     onCreateRoom: () -> Unit,
     onJoinRoom: () -> Unit,
     onNavigateBack: (() -> Unit)?,
-    onNavigateToSettings: () -> Unit,
     bottomInset: Dp,
-    onDebugUpload: (() -> Unit)?,
 ) {
     val isConnecting =
         connectionState == ListenTogetherConnectionState.CONNECTING ||
             connectionState == ListenTogetherConnectionState.RECONNECTING
     val enabled = !isConnecting && !joinRequestPending
-    var joinMode by remember(initialJoinMode) { mutableStateOf(initialJoinMode) }
     var showUsernameDialog by remember { mutableStateOf(false) }
 
     PopupVisibility(visible = showUsernameDialog) {
@@ -919,7 +915,7 @@ private fun ListenTogetherCreateJoinScreen(
 
     ListenTogetherScaffold(
         onNavigateBack = onNavigateBack,
-        title = "",
+        title = stringResource(Res.string.listen_together),
     ) { paddingValues ->
         BoxWithConstraints(
             modifier =
@@ -929,96 +925,49 @@ private fun ListenTogetherCreateJoinScreen(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
             val twoPane = isTwoPane(maxWidth, maxHeight)
-            val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
-            val compact = paneWidth < CompactWidth
             val listPadding =
                 PaddingValues(
                     start = ListenTogetherScreenPadding,
                     end = ListenTogetherScreenPadding,
-                    top = 8.dp,
+                    top = 12.dp,
                     bottom = 24.dp + bottomInset,
                 )
 
-            val headerItems: LazyListScope.() -> Unit = {
+            val contentItems: LazyListScope.() -> Unit = {
                 item {
-                    HeroHeader(compact = compact, onIconDoubleTap = onDebugUpload)
-                }
-                item {
-                    HostJoinTabs(
-                        joinSelected = joinMode,
-                        onSelectHost = { joinMode = false },
-                        onSelectJoin = { joinMode = true },
+                    UserProfilePill(
+                        username = username,
+                        onEdit = { showUsernameDialog = true },
                     )
                 }
-            }
-            val formItems: LazyListScope.() -> Unit = {
-                if (joinMode) {
-                    item {
-                        TabHeading(
-                            title = stringResource(Res.string.listen_together_enter_code_title),
-                            hint = stringResource(Res.string.listen_together_enter_code_hint),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
-                        )
-                    }
-                    item {
-                        RoomCodeInput(
-                            value = roomCode,
-                            onValueChange = onRoomCodeChange,
-                            error = roomCodeError,
-                            large = true,
-                        )
-                    }
-                    item {
-                        ExpressiveButton(
-                            onClick = onJoinRoom,
-                            enabled = enabled && roomCode.length == ROOM_CODE_LENGTH,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.join_room))
-                        }
-                    }
-                } else {
-                    item {
-                        TabHeading(
-                            title = stringResource(Res.string.listen_together_host_card_title),
-                            hint = stringResource(Res.string.listen_together_host_card_desc),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
-                        )
-                    }
-                    item {
-                        ExpressiveButton(
-                            onClick = onCreateRoom,
-                            enabled = enabled,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.listen_together_create_room_title))
-                        }
-                    }
+                item {
+                    HostRoomCard(
+                        enabled = enabled,
+                        onHost = onCreateRoom,
+                    )
+                }
+                item {
+                    JoinRoomCard(
+                        roomCode = roomCode,
+                        onRoomCodeChange = onRoomCodeChange,
+                        roomCodeError = roomCodeError,
+                        enabled = enabled,
+                        onJoin = onJoinRoom,
+                    )
                 }
                 item {
                     JoinStatusText(connectionState, joinRequestPending, joinRequestSubmitted)
                 }
                 if (joinRequestPending) {
                     item {
-                        TextButton(onClick = onCancelJoin, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                        TextButton(
+                            onClick = onCancelJoin,
+                            modifier = Modifier.fillMaxWidth(),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
                             Text(stringResource(Res.string.cancel))
                         }
                     }
-                }
-                item {
-                    SettingsNavigationCard(onClick = onNavigateToSettings)
                 }
             }
 
@@ -1028,12 +977,49 @@ private fun ListenTogetherCreateJoinScreen(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = listPadding,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { headerItems() }
+                    ) {
+                        item {
+                            UserProfilePill(
+                                username = username,
+                                onEdit = { showUsernameDialog = true },
+                            )
+                        }
+                        item {
+                            HostRoomCard(
+                                enabled = enabled,
+                                onHost = onCreateRoom,
+                            )
+                        }
+                    }
                     DragScrollableColumn(
                         modifier = Modifier.weight(1f).fillMaxHeight().imePadding(),
                         contentPadding = listPadding,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { formItems() }
+                    ) {
+                        item {
+                            JoinRoomCard(
+                                roomCode = roomCode,
+                                onRoomCodeChange = onRoomCodeChange,
+                                roomCodeError = roomCodeError,
+                                enabled = enabled,
+                                onJoin = onJoinRoom,
+                            )
+                        }
+                        item {
+                            JoinStatusText(connectionState, joinRequestPending, joinRequestSubmitted)
+                        }
+                        if (joinRequestPending) {
+                            item {
+                                TextButton(
+                                    onClick = onCancelJoin,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(stringResource(Res.string.cancel))
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
                 DragScrollableColumn(
@@ -1041,8 +1027,7 @@ private fun ListenTogetherCreateJoinScreen(
                     contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    headerItems()
-                    formItems()
+                    contentItems()
                 }
             }
         }
@@ -1050,24 +1035,185 @@ private fun ListenTogetherCreateJoinScreen(
 }
 
 @Composable
-private fun TabHeading(
-    title: String,
-    hint: String,
+private fun UserProfilePill(
+    username: String,
+    onEdit: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    Surface(
+        onClick = onEdit,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Text(
-            text = hint,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = username.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text =
+                        stringResource(
+                            Res.string.listen_together_listening_as,
+                            username.ifBlank { stringResource(Res.string.not_set) },
+                        ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Edit,
+                contentDescription = stringResource(Res.string.edit),
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HostRoomCard(
+    enabled: Boolean,
+    onHost: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Headphones,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(Res.string.listen_together_host_card_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.listen_together_host_card_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            ExpressiveButton(
+                onClick = onHost,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(Res.string.listen_together_create_room_title))
+            }
+        }
+    }
+}
+
+@Composable
+private fun JoinRoomCard(
+    roomCode: String,
+    onRoomCodeChange: (String) -> Unit,
+    roomCodeError: String?,
+    enabled: Boolean,
+    onJoin: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Group,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(Res.string.join_room),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.listen_together_enter_code_hint_6),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            RoomCodeInput(
+                value = roomCode,
+                onValueChange = onRoomCodeChange,
+                error = roomCodeError,
+                large = true,
+                length = ROOM_CODE_LENGTH,
+            )
+
+            ExpressiveButton(
+                onClick = onJoin,
+                enabled = enabled && roomCode.length >= ROOM_CODE_LENGTH,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(Res.string.join_room))
+            }
+        }
     }
 }
 
@@ -1109,55 +1255,6 @@ private fun ExpressiveOutlinedButton(
 }
 
 @Composable
-private fun HeroHeader(
-    compact: Boolean,
-    onIconDoubleTap: (() -> Unit)?,
-) {
-    val cookie = MaterialShapes.Cookie9Sided.toPolygonShape()
-    val currentDoubleTap by rememberUpdatedState(onIconDoubleTap)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.listen_together).replaceFirst(' ', '\n'),
-                style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.ExtraBold,
-                lineHeight = if (compact) 30.sp else 36.sp,
-            )
-            Text(
-                text = stringResource(Res.string.listen_together_entry_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Box(
-            modifier =
-                Modifier
-                    .size(if (compact) 64.dp else 80.dp)
-                    .clip(cookie)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .pointerInput(Unit) {
-                        detectTapGestures(onDoubleTap = { currentDoubleTap?.invoke() })
-                    },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.Outlined.Group,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(if (compact) 32.dp else 40.dp),
-            )
-        }
-    }
-}
-
-@Composable
 private fun ErrorText(message: String) {
     Text(
         text = message,
@@ -1165,79 +1262,6 @@ private fun ErrorText(message: String) {
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
-}
-
-@Composable
-private fun UsernameRow(
-    username: String,
-    error: String?,
-    onEdit: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text =
-                            username
-                                .firstOrNull()
-                                ?.uppercaseChar()
-                                ?.toString()
-                                .orEmpty(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = username.ifBlank { stringResource(Res.string.not_set) },
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(Res.string.username),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onEdit,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.Edit,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize),
-                    )
-                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(
-                        text = stringResource(Res.string.edit),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-        }
-        error?.let { ErrorText(it) }
-    }
 }
 
 @Composable
@@ -1272,75 +1296,6 @@ private fun JoinStatusText(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-    }
-}
-
-@Composable
-private fun HostJoinTabs(
-    joinSelected: Boolean,
-    onSelectHost: () -> Unit,
-    onSelectJoin: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ExpressiveTab(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        modifier =
-            modifier
-                .heightIn(
-                    min = ButtonDefaults.MediumContainerHeight,
-                ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-            maxLines = 1,
-        )
     }
 }
 
@@ -1487,9 +1442,9 @@ private fun ListenTogetherRoomScreen(
     pendingJoinRequests: List<ListenTogetherJoinRequest>,
     pendingSuggestions: List<ListenTogetherSuggestion>,
     onNavigateBack: (() -> Unit)?,
-    onNavigateToSettings: () -> Unit,
     onCopyText: (label: String, text: String) -> Unit,
     bottomInset: Dp,
+    onNavigateToSettings: () -> Unit = {},
 ) {
     val isHost = listenTogetherControls(Settings.shared.listenTogetherEnabled, role, inRoom = true).canModerate
     val authenticated by manager.roomAuthenticated.collectAsState()
@@ -1499,14 +1454,6 @@ private fun ListenTogetherRoomScreen(
     val copyCodeLabel = stringResource(Res.string.listen_together_copy_code)
     val hostLabel = stringResource(Res.string.listen_together_host)
     val users = roomState.users.ifEmpty { listOf(UserInfo(roomState.hostId, hostLabel, true)) }
-    val status =
-        when (connectionState) {
-            ListenTogetherConnectionState.CONNECTING -> stringResource(Res.string.scrobble_connecting)
-            ListenTogetherConnectionState.RECONNECTING -> stringResource(Res.string.listen_together_reconnecting)
-            ListenTogetherConnectionState.ERROR -> stringResource(Res.string.listen_together_error)
-            ListenTogetherConnectionState.DISCONNECTED -> stringResource(Res.string.listen_together_disconnected)
-            else -> stringResource(Res.string.listen_together_connected)
-        }
 
     ListenTogetherScaffold(
         onNavigateBack = onNavigateBack,
@@ -1571,7 +1518,7 @@ private fun ListenTogetherRoomScreen(
                 PaddingValues(
                     start = ListenTogetherScreenPadding,
                     end = ListenTogetherScreenPadding,
-                    top = 8.dp,
+                    top = 12.dp,
                     bottom = 24.dp + bottomInset,
                 )
 
@@ -1583,31 +1530,45 @@ private fun ListenTogetherRoomScreen(
                     )
                 }
             }
+            val syncItems: LazyListScope.() -> Unit = {
+                item {
+                    PlaybackSyncStatusCard(
+                        connectionState = connectionState,
+                        currentTrack = roomState.currentTrack?.takeIf { it.id != failedTrack?.id },
+                        positionMs = roomState.position,
+                        onRetry = manager::retryConnection,
+                    )
+                }
+                submittedSuggestions.forEach { (id, track) ->
+                    item(key = id) {
+                        Column {
+                            Text(track.title, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(Res.string.listen_together_suggestion_waiting))
+                        }
+                    }
+                }
+                failedTrack?.let { track ->
+                    item {
+                        Column {
+                            Text(track.title, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(Res.string.listen_together_track_load_failed))
+                            TextButton(onClick = manager::retryRoomTrack, enabled = authenticated, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.retry))
+                            }
+                        }
+                    }
+                }
+            }
             val peopleItems: LazyListScope.() -> Unit = {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SectionTitle(stringResource(Res.string.listen_together_participants))
-                            Text(
-                                status,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
-                        ConnectedUsersCard(
-                            users = users,
-                            hostId = roomState.hostId,
-                            isHost = isHost,
-                            currentUserId = manager.userId.collectAsState().value,
-                            onKick = manager::kickUser,
-                            onBlock = manager::blockUser,
-                        )
-                    }
+                    ConnectedUsersSection(
+                        users = users,
+                        hostId = roomState.hostId,
+                        isHost = isHost,
+                        currentUserId = manager.userId.collectAsState().value,
+                        onKick = manager::kickUser,
+                        onBlock = manager::blockUser,
+                    )
                 }
                 if (isHost && pendingJoinRequests.isNotEmpty()) {
                     item {
@@ -1646,52 +1607,12 @@ private fun ListenTogetherRoomScreen(
                     }
                 }
             }
-            val playerItems: LazyListScope.() -> Unit = {
-                if (connectionState == ListenTogetherConnectionState.ERROR) {
-                    item {
-                        Column {
-                            if (!isHost) Text(stringResource(Res.string.listen_together_connection_lost_guest))
-                            TextButton(
-                                onClick = manager::retryConnection,
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(Res.string.retry)) }
-                        }
-                    }
-                }
-                submittedSuggestions.forEach { (id, track) ->
-                    item(key = id) {
-                        Column {
-                            Text(track.title, style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(Res.string.listen_together_suggestion_waiting))
-                        }
-                    }
-                }
-                failedTrack?.let { track ->
-                    item {
-                        Column {
-                            Text(track.title, style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(Res.string.listen_together_track_load_failed))
-                            TextButton(onClick = manager::retryRoomTrack, enabled = authenticated, shapes = ButtonDefaults.shapes()) {
-                                Text(stringResource(Res.string.retry))
-                            }
-                        }
-                    }
-                }
-                roomState.currentTrack?.takeIf { it.id != failedTrack?.id }?.let { track ->
-                    item {
-                        NowPlayingCard(track = track, positionMs = roomState.position)
-                    }
-                }
+            val leaveItems: LazyListScope.() -> Unit = {
                 item {
                     LeaveRoomButton(
                         isHost = isHost,
                         onClick = manager::leaveRoom,
                     )
-                }
-            }
-            val settingsItems: LazyListScope.() -> Unit = {
-                item {
-                    SettingsNavigationCard(onClick = onNavigateToSettings)
                 }
             }
 
@@ -1703,7 +1624,8 @@ private fun ListenTogetherRoomScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         codeItems()
-                        playerItems()
+                        syncItems()
+                        leaveItems()
                     }
                     DragScrollableColumn(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -1711,7 +1633,6 @@ private fun ListenTogetherRoomScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         peopleItems()
-                        settingsItems()
                     }
                 }
             } else {
@@ -1721,9 +1642,9 @@ private fun ListenTogetherRoomScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     codeItems()
+                    syncItems()
                     peopleItems()
-                    playerItems()
-                    settingsItems()
+                    leaveItems()
                 }
             }
         }
@@ -1731,59 +1652,159 @@ private fun ListenTogetherRoomScreen(
 }
 
 @Composable
-private fun NowPlayingCard(
-    track: TrackInfo,
+private fun PlaybackSyncStatusCard(
+    connectionState: ListenTogetherConnectionState,
+    currentTrack: TrackInfo?,
     positionMs: Long,
+    onRetry: () -> Unit,
 ) {
-    val progress = if (track.duration > 0) (positionMs.toFloat() / track.duration).coerceIn(0f, 1f) else 0f
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(Res.string.listen_together_now_playing),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = track.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = track.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.outlineVariant),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Sync,
+                        contentDescription = null,
+                        tint =
+                            if (connectionState == ListenTogetherConnectionState.CONNECTED) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text =
+                            when (connectionState) {
+                                ListenTogetherConnectionState.CONNECTING -> stringResource(Res.string.scrobble_connecting)
+                                ListenTogetherConnectionState.RECONNECTING -> stringResource(Res.string.listen_together_reconnecting)
+                                ListenTogetherConnectionState.ERROR -> stringResource(Res.string.listen_together_error)
+                                ListenTogetherConnectionState.DISCONNECTED -> stringResource(Res.string.listen_together_disconnected)
+                                else -> stringResource(Res.string.listen_together_playback_synced)
+                            },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+
                 Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth(progress)
-                            .fillMaxHeight()
+                            .size(10.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(
+                                if (connectionState == ListenTogetherConnectionState.CONNECTED) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            ),
                 )
             }
+
+            if (currentTrack != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = currentTrack.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = currentTrack.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val progress =
+                        if (currentTrack.duration > 0) {
+                            (positionMs.toFloat() / currentTrack.duration).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth(progress)
+                                    .fillMaxHeight()
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary),
+                        )
+                    }
+                }
+            }
+
+            if (connectionState == ListenTogetherConnectionState.ERROR) {
+                TextButton(
+                    onClick = onRetry,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text(stringResource(Res.string.retry))
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun ConnectedUsersSection(
+    users: List<UserInfo>,
+    hostId: String,
+    isHost: Boolean,
+    currentUserId: String?,
+    onKick: (String) -> Unit,
+    onBlock: (UserInfo) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionTitle(stringResource(Res.string.listen_together_participants))
+            Text(
+                text = "${users.size}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        ConnectedUsersCard(
+            users = users,
+            hostId = hostId,
+            isHost = isHost,
+            currentUserId = currentUserId,
+            onKick = onKick,
+            onBlock = onBlock,
+        )
     }
 }
 
@@ -1798,7 +1819,7 @@ private fun LeaveRoomButton(
     ) {
         ExpressiveButton(
             onClick = onClick,
-            modifier = Modifier.widthIn(min = 200.dp),
+            modifier = Modifier.fillMaxWidth(),
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -1808,12 +1829,12 @@ private fun LeaveRoomButton(
             Icon(
                 imageVector = MetrolistIcons.AutoMirrored.Outlined.Logout,
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             Text(
-                text = stringResource(if (isHost) Res.string.listen_together_end_session else Res.string.listen_together_leave),
-                maxLines = 2,
+                text = stringResource(if (isHost) Res.string.listen_together_end_session else Res.string.leave_room),
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -1859,67 +1880,43 @@ private fun ListenTogetherScaffold(
 }
 
 @Composable
-private fun SettingsNavigationCard(onClick: () -> Unit) {
-    SettingsSubScreenGroup(
-        items =
-            listOf(
-                SettingsSubScreenItem(
-                    title = stringResource(Res.string.settings),
-                    description = stringResource(Res.string.listen_together_settings_description),
-                    leadingContent = {
-                        Icon(
-                            imageVector = MetrolistIcons.Outlined.Settings,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    trailingContent = {
-                        Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    onClick = onClick,
-                ),
-            ),
-        horizontalPadding = 0.dp,
-    )
-}
-
-@Composable
 private fun RoomCodeCard(
     roomCode: String,
     onCopyCode: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 stringResource(Res.string.listen_together_room_code),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = roomCode.chunked(4).joinToString(" "),
-                style = MaterialTheme.typography.headlineLarge,
+                text = roomCode,
+                style = MaterialTheme.typography.displaySmall,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 3.sp,
+                letterSpacing = 4.sp,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 softWrap = false,
             )
             ExpressiveOutlinedButton(onClick = onCopyCode) {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.ContentCopy,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(Res.string.listen_together_copy_code))
             }
         }

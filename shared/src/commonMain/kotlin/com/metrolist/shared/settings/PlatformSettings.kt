@@ -73,3 +73,5 @@ internal fun KmpSettings.removeExisting(vararg keys: String) {
     val existing = keys.filterTo(mutableSetOf(), ::hasKey)
     if (existing.isNotEmpty()) applyBatch(emptyList(), existing)
 }
+
+internal expect fun defaultPlayerSliderStyle(): SliderStyle

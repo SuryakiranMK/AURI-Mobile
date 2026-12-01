@@ -503,10 +503,24 @@ object MetrolistIconsFilled {
         )
     }
 
+    val Bookmark: ImageVector by lazy {
+        materialSymbol(
+            name = "Filled.Bookmark",
+            pathData = "M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Z",
+        )
+    }
+
     val ThumbDown: ImageVector by lazy {
         materialSymbol(
             name = "Filled.ThumbDown",
             pathData = "M240-840h400v520L360-40l-50-50q-7-7-11.5-19t-4.5-23v-14l44-174H120q-32 0-56-24t-24-56v-80q0-7 1.5-15t4.5-15l120-282q9-20 30-34t44-14Zm480 520v-520h160v520H720Z",
+        )
+    }
+
+    val ThumbUp: ImageVector by lazy {
+        materialSymbol(
+            name = "Filled.ThumbUp",
+            pathData = "M720-120H320v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h320q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L796-162q-9 20-30 34t-46 14ZM80-640v520h160v-520H80Z",
         )
     }
 

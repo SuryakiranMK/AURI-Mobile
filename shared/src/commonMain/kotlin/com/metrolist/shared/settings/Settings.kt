@@ -391,8 +391,8 @@ class Settings(
     val isPlayerCastButtonVisible: Boolean
         get() = false
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
-    var sliderStyle by preference(SliderStyle.DEFAULT)
-    var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
+    var sliderStyle by preference(defaultPlayerSliderStyle())
+    var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, if (defaultPlayerSliderStyle() == SliderStyle.SLIM) 3f else 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
     var playbackPitch by preference(PlaybackPitchKey, 1f)
     private var tempoPitchPresetsJson by preference(TempoPitchPresetsJsonKey, "[]")
