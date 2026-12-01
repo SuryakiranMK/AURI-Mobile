@@ -39,7 +39,6 @@ import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.subtitles
-import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -136,14 +135,6 @@ actual fun PlayerConnectedButtonGroup(
                     contentDescription = stringResource(Res.string.device_connect_title),
                     onClick = it,
                     checked = isDeviceConnectActive,
-                )
-            },
-            onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Filled.Movie,
-                    contentDescription = stringResource(Res.string.video_viewer),
-                    onClick = it,
-                    checked = isVideoActive,
                 )
             },
             onSubtitleClick?.let {

@@ -192,6 +192,7 @@ import com.metrolist.android.ui.component.TabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
 import com.metrolist.android.ui.components.AccountMenu
+import com.metrolist.android.ui.components.AuriBrandWave
 import com.metrolist.android.ui.components.DesktopCaptionBar
 import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
 import com.metrolist.android.ui.components.MiniPlayer
@@ -200,7 +201,6 @@ import com.metrolist.android.ui.components.calculateNavigationContentInset
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
-import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.player.PictureInPictureHelper
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
@@ -222,7 +222,6 @@ import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
-import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.ListenTogetherBlockedUsersScreen
@@ -265,6 +264,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -368,7 +368,6 @@ import com.metrolist.shared.ui.navigation.withPointerInput
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
-import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
@@ -1394,27 +1393,15 @@ fun MetrolistApp(
                         }
                     }
 
-                    val isPlayerConnected by playerConnection.isConnected.collectAsState()
-                    val videoPlayer = if (isPlayerConnected) playerConnection.videoPlayer else null
-                    val playbackResource by playerConnection.currentPlaybackResource.collectAsState()
-                    val isVideoModeActive = false
-                    val isVideoViewerVisible by playerConnection.isVideoViewerVisible.collectAsState()
                     val activity = remember(context) { context.findActivity() }
-                    val videoSize = videoPlayer?.videoSize
-                    val hasVideo =
-                        shouldShowMusicVideoSurface(
-                            isVideoModeActive = isVideoModeActive,
-                            isVideoViewerVisible = isVideoViewerVisible,
-                            hasVideo = playbackResource?.hasVideo == true,
-                        )
 
-                    LaunchedEffect(isInPipMode, isPlaying, videoSize, hasVideo) {
+                    LaunchedEffect(isInPipMode, isPlaying) {
                         if (activity != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             PictureInPictureHelper.updatePictureInPictureParams(
                                 activity = activity,
                                 isPlaying = isPlaying,
-                                videoSize = videoSize,
-                                hasVideo = hasVideo,
+                                videoSize = null,
+                                hasVideo = false,
                             )
                         }
                     }
@@ -1525,23 +1512,17 @@ fun MetrolistApp(
                                                         ) {
                                                             Image(
                                                                 painter = painterResource(id = R.drawable.ic_auri_brand),
-                                                                contentDescription = "AURI",
+                                                                contentDescription = stringResource(Res.string.app_name),
                                                                 modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)),
                                                             )
                                                             Text(
-                                                                text = "AURI",
+                                                                text = stringResource(Res.string.app_name).uppercase(),
                                                                 color = Color.White,
                                                                 fontSize = 22.sp,
                                                                 fontWeight = FontWeight.Black,
                                                                 letterSpacing = 1.sp,
                                                             )
-                                                            Text(
-                                                                text = "MOBILE",
-                                                                color = Color(0xFFA78BFA),
-                                                                fontSize = 11.sp,
-                                                                fontWeight = FontWeight.Bold,
-                                                                letterSpacing = 2.sp,
-                                                            )
+                                                            AuriBrandWave(isPlaying = isPlaying, color = Color(0xFFA78BFA))
                                                         }
                                                     } else {
                                                         AppTitleWithUpdateWarning(
@@ -2084,25 +2065,12 @@ fun MetrolistApp(
                                     .background(Color.Black),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (hasVideo && videoPlayer != null) {
-                                MusicVideoSurface(
-                                    player = videoPlayer,
-                                    artworkUrl = currentSong?.thumbnail,
-                                    modifier = Modifier.fillMaxSize(),
-                                    fillContainer = true,
-                                    useSurfaceView = true,
-                                    showControls = false,
-                                    isPip = true,
-                                    cornerRadius = 0.dp,
-                                )
-                            } else {
-                                AsyncImage(
-                                    url = currentSong?.thumbnail,
-                                    contentDescription = currentSong?.title,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
+                            AsyncImage(
+                                url = currentSong?.thumbnail,
+                                contentDescription = currentSong?.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                         }
                     }
                 }
@@ -2549,7 +2517,6 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
-                onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -2903,10 +2870,6 @@ fun getEntryProvider(
                     navigator.navigate(Screen.StatisticsDetail(detail, period, dateRange, mode))
                 },
             )
-        }
-
-        entry<Screen.Wrapped>(metadata = navTabMetadata) {
-            AndroidWrappedScreen(onBack = { navigator.goBack() })
         }
 
         entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->
