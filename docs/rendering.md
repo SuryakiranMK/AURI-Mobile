@@ -28,6 +28,8 @@ Only one refresh runs per destination key. Waiting requests check the repaired c
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
+The phone player and mini-player use AURI's rotating, breathing arc while playback loads. The song details have more space above the action pills, and the queue handle is separated from the mix title.
+
 ## Android artwork blur
 
 `supportsNativeBlur()` reports RenderEffect support from API 31. Compose blur modifiers do not blur on API 30 or lower, including Android 10, API 29. Artwork backgrounds use the expanded player's `BlurredArtworkBackground` fallback there. API 31 and 32 retain native blur; API 33 and newer retain the existing artwork shader and progressive blur shaders.

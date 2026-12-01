@@ -115,7 +115,7 @@ internal fun PlayerQueueTransition(
                         artwork(Modifier.size(side))
                     }
                     if (second < 1f) {
-                        Box(Modifier.reveal(1f - second)) { metadata() }
+                        Box(Modifier.reveal(1f - second).padding(bottom = lerp(10.dp, 0.dp, first))) { metadata() }
                         if (first < 1f) Box(Modifier.reveal(1f - first)) { actions() }
                         Box(Modifier.reveal(1f - second)) { transport() }
                     }
@@ -150,7 +150,7 @@ internal fun PlayerQueueTransition(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Spacer(Modifier.size(36.dp, 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.55f)))
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(12.dp))
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
