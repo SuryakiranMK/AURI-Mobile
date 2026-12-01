@@ -130,8 +130,6 @@ internal class IosPlaybackController(
         get() = !guestLocked && state.value.canSkipPrevious
 
     private var listenTogether: ListenTogetherManager? = null
-    private val wrappedSharedPlayback = MutableStateFlow(false)
-    override val wrappedSoundtrackAllowed = wrappedSharedPlayback.map { !it }
     override val playbackCommandGeneration: Long get() = player.playbackCommands.value
     override val playbackCommands = player.playbackCommands
     internal val guestLocked: Boolean get() = listenTogether?.isGuestPlaybackLocked == true
@@ -141,11 +139,6 @@ internal class IosPlaybackController(
         listenTogether = manager
         player.isListenTogetherGuest = { manager.isGuestPlaybackLocked }
         player.isListenTogetherActive = { manager.isInRoom.value }
-        scope.launch {
-            combine(manager.isInRoom, manager.roomRequestPending, manager.persistedRoomSession) { active, pending, persisted ->
-                active || pending || persisted
-            }.collect { wrappedSharedPlayback.value = it }
-        }
         scope.launch {
             combine(manager.role, manager.isInRoom) { _, active -> active }.collect { active ->
                 if (active) {

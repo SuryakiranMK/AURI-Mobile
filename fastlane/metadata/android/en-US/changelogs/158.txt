@@ -1,0 +1,1 @@
+Removed Wrapped and music-video player controls. Added the AURI PC moving wave to the Home header. YouTube watch links continue to play as audio.

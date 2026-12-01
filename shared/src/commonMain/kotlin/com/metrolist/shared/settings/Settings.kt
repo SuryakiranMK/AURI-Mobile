@@ -143,14 +143,12 @@ import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
-import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
 import com.metrolist.shared.constants.PersistentPlaybackPositionKey
-import com.metrolist.shared.constants.PlayVideosInMiniPlayerKey
 import com.metrolist.shared.constants.PlaybackClientHealthJsonKey
 import com.metrolist.shared.constants.PlaybackClientStatsJsonKey
 import com.metrolist.shared.constants.PlaybackClientStatsLaunchesKey
@@ -185,7 +183,6 @@ import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
-import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
@@ -208,7 +205,6 @@ import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.constants.VarispeedKey
 import com.metrolist.shared.constants.VideoViewerVisibleKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
-import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
@@ -365,7 +361,6 @@ class Settings(
     var appLayout by preference(AppLayout.EXPRESS)
     var showMiniplayer by preference(false)
     var videoViewerVisible by preference(VideoViewerVisibleKey, false)
-    var playVideosInMiniPlayer by preference(PlayVideosInMiniPlayerKey, false)
     var showMiniPlayerPlaylistButton by preference(ShowMiniPlayerPlaylistButtonKey, true)
     var showMiniPlayerLikeButton by preference(ShowMiniPlayerLikeButtonKey, true)
     var showMiniPlayerSubscribeButton by preference(ShowMiniPlayerSubscribeButtonKey, false)
@@ -386,7 +381,6 @@ class Settings(
     var castEnabled by preference(CastEnabledKey, false)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, false)
-    var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, false)
 
     val isPlayerCastButtonVisible: Boolean
         get() = false
@@ -761,7 +755,7 @@ class Settings(
     var animatedArtworkCacheSize by preference(AnimatedArtworkCacheSizeKey, 2048)
 
     var musicVideoCacheJson by preference(MusicVideoCacheJsonKey, "{}")
-    var musicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true)
+    val musicVideoPlaybackEnabled: Boolean get() = false
     var musicVideoQuality by preference(MusicVideoQualityKey, MusicVideoQuality.AUTO)
     var youtubeCanvasQuality by preference(YouTubeCanvasQualityKey, MusicVideoQuality.P480)
     var youtubeCanvasMode by preference(YouTubeCanvasModeKey, YouTubeCanvasMode.SHORT_CLIPS)
@@ -864,8 +858,6 @@ class Settings(
 
     var gridItemSize by preference(GridItemSizeKey, GridItemSize.BIG)
 
-    /** The year whose Wrapped Home card was dismissed or finished; the card returns next December. */
-    var wrappedCardDismissedYear by preference(WrappedCardDismissedYearKey, 0)
     private var storedLibraryGridColumns by preference(LibraryGridColumnsKey, 3)
     var libraryGridColumns: Int
         get() = storedLibraryGridColumns.coerceIn(LibraryGridColumnsRange)

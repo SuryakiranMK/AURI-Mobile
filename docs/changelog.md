@@ -1,3 +1,8 @@
+---v2.3.3
+# AURI Mobile audio-only cleanup
+
+Removed Wrapped and the Android music-video player controls and settings. The mini-player and picture-in-picture view show artwork while YouTube watch links continue to play as audio. The Home header now shows AURI with the moving wave from AURI PC.
+
 ---v14.0.1
 # Fixes after 14.0.0
 Metrolist 14.0.1 fixes upgrades from 13.x, playback and desktop stability, and brings back several 13.x features.

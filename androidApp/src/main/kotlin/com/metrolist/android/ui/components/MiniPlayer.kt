@@ -43,7 +43,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import com.metrolist.shared.ui.components.AuriLoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,7 +112,6 @@ import coil3.toBitmap
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.LocalPlayerConnection
-import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
 import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
@@ -144,6 +142,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.AuriLoadingIndicator
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -162,7 +161,6 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -278,8 +276,6 @@ fun MiniPlayer(
     val canSkipNext by playerConnection.canSkipNext.collectAsState(initial = false)
     val canSkipPrevious by playerConnection.canSkipPrevious.collectAsState(initial = false)
     val crossfadeState = if (miniPlayerActive) playerConnection.crossfadeState.collectAsState() else remember { mutableStateOf(null) }
-    val isVideoModeActive = false
-    val isVideoViewerVisible by playerConnection.isVideoViewerVisible.collectAsState()
 
     if (currentSong == null) return
     val metadataRevision by SongMetadataState.revision.collectAsState()
@@ -509,16 +505,6 @@ fun MiniPlayer(
                 hapticManager.toggle(!SongLikeState.isLiked(songId))
                 SongLikeState.toggleLike(song)
             },
-            videoPlayer = playerConnection.videoPlayer,
-            showVideo =
-                shouldShowMusicVideoSurface(
-                    isVideoModeActive = isVideoModeActive,
-                    isVideoViewerVisible = isVideoViewerVisible,
-                    hasVideo = playbackResource?.hasVideo == true,
-                    presentationAllowed =
-                        Settings.shared.playVideosInMiniPlayer &&
-                            miniPlayerActive,
-                ),
             focusRequester = cardFocusRequester,
         )
     }
@@ -628,8 +614,6 @@ internal fun MiniPlayerCard(
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
     onLike: (songId: String) -> Unit,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
     focusRequester: FocusRequester?,
 ) {
     val miniPlayerBlurRadiusPx = with(LocalDensity.current) { 60.dp.toPx() }
@@ -870,8 +854,6 @@ internal fun MiniPlayerCard(
                     } else {
                         null
                     },
-                videoPlayer = videoPlayer,
-                showVideo = showVideo,
             )
 
             if (!useDesktopLayout) {
@@ -935,8 +917,6 @@ private fun MiniPlayerContent(
     artistId: String?,
     isArtistSubscribed: Boolean,
     onSubscribeToggle: (() -> Unit)?,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
 ) {
     if (useDesktopLayout) {
         DesktopMiniPlayerContent(
@@ -952,25 +932,15 @@ private fun MiniPlayerContent(
             secondaryContentColor = secondaryContentColor,
             modifier = modifier,
             artwork = {
-                if (showVideo) {
-                    MusicVideoSurface(
-                        player = videoPlayer,
-                        artworkUrl = artworkUrl,
-                        fillContainer = true,
-                        showControls = false,
-                        modifier = Modifier.size(48.dp),
-                    )
-                } else {
-                    CrossfadeArtwork(
-                        currentUrl = artworkUrl,
-                        nextUrl = nextArtworkUrl,
-                        progress = artworkCrossfadeProgress,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
-                        animate = active,
-                    )
-                }
+                CrossfadeArtwork(
+                    currentUrl = artworkUrl,
+                    nextUrl = nextArtworkUrl,
+                    progress = artworkCrossfadeProgress,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+                    animate = active,
+                )
             },
             actions = {
                 MiniPlayerActions(
@@ -1009,8 +979,6 @@ private fun MiniPlayerContent(
             artistId = artistId,
             isArtistSubscribed = isArtistSubscribed,
             onSubscribeToggle = onSubscribeToggle,
-            videoPlayer = videoPlayer,
-            showVideo = showVideo,
         )
     } else {
         VintageMiniPlayerContent(
@@ -1031,8 +999,6 @@ private fun MiniPlayerContent(
             onSkipNext = onSkipNext,
             isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
-            videoPlayer = videoPlayer,
-            showVideo = showVideo,
         )
     }
 }
@@ -1062,8 +1028,6 @@ private fun ModernMiniPlayerContent(
     artistId: String?,
     isArtistSubscribed: Boolean,
     onSubscribeToggle: (() -> Unit)?,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
@@ -1084,8 +1048,6 @@ private fun ModernMiniPlayerContent(
             thumbnailUrl = artworkUrl,
             nextThumbnailUrl = nextArtworkUrl,
             artworkCrossfadeProgress = artworkCrossfadeProgress,
-            videoPlayer = videoPlayer,
-            showVideo = showVideo,
             onClick = onTogglePlayPause,
         )
 
@@ -1159,8 +1121,6 @@ private fun VintageMiniPlayerContent(
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1176,24 +1136,14 @@ private fun VintageMiniPlayerContent(
                     .size(44.dp)
                     .clip(RoundedCornerShape(8.dp)),
         ) {
-            if (showVideo) {
-                MusicVideoSurface(
-                    player = videoPlayer,
-                    artworkUrl = artworkUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 8.dp,
-                    fillContainer = true,
-                )
-            } else {
-                CrossfadeArtwork(
-                    currentUrl = artworkUrl,
-                    nextUrl = nextArtworkUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            CrossfadeArtwork(
+                currentUrl = artworkUrl,
+                nextUrl = nextArtworkUrl,
+                progress = artworkCrossfadeProgress,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -1296,8 +1246,6 @@ private fun RotatingVinylDisk(
     nextThumbnailUrl: String?,
     artworkCrossfadeProgress: () -> Float,
     onClick: () -> Unit,
-    videoPlayer: androidx.media3.common.Player?,
-    showVideo: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val actionLabel =
@@ -1391,24 +1339,14 @@ private fun RotatingVinylDisk(
                         .clip(CircleShape)
                         .border(0.75.dp, Color(0x55FFFFFF), CircleShape),
             ) {
-                if (showVideo) {
-                    MusicVideoSurface(
-                        player = videoPlayer,
-                        artworkUrl = thumbnailUrl,
-                        modifier = Modifier.fillMaxSize(),
-                        cornerRadius = 12.dp,
-                        fillContainer = true,
-                    )
-                } else {
-                    CrossfadeArtwork(
-                        currentUrl = thumbnailUrl,
-                        nextUrl = nextThumbnailUrl,
-                        progress = artworkCrossfadeProgress,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                CrossfadeArtwork(
+                    currentUrl = thumbnailUrl,
+                    nextUrl = nextThumbnailUrl,
+                    progress = artworkCrossfadeProgress,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
 
                 // Center spindle hole
                 Box(

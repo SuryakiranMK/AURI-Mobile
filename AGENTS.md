@@ -20,6 +20,8 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 
 ## Rejected features
 
+This repository is the Android companion to AURI PC. Features and visual treatments present in the parent PC app are eligible for the Android port, including the moving header wave, even when the exclusions below would reject the same feature as a new Metrolist addition. Adapt PC features to Android while retaining persistence, localization and accessibility requirements. The exclusions below still apply to features absent from AURI PC.
+
 Do not propose or implement these additions:
 
 - Liquid Glass UI.
