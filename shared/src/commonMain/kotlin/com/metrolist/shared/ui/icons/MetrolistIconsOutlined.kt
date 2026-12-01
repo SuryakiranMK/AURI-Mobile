@@ -636,10 +636,45 @@ object MetrolistIconsOutlined {
         )
     }
 
+    val Bookmark: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.Bookmark",
+            pathData = "M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0 0v-518 518Z",
+        )
+    }
+
+    val Flag: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.Flag",
+            pathData = "M200-120v-680h360l16 80h224v400H520l-16-80H280v280H200Zm340-440h180v-240H500l-16-80H280v240h244l16 80Zm0 0v-240 240Z",
+        )
+    }
+
+    val FormatQuote: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.FormatQuote",
+            pathData = "M280-400q-33 0-56.5-23.5T200-480q0-33 23.5-56.5T280-560q17 0 28.5 6t23.5 18l56-84h52l-40 160h-60v60h-60Zm240 0q-33 0-56.5-23.5T440-480q0-33 23.5-56.5T520-560q17 0 28.5 6t23.5 18l56-84h52l-40 160h-60v60h-60Z",
+        )
+    }
+
+    val PushPin: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.PushPin",
+            pathData = "M680-760v-80H280v80h40v280L240-400v80h200v240l40 40 40-40v-240h200v-80l-80-80v-280h40Zm-120 360H400v-360h160v360Z",
+        )
+    }
+
     val ThumbDown: ImageVector by lazy {
         materialSymbol(
             name = "Outlined.ThumbDown",
             pathData = "M240-840h440v520L400-40l-50-50q-7-7-11.5-19t-4.5-23v-14l44-174H120q-32 0-56-24t-24-56v-80q0-7 2-15t4-15l120-282q9-20 30-34t44-14Zm360 80H240L120-480v80h360l-54 220 174-174v-406Zm0 406v-406 406Zm80 34v-80h120v-360H680v-80h200v520H680Z",
+        )
+    }
+
+    val ThumbUp: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.ThumbUp",
+            pathData = "M720-120H320v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h320q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L796-162q-9 20-30 34t-46 14Zm-320-80h320l120-282v-80H480l54-220-174 174v408Zm0-408v408-408Zm-80-32v80H160v360h160v80H80v-520h240Z",
         )
     }
 

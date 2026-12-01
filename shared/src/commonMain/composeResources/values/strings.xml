@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 
 <!-- Upstream InnerTune strings -->
 <!-- Do not add new features here -->
@@ -5715,4 +5715,13 @@
     <string name="menu_report">Report</string>
     <string name="menu_export_to_device">Export to device</string>
     <string name="menu_export_all_to_device">Export all to device</string>
+    <string name="player_track_position">Track %1$d of %2$d</string>
+    <string name="player_block_track">Block this song</string>
+    <string name="player_unblock_track">Unblock this song</string>
+    <string name="player_artwork_background_new">Artwork background *</string>
+    <string name="listen_together_enter_code_hint_6">Enter the room code</string>
+    <string name="listen_together_listening_as">Listening as %1$s</string>
+    <string name="listen_together_playback_synced">Playback synced</string>
+    <string name="player_blocklist_label">Blocklist</string>
+    <string name="player_info_label">Info</string>
 </resources>

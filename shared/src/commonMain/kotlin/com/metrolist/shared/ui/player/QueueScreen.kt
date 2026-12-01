@@ -388,6 +388,7 @@ fun QueueScreen(
     nestedScrollConnection: NestedScrollConnection? = null,
     backHandlerEnabled: Boolean = true,
     handleDismissalBack: Boolean = true,
+    playerQueue: Boolean = false,
     reorderEnabled: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     session: QueueSession? = null,
@@ -426,7 +427,8 @@ fun QueueScreen(
         restoreFocusKey = focusedEntryKey
     }
     val canControlPlayback = state.canControlPlayback && !isListenTogetherGuest
-    val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
+    val canDragTracks = canControlPlayback && (isUnlocked || playerQueue)
+    val showReorderHandleSpace = !isTv && canDragTracks
     val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
     val queueSelectionActions =
@@ -537,6 +539,7 @@ fun QueueScreen(
 
                 PlaylistHeader(
                     playlist = state.playlist,
+                    showPlaylistName = !playerQueue,
                     shape =
                         if (isDesktopPanel) {
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
@@ -702,7 +705,7 @@ fun QueueScreen(
                             ) {
                                 // Keep the handle composed while the committed move awaits the player so the row does not shift.
                                 val dragModifier =
-                                    if (isUnlocked && canControlPlayback && track.canRemove) {
+                                    if (canDragTracks && track.canRemove) {
                                         Modifier
                                             .draggableHandle(
                                                 enabled = reorderEnabled,
@@ -736,6 +739,7 @@ fun QueueScreen(
                                         showSelectionCheckbox = if (isTv) tvSelecting else isUnlocked,
                                         isReorderable = showReorderHandleSpace && track.canRemove,
                                         showReorderHandleSpace = showReorderHandleSpace,
+                                        trailingHandle = playerQueue,
                                         isMoving = grabbed,
                                         movementMode = isTv && tvMovement.enabled,
                                         modifier =
@@ -770,25 +774,25 @@ fun QueueScreen(
                                                     true
                                                 },
                                         onMoveUp =
-                                            if (isUnlocked && reorderEnabled && index > 0) {
+                                            if (canDragTracks && reorderEnabled && index > 0) {
                                                 { onMoveTrack(index, index - 1) }
                                             } else {
                                                 null
                                             },
                                         onMoveDown =
-                                            if (isUnlocked && reorderEnabled && index < state.tracks.lastIndex) {
+                                            if (canDragTracks && reorderEnabled && index < state.tracks.lastIndex) {
                                                 { onMoveTrack(index, index + 1) }
                                             } else {
                                                 null
                                             },
                                         onMoveToTop =
-                                            if (isUnlocked && reorderEnabled && index > 0) {
+                                            if (canDragTracks && reorderEnabled && index > 0) {
                                                 { onMoveTrack(index, 0) }
                                             } else {
                                                 null
                                             },
                                         onMoveToBottom =
-                                            if (isUnlocked && reorderEnabled && index < state.tracks.lastIndex) {
+                                            if (canDragTracks && reorderEnabled && index < state.tracks.lastIndex) {
                                                 { onMoveTrack(index, state.tracks.lastIndex) }
                                             } else {
                                                 null
@@ -861,6 +865,7 @@ fun QueueScreen(
                                             isSelected = false,
                                             isReorderable = false,
                                             showReorderHandleSpace = showReorderHandleSpace,
+                                            trailingHandle = playerQueue,
                                             onEvent = trackEvent,
                                             modifier = Modifier.onFocusChanged { if (it.isFocused) focusedEntryKey = track.entryKey },
                                             onClick = {
@@ -1098,6 +1103,7 @@ private fun QueueBottomToolbar(
 @Composable
 private fun PlaylistHeader(
     playlist: PlaylistInfo?,
+    showPlaylistName: Boolean,
     shape: Shape,
     isQueueLoading: Boolean,
     selectedCount: Int,
@@ -1127,25 +1133,27 @@ private fun PlaylistHeader(
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text =
-                            if (selectedCount > 0) {
-                                pluralStringResource(Res.plurals.n_selected, selectedCount, selectedCount)
-                            } else {
-                                playlist?.name ?: stringResource(Res.string.up_next)
-                            },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style =
-                            MaterialTheme.typography.headlineSmall.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Medium,
-                                lineHeight = 28.sp,
-                                letterSpacing = 0.sp,
-                            ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (showPlaylistName || selectedCount > 0) {
+                        Text(
+                            text =
+                                if (selectedCount > 0) {
+                                    pluralStringResource(Res.plurals.n_selected, selectedCount, selectedCount)
+                                } else {
+                                    playlist?.name ?: stringResource(Res.string.up_next)
+                                },
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            style =
+                                MaterialTheme.typography.headlineSmall.copy(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    lineHeight = 28.sp,
+                                    letterSpacing = 0.sp,
+                                ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (selectedCount == 0 && isQueueLoading) {
                         ContainedLoadingIndicator(Modifier.size(24.dp), label = stringResource(Res.string.queue_loading))
                     } else if (selectedCount == 0) {
@@ -1330,6 +1338,7 @@ private fun TrackItem(
     isSelected: Boolean,
     isReorderable: Boolean,
     showReorderHandleSpace: Boolean,
+    trailingHandle: Boolean = false,
     onEvent: (QueueEvent) -> Unit,
     onClick: () -> Unit,
     showSelectionCheckbox: Boolean = false,
@@ -1436,7 +1445,7 @@ private fun TrackItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(
-                visible = showReorderHandleSpace,
+                visible = showReorderHandleSpace && !trailingHandle,
                 enter =
                     fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
                         expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -1554,7 +1563,17 @@ private fun TrackItem(
                 ) {
                     Checkbox(checked = isSelected, onCheckedChange = null)
                 }
-            } else {
+            }
+            if (trailingHandle && isReorderable) {
+                ReorderMenu(
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                    onMoveToTop = onMoveToTop,
+                    onMoveToBottom = onMoveToBottom,
+                    modifier = Modifier.size(48.dp),
+                    dragHandleModifier = dragHandleModifier,
+                )
+            } else if (!showSelectionCheckbox && !isSelected) {
                 IconButton(
                     onClick = {
                         Logger.d("Haptics", "Trigger QueueScreen track menu click index=$trackIndex")
@@ -1664,6 +1683,7 @@ fun QueueScreen(
     nestedScrollConnection: NestedScrollConnection? = null,
     backHandlerEnabled: Boolean = true,
     handleDismissalBack: Boolean = true,
+    playerQueue: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var selectedEntryKeys by session::selectedEntryKeys
@@ -1950,6 +1970,7 @@ fun QueueScreen(
         nestedScrollConnection = nestedScrollConnection,
         backHandlerEnabled = backHandlerEnabled,
         handleDismissalBack = handleDismissalBack,
+        playerQueue = playerQueue,
         reorderEnabled = !awaitingReorder,
         snackbarHostState = snackbarHostState,
     )

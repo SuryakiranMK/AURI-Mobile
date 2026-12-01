@@ -356,7 +356,7 @@ fun <T> AdaptiveNavigationScaffold(
                     navigationSuiteType == NavigationSuiteType.WideNavigationRailCollapsed
             )
     val floatingBar = floatingNavigation && navigationSuiteType.isNavigationBar
-    val slimBar = !floatingBar && navigationSuiteType.isShortNavigationBar
+    val slimBar = !floatingBar && navigationSuiteType.isNavigationBar
     val customNavigation = desktopRail || floatingBar || slimBar
     val density = LocalDensity.current
 
@@ -403,7 +403,7 @@ fun <T> AdaptiveNavigationScaffold(
                         // Keep reporting zero height after the exit removes the animated bar.
                         Box(
                             modifier =
-                                Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
+                                Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { size ->
                                     onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
                                 },
                         ) {
@@ -705,52 +705,12 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
-    val liquidGlassEnabled = Settings.shared.enableLiquidGlass
-    ShortNavigationBar(
-        modifier =
-            Modifier
-                .then(
-                    if (liquidGlassEnabled) {
-                        Modifier.liquidGlass(
-                            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                            interactive = false,
-                        )
-                    } else {
-                        Modifier.background(containerColor)
-                    },
-                ).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(56.dp),
-        containerColor = if (liquidGlassEnabled) Color.Transparent else containerColor,
-        windowInsets = WindowInsets(0),
-        arrangement =
-            if (isCompact) {
-                ShortNavigationBarArrangement.EqualWeight
-            } else {
-                ShortNavigationBarArrangement.Centered
-            },
-    ) {
-        items.forEach { item ->
-            val selected = item.key == selectedKey
-            ShortNavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(item.key) },
-                icon = {
-                    Icon(
-                        imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = item.label,
-                    )
-                },
-                label = null,
-                iconPosition =
-                    if (isCompact) {
-                        NavigationItemIconPosition.Top
-                    } else {
-                        NavigationItemIconPosition.Start
-                    },
-                modifier = itemModifier(item.key),
-            )
-        }
-    }
+    CompactBottomNavigationBar(
+        items = items,
+        selectedKey = selectedKey,
+        onSelect = onSelect,
+        itemModifier = itemModifier,
+    )
 }
 
 @Composable

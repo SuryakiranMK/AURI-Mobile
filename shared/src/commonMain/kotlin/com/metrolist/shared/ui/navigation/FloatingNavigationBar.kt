@@ -4,29 +4,22 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,25 +33,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.focusOutline
-import com.metrolist.shared.ui.components.liquidGlass
+import androidx.compose.ui.unit.sp
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-private val FloatingBarHeight = 64.dp
-private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
-private val NavSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
+val CompactBottomNavHeight = 52.dp
+val CompactBottomNavBackground = Color(0xFF0A0A0A)
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -66,7 +56,7 @@ internal fun <T> FloatingNavigation(
     selectedKey: T?,
     onSelect: (T) -> Unit,
     navigationVisible: Boolean,
-    separateKey: T?,
+    separateKey: T? = null,
     itemModifier: @Composable (T) -> Modifier,
     onBarHeightChanged: (Dp) -> Unit,
     modifier: Modifier = Modifier,
@@ -74,7 +64,7 @@ internal fun <T> FloatingNavigation(
     val density = LocalDensity.current
     AnimatedVisibility(
         visible = navigationVisible,
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         enter =
             expandVertically(
                 animationSpec = spring(dampingRatio = 0.9f, stiffness = 700f),
@@ -86,11 +76,10 @@ internal fun <T> FloatingNavigation(
                 shrinkTowards = Alignment.Bottom,
             ),
     ) {
-        FloatingNavigationBar(
+        CompactBottomNavigationBar(
             items = items,
             selectedKey = selectedKey,
             onSelect = onSelect,
-            separateKey = separateKey,
             itemModifier = itemModifier,
             modifier =
                 Modifier.onSizeChanged { size ->
@@ -101,140 +90,97 @@ internal fun <T> FloatingNavigation(
 }
 
 @Composable
-private fun <T> FloatingNavigationBar(
+fun <T> CompactBottomNavigationBar(
     items: List<AdaptiveNavigationItem<T>>,
     selectedKey: T?,
     onSelect: (T) -> Unit,
-    separateKey: T?,
-    itemModifier: @Composable (T) -> Modifier,
+    itemModifier: @Composable (T) -> Modifier = { Modifier },
     modifier: Modifier = Modifier,
 ) {
-    val pillItems = items.filter { it.key != separateKey }
-    val separateItem = items.firstOrNull { it.key == separateKey }
-
-    val liquidGlassEnabled = Settings.shared.enableLiquidGlass
-    Row(
-        modifier =
-            modifier
-                .wrapContentWidth()
-                .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = CompactBottomNavBackground,
+        contentColor = Color.White,
+        shadowElevation = 0.dp,
     ) {
-        Surface(
+        Row(
             modifier =
                 Modifier
-                    .wrapContentWidth()
-                    .height(FloatingBarHeight)
-                    .liquidGlass(shape = CircleShape, interactive = false),
-            shape = CircleShape,
-            color = if (liquidGlassEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = if (liquidGlassEnabled) 0.dp else FloatingBarShadow,
+                    .fillMaxWidth()
+                    .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                    .height(CompactBottomNavHeight),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pillItems.forEach { item ->
-                    FloatingNavigationItem(
-                        item = item,
-                        selected = item.key == selectedKey,
-                        onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
-                    )
-                }
-            }
-        }
-
-        if (separateItem != null) {
-            val selected = separateItem.key == selectedKey
-            val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                label = "floatingSearchContainer",
-            )
-            val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                label = "floatingSearchContent",
-            )
-            val separateColor = if (liquidGlassEnabled) Color.Transparent else container
-            Surface(
-                onClick = { onSelect(separateItem.key) },
-                modifier =
-                    Modifier
-                        .size(FloatingBarHeight)
-                        .liquidGlass(
-                            shape = CircleShape,
-                            interactive = true,
-                            surfaceColor = if (selected) Color(0xDD2E1A47) else Color(0xCC0E0B1F),
-                        ).then(itemModifier(separateItem.key)),
-                shape = CircleShape,
-                color = separateColor,
-                contentColor = content,
-                shadowElevation = if (liquidGlassEnabled) 0.dp else FloatingBarShadow,
-            ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
-                        contentDescription = separateItem.label,
-                    )
-                }
+            items.forEach { item ->
+                CompactBottomNavigationItem(
+                    item = item,
+                    selected = item.key == selectedKey,
+                    onClick = { onSelect(item.key) },
+                    modifier = itemModifier(item.key).weight(1f),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun <T> FloatingNavigationItem(
+private fun <T> CompactBottomNavigationItem(
     item: AdaptiveNavigationItem<T>,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
-        label = "floatingItemIndicator",
+    val animatedIconScale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1.0f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 450f),
+        label = "tabIconScale",
     )
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "floatingItemContent",
+        targetValue = if (selected) Color.White else Color(0xFF8E8E93),
+        animationSpec = tween(durationMillis = 200),
+        label = "tabColor",
     )
-    Row(
+
+    Column(
         modifier =
             modifier
-                .height(FloatingItemHeight)
-                .clip(CircleShape)
-                .background(indicator)
-                .focusOutline(CircleShape)
+                .fillMaxHeight()
                 .selectable(
                     selected = selected,
                     onClick = onClick,
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(),
-                ).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+                    indication = ripple(bounded = false, radius = 24.dp),
+                ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        AnimatedVisibility(
-            visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
-                Spacer(Modifier.width(8.dp))
-            }
-        }
+        Icon(
+            imageVector = if (selected) item.selectedIcon else item.icon,
+            contentDescription = item.label,
+            tint = contentColor,
+            modifier =
+                Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        scaleX = animatedIconScale
+                        scaleY = animatedIconScale
+                    },
+        )
+        Spacer(Modifier.height(3.dp))
         Text(
             text = item.label,
             color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    lineHeight = 12.sp,
+                ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }
