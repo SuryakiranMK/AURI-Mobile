@@ -25,26 +25,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
-import com.valentinilk.shimmer.shimmer
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CollectionLoadingPlaceholder(modifier: Modifier = Modifier) {
     val loadingText = stringResource(Res.string.loading)
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val animate = lifecycleState == Lifecycle.State.RESUMED
     BoxWithConstraints(
         modifier
             .fillMaxSize()
             .clearAndSetSemantics {
                 contentDescription = loadingText
                 liveRegion = LiveRegionMode.Polite
-            }.then(if (animate) Modifier.shimmer() else Modifier),
+            }.loadingShimmer(),
         contentAlignment = Alignment.TopCenter,
     ) {
         when {

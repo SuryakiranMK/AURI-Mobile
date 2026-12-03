@@ -14,6 +14,8 @@ import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.LocalState
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -24,6 +26,7 @@ import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.w3c.dom.Element
 import org.w3c.dom.Node
+import java.io.File
 import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
@@ -238,7 +241,7 @@ android {
         applicationId = "com.auri.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 158
+        versionCode = 159
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -379,8 +382,123 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
+@CacheableTask
+abstract class BuildAuriCore : DefaultTask() {
+    @get:Internal
+    abstract val crateDirectory: DirectoryProperty
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceFiles: ConfigurableFileCollection
+
+    @get:Input
+    abstract val ndkVersion: Property<String>
+
+    @get:Input
+    abstract val minSdk: Property<Int>
+
+    @get:Input
+    abstract val rustVersion: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:LocalState
+    abstract val targetDirectory: DirectoryProperty
+
+    @get:Internal
+    abstract val sdkDirectory: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        val compiler = ProcessBuilder("rustc", "--version").redirectErrorStream(true).start()
+        val compilerVersion =
+            compiler.inputStream
+                .bufferedReader()
+                .readText()
+                .trim()
+        require(compiler.waitFor() == 0 && compilerVersion.startsWith("rustc ${rustVersion.get()} ")) {
+            "AURI core requires Rust ${rustVersion.get()}; found $compilerVersion"
+        }
+        val crate = crateDirectory.get().asFile
+        val output = outputDirectory.get().asFile
+        val targetDirectory = targetDirectory.get().asFile
+        val ndk = File(sdkDirectory.get().asFile, "ndk/${ndkVersion.get()}")
+        val bin =
+            File(ndk, "toolchains/llvm/prebuilt")
+                .listFiles()
+                ?.firstOrNull { it.isDirectory }
+                ?.resolve("bin")
+                ?: error("Android NDK ${ndkVersion.get()} is not installed")
+        val windows = System.getProperty("os.name").startsWith("Windows")
+        val suffix = if (windows) ".cmd" else ""
+        val abis =
+            listOf(
+                Triple("arm64-v8a", "aarch64-linux-android", "aarch64-linux-android"),
+                Triple("armeabi-v7a", "armv7-linux-androideabi", "armv7a-linux-androideabi"),
+                Triple("x86", "i686-linux-android", "i686-linux-android"),
+                Triple("x86_64", "x86_64-linux-android", "x86_64-linux-android"),
+            )
+        output.deleteRecursively()
+        abis.forEach { (abi, target, clangTarget) ->
+            val clang = File(bin, "$clangTarget${minSdk.get()}-clang$suffix")
+            require(clang.isFile) { "Missing Android linker: $clang" }
+            val environment =
+                System.getenv().toMutableMap().apply {
+                    put("CARGO_TARGET_DIR", targetDirectory.absolutePath)
+                    put("CARGO_TARGET_${target.uppercase().replace('-', '_')}_LINKER", clang.absolutePath)
+                    put("CC_${target.replace('-', '_')}", clang.absolutePath)
+                    put("AR_${target.replace('-', '_')}", File(bin, if (windows) "llvm-ar.exe" else "llvm-ar").absolutePath)
+                }
+            val command =
+                listOf(
+                    "cargo",
+                    "build",
+                    "--locked",
+                    "--release",
+                    "--manifest-path",
+                    File(crate, "Cargo.toml").absolutePath,
+                    "--target",
+                    target,
+                )
+            val process =
+                ProcessBuilder(command)
+                    .directory(crate)
+                    .redirectErrorStream(true)
+                    .apply { environment().putAll(environment) }
+                    .start()
+            val buildOutput = process.inputStream.bufferedReader().readText()
+            check(process.waitFor() == 0) { "Failed to build AURI Rust core for $abi:\n$buildOutput" }
+            val library = File(targetDirectory, "$target/release/libauri_core.so")
+            require(library.isFile) { "Missing AURI Rust core for $abi: $library" }
+            library.copyTo(File(output, "$abi/libauri_core.so"), overwrite = true)
+        }
+    }
+}
+
+val buildAuriCore =
+    tasks.register<BuildAuriCore>("buildAuriCore") {
+        crateDirectory.set(rootProject.layout.projectDirectory.dir("auri-core"))
+        sourceFiles.from(
+            rootProject.files(
+                "auri-core/Cargo.toml",
+                "auri-core/Cargo.lock",
+                "auri-core/clients.json",
+                "auri-core/.cargo/config.toml",
+            ),
+        )
+        sourceFiles.from(rootProject.fileTree("auri-core/src"))
+        ndkVersion.set(libs.versions.androidNdk)
+        minSdk.set(24)
+        rustVersion.set("1.99.1")
+        sdkDirectory.set(androidComponents.sdkComponents.sdkDirectory)
+        targetDirectory.set(layout.buildDirectory.dir("auri-core-target"))
+        outputDirectory.set(layout.buildDirectory.dir("auri-core-jniLibs"))
+    }
+
 androidComponents {
     onVariants { variant ->
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(buildAuriCore, BuildAuriCore::outputDirectory)
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)

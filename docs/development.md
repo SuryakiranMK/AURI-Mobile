@@ -23,6 +23,8 @@ git submodule update --init --recursive
 
 Install the Android SDK required by `androidApp/build.gradle.kts`, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and an Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. With SDK command-line tools available, `buildOpusJni` installs its pinned NDK and CMake when missing.
 
+Android APK builds also compile `auri-core` from source. Install Rust 1.99.1 and the `aarch64-linux-android`, `armv7-linux-androideabi`, `i686-linux-android`, and `x86_64-linux-android` targets. The build uses NDK 30.0.16248370 and packages `libauri_core.so` for all four ABIs. `:androidApp:buildAuriCore` can be run separately to inspect the generated libraries under `androidApp/build/auri-core-jniLibs`.
+
 ## Build and run
 
 ### Android

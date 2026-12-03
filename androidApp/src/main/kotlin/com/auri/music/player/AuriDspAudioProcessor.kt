@@ -32,6 +32,7 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
     @Volatile
     private var normalizerEnabled: Boolean = true
 
+    @Synchronized
     fun configureDsp(
         gains: FloatArray,
         preampDb: Float,
@@ -61,6 +62,7 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
         }
     }
 
+    @Synchronized
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT &&
             inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT
@@ -76,6 +78,7 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
 
     override fun isActive(): Boolean = super.isActive()
 
+    @Synchronized
     override fun queueInput(inputBuffer: ByteBuffer) {
         val remaining = inputBuffer.remaining()
         if (remaining <= 0) return
@@ -101,12 +104,14 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
         }
     }
 
+    @Synchronized
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         if (nativeHandle != 0L) {
             AuriNativeEngine.dspReset(nativeHandle)
         }
     }
 
+    @Synchronized
     override fun onReset() {
         if (nativeHandle != 0L) {
             AuriNativeEngine.dspDestroy(nativeHandle)

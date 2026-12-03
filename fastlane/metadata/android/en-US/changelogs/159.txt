@@ -1,0 +1,3 @@
+AURI Mobile v2.4.4 packages the AURI Rust DSP core for all Android ABIs and routes compatible EQ, normalization, and limiting through it.
+Settings and Statistics now use the AURI visual language with loading indicators, shimmer placeholders, and overview cards.
+Home, Search, and Library use AURI artwork loading transitions, and preloaded tracks retain their configured audio gain.

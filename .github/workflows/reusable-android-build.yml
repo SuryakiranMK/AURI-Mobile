@@ -79,7 +79,7 @@ jobs:
   build:
     name: APK
     runs-on: blacksmith-8vcpu-ubuntu-2604
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -160,6 +160,14 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: platform-tools
+
+      - name: Set up AURI Rust core
+        if: inputs.assemble
+        shell: bash
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --no-self-update
+          rustup target add --toolchain 1.99.1 aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          echo "RUSTUP_TOOLCHAIN=1.99.1" >> "$GITHUB_ENV"
 
       - name: Prepare Android signing
         if: inputs.variant != 'debug'

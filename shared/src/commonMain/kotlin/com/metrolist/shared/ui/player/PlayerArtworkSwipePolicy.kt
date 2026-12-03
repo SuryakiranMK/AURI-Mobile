@@ -17,8 +17,3 @@ fun shouldShowMusicVideoSurface(
     hasVideo: Boolean,
     presentationAllowed: Boolean = true,
 ): Boolean = presentationAllowed && isVideoModeActive && isVideoViewerVisible && hasVideo
-
-internal fun shouldShowPlayerLoadingScreen(
-    isPlaybackLoading: Boolean,
-    hasVisibleVideoTransitionIndicator: Boolean,
-): Boolean = isPlaybackLoading && !hasVisibleVideoTransitionIndicator

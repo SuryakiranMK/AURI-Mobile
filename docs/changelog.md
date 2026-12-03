@@ -1,3 +1,8 @@
+---v2.4.4
+# AURI Mobile Rust audio and loading parity
+
+Packaged the checked-in AURI Rust DSP core for all Android ABIs and routed compatible EQ, normalization, and limiting through it. Reworked Settings and Statistics with AURI loading states, shimmer placeholders, and overview cards. Added AURI artwork loading transitions across Home, Search, and Library, and preserved gain configuration for preloaded tracks.
+
 ---v2.3.3
 # AURI Mobile audio-only cleanup
 

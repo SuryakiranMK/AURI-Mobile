@@ -9,10 +9,25 @@ import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerConfiguration
 import com.metrolist.shared.equalizer.EqualizerProfile
 import com.metrolist.shared.equalizer.EqualizerProfiles
+import com.metrolist.shared.equalizer.FilterType
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
 import java.nio.ByteBuffer
+import kotlin.math.abs
+
+private val auriEqFrequencies = doubleArrayOf(31.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0)
+
+internal fun EqualizerConfiguration.canUseAuriFixedEq(): Boolean {
+    val active = profile ?: return preampDb in MIN_AUDIO_PREAMP_DB..MAX_AUDIO_BOOST_DB
+    val totalPreamp = preampDb + active.preamp
+    return totalPreamp in MIN_AUDIO_PREAMP_DB..MAX_AUDIO_BOOST_DB &&
+        active.bands.size == auriEqFrequencies.size &&
+        active.bands.sortedBy { it.frequency }.zip(auriEqFrequencies.asIterable()).all { (band, frequency) ->
+            band.enabled && band.filterType == FilterType.PK &&
+                abs(band.frequency - frequency) < 0.5 && abs(band.q - 1.414) < 0.01
+        }
+}
 
 /** Bypasses non-16-bit PCM to avoid failing playback on unsupported formats. */
 @OptIn(UnstableApi::class)
@@ -57,7 +72,7 @@ internal class EqualizerAudioProcessor(
         // Media3 PCM buffers use native byte order, which the short views inherit.
         inputBuffer.asShortBuffer().get(samples, 0, count)
         inputBuffer.position(inputBuffer.limit())
-        if (eq != null && !com.auri.music.data.AuriNativeEngine.isAvailable) {
+        if (eq != null && (!com.auri.music.data.AuriNativeEngine.isAvailable || (!current.isIdentity && !current.canUseAuriFixedEq()))) {
             eq.processPcm16(samples, count, boostDb)
         }
         gainReductionDb = eq?.gainReductionDb?.toFloat() ?: 0f

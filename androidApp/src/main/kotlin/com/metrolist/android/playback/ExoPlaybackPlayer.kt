@@ -1240,16 +1240,25 @@ class ExoPlaybackPlayer(
     override fun applyAudioPreferences() {
         normalizationProcessors.values.forEach { it.refreshGain() }
         val eq = EqualizerProfiles.configuration
-        val sortedBands = eq.profile?.bands?.sortedBy { it.frequency } ?: emptyList()
+        val nativeEq = eq.canUseAuriFixedEq()
+        val sortedBands =
+            if (nativeEq) {
+                eq.profile
+                    ?.bands
+                    ?.sortedBy { it.frequency }
+                    .orEmpty()
+            } else {
+                emptyList()
+            }
         val gains = FloatArray(10) { idx -> sortedBands.getOrNull(idx)?.gain?.toFloat() ?: 0f }
-        val normGainDb =
-            com.auri.music.data.AuriNativeEngine
-                .calculateLoudnessGain(currentResource?.loudnessDb)
-        silenceSupport.values.forEach { support ->
+        silenceSupport.forEach { (player, support) ->
+            val resource = normalizationProcessors[player]?.resource
+            val gain = resource.normalizationGain().coerceAtLeast(0.000001f)
+            val normGainDb = 20.0 * kotlin.math.log10(gain.toDouble())
             support.auriDsp?.configureDsp(
                 gains = gains,
-                preampDb = eq.preampDb.toFloat(),
-                autoHeadroom = true,
+                preampDb = if (nativeEq) (eq.preampDb + (eq.profile?.preamp ?: 0.0)).toFloat() else 0f,
+                autoHeadroom = false,
                 loudnessGainDb = normGainDb,
                 normalizerEnabled = Settings.shared.audioNormalization,
             )
@@ -2027,6 +2036,7 @@ class ExoPlaybackPlayer(
                 setVideoTrackEnabled(candidate, false)
                 (candidateVideoSource as? SabrInputStream)?.suspendProducer()
                 nextResource = resource
+                applyAudioPreferences()
                 updateOffloadPreferences(candidate)
                 nextToken = token
                 nextExpectedCurrentInstanceId = expectedCurrentPlaybackInstanceId

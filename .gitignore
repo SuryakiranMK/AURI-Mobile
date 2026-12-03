@@ -6,6 +6,9 @@ build/
 .kotlin/errors/
 gradle/gradle-daemon-jvm.properties
 
+# Rust
+auri-core/target/
+
 # IntelliJ IDEA
 .idea/
 *.iml

@@ -123,6 +123,7 @@ import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.GridCard
@@ -376,7 +377,7 @@ fun LibraryContent(
     Box(modifier.fillMaxSize()) {
         val prepared = preparedItems
         if (prepared == null) {
-            ContainedLoadingIndicator(Modifier.align(Alignment.Center))
+            CollectionSongsLoadingPlaceholder()
             return@Box
         }
         val searchedItems =
@@ -537,16 +538,10 @@ fun LibraryContent(
                         }
                         if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                                    if (isLoading) {
-                                        Column(
-                                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            ContainedLoadingIndicator(label = text.loading)
-                                        }
-                                    } else {
+                                if (isLoading) {
+                                    CollectionSongsLoadingPlaceholder()
+                                } else {
+                                    Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                                         Text(
                                             if (searchQuery.isNotBlank()) text.searchNoResults else text.empty,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -55,7 +55,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -129,12 +128,13 @@ import com.metrolist.shared.generated.resources.statistics_play_count_duration
 import com.metrolist.shared.generated.resources.statistics_plays
 import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
+import com.metrolist.shared.ui.components.AuriLoadingIndicator
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
-import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -380,8 +380,9 @@ fun StatisticsScreen(
                                     }
                                     item { PeriodButtons(state, onPeriodSelected, onModeSelected, onDateRangeSelected) }
                                     if (state.isLoading && !state.hasLoaded) {
-                                        item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
+                                        item { StatisticsLoadingPlaceholder() }
                                     } else {
+                                        item { StatisticsCard(stringResource(Res.string.statistics_overview)) { SummaryGrid(state) } }
                                         item {
                                             StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
                                                 openDetail(StatisticsDetail.TRACKS)
@@ -397,7 +398,6 @@ fun StatisticsScreen(
                                                 openDetail(StatisticsDetail.ARTISTS)
                                             }, onItemMenu, onArtistVisible, artistLookupGeneration)
                                         }
-                                        item { StatisticsCard(stringResource(Res.string.statistics_overview)) { SummaryGrid(state) } }
                                         item {
                                             StatisticsCard(stringResource(Res.string.statistics_activity)) {
                                                 val range =
@@ -479,14 +479,44 @@ private fun BackButton(onBack: () -> Unit) {
 
 @Composable
 private fun StatisticsRefreshIndicator(refreshing: Boolean) {
-    Box(Modifier.fillMaxWidth().height(10.dp)) {
+    Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
         if (refreshing) {
             val description = stringResource(Res.string.refreshing)
-            LinearWavyProgressIndicator(
-                Modifier.fillMaxWidth().semantics {
+            AuriLoadingIndicator(
+                Modifier.size(24.dp).semantics {
                     contentDescription = description
                     liveRegion = LiveRegionMode.Polite
                 },
+                label = description,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatisticsLoadingPlaceholder() {
+    val color = MaterialTheme.colorScheme.surfaceContainerHigh
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(2) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(92.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(color)
+                        .loadingShimmer(),
+                )
+            }
+        }
+        repeat(3) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(76.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(color)
+                    .loadingShimmer(),
             )
         }
     }
@@ -669,7 +699,7 @@ private fun SummaryCard(
 ) {
     Card(
         modifier = modifier,
-        shape = MaterialTheme.shapes.extraSmall,
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Column(Modifier.padding(14.dp)) {

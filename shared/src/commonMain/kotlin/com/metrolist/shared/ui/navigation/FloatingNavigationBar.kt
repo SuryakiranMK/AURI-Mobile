@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.sp
 val LocalFloatingNavBar = compositionLocalOf { false }
 
 val CompactBottomNavHeight = 52.dp
-val CompactBottomNavBackground = Color(0xFF0A0A0A)
+val CompactBottomNavBackground = Color.Black
 
 @Composable
 internal fun <T> FloatingNavigation(

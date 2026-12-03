@@ -41,7 +41,6 @@ import com.metrolist.shared.generated.resources.mute
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.unmute
-import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -56,6 +55,8 @@ fun RotatingVinylDisk(
     isMuted: Boolean = false,
     diameter: Dp = 44.dp,
     labelDiameter: Dp = (diameter.value * 0.54f).dp,
+    nextThumbnailUrl: String? = null,
+    artworkCrossfadeProgress: () -> Float = { 1f },
     onClick: (() -> Unit)? = null,
 ) {
     val actionLabel =
@@ -76,7 +77,7 @@ fun RotatingVinylDisk(
                 withFrameNanos { now ->
                     val dt = (now - lastTime) / 1_000_000_000f
                     lastTime = now
-                    rotationAngle = (rotationAngle + dt * 45f) % 360f
+                    rotationAngle = (rotationAngle + dt * 60f) % 360f
                 }
             }
         }
@@ -155,8 +156,10 @@ fun RotatingVinylDisk(
                         .clip(CircleShape)
                         .border(0.75.dp, Color(0x55FFFFFF), CircleShape),
             ) {
-                AsyncImage(
-                    url = thumbnailUrl,
+                CrossfadeArtwork(
+                    currentUrl = thumbnailUrl,
+                    nextUrl = nextThumbnailUrl,
+                    progress = artworkCrossfadeProgress,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
@@ -184,7 +187,7 @@ fun RotatingVinylDisk(
                         .background(Color.Black.copy(alpha = 0.45f)),
                 contentAlignment = Alignment.Center,
             ) {
-                ContainedLoadingIndicator(Modifier.size(24.dp))
+                AuriLoadingIndicator(Modifier.size(24.dp), color = Color.White)
             }
         } else if (isListenTogetherGuest || !isPlaying) {
             Box(

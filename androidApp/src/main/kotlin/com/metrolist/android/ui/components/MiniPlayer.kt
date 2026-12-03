@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,7 +52,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -74,8 +72,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -90,7 +86,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
@@ -145,11 +140,11 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AuriLoadingIndicator
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.BottomSheetState
-import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.MiniPlayerActions
 import com.metrolist.shared.ui.components.PlayerSheetSurface
+import com.metrolist.shared.ui.components.RotatingVinylDisk
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberTrackMarquee
@@ -201,6 +196,7 @@ fun MiniPlayer(
     val isListenTogetherGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val isMuted = volume <= 0.01f
     val isPlaybackLoading by playerConnection.isPlaybackLoading.collectAsState(initial = false)
+    val isReconnecting by playerConnection.isReconnecting.collectAsState(initial = false)
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -220,7 +216,7 @@ fun MiniPlayer(
     val playbackSpeed by playerConnection.playbackSpeedFlow.collectPlaybackDisplayState(progressActive) { it }
     val isCasting by playerConnection.castState.collectPlaybackDisplayState(progressActive) { it.isConnected }
     val interpolationSpeed = if (isCasting) 1f else playbackSpeed
-    val isProgressAnimating = progressActive && duration > 0L && isPlaying && !isPlaybackLoading
+    val isProgressAnimating = progressActive && duration > 0L && isPlaying && !isPlaybackLoading && !isReconnecting
     val progress =
         key(
             playerConnection,
@@ -386,7 +382,7 @@ fun MiniPlayer(
             ExpressiveMiniPlayer(
                 song = song,
                 isPlaying = isPlaying,
-                isLoading = isPlaybackLoading && miniPlayerActive,
+                isLoading = (isPlaybackLoading || isReconnecting) && miniPlayerActive,
                 active = miniPlayerActive,
                 onTogglePlay = {
                     hapticManager.perform(HapticEvent.PRESS)
@@ -471,7 +467,7 @@ fun MiniPlayer(
             active = miniPlayerActive,
             artworkCrossfadeProgress = artworkCrossfadeProgress,
             isPlaying = isPlaying,
-            isPlaybackLoading = isPlaybackLoading && miniPlayerActive,
+            isPlaybackLoading = (isPlaybackLoading || isReconnecting) && miniPlayerActive,
             progress = { progress.value },
             bufferedProgress = { bufferedProgress.value },
             arcAlpha = arcAlpha,
@@ -1048,6 +1044,8 @@ private fun ModernMiniPlayerContent(
             thumbnailUrl = artworkUrl,
             nextThumbnailUrl = nextArtworkUrl,
             artworkCrossfadeProgress = artworkCrossfadeProgress,
+            diameter = MiniPlayerProgressDiameter,
+            labelDiameter = 24.dp,
             onClick = onTogglePlayPause,
         )
 
@@ -1232,171 +1230,6 @@ private fun VintageMiniPlayerContent(
                 contentDescription = stringResource(Res.string.next),
                 modifier = Modifier.size(28.dp),
             )
-        }
-    }
-}
-
-@Composable
-private fun RotatingVinylDisk(
-    isPlaying: Boolean,
-    isListenTogetherGuest: Boolean,
-    isMuted: Boolean,
-    isLoading: Boolean,
-    thumbnailUrl: String?,
-    nextThumbnailUrl: String?,
-    artworkCrossfadeProgress: () -> Float,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val actionLabel =
-        stringResource(
-            when {
-                isListenTogetherGuest && isMuted -> Res.string.unmute
-                isListenTogetherGuest -> Res.string.mute
-                isPlaying -> Res.string.pause
-                else -> Res.string.play
-            },
-        )
-
-    var rotationAngle by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(isPlaying) {
-        if (isPlaying) {
-            var lastTime = withFrameNanos { it }
-            while (true) {
-                withFrameNanos { now ->
-                    val dt = (now - lastTime) / 1_000_000_000f
-                    lastTime = now
-                    rotationAngle = (rotationAngle + dt * 60f) % 360f
-                }
-            }
-        }
-    }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .size(MiniPlayerProgressDiameter)
-                .testTag("mini_player_play")
-                .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
-                .semantics { contentDescription = actionLabel }
-                .clickable(role = Role.Button, onClick = onClick),
-    ) {
-        // Rotating Vinyl Disk
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .size(MiniPlayerProgressDiameter)
-                    .graphicsLayer { rotationZ = rotationAngle }
-                    .clip(CircleShape)
-                    .drawBehind {
-                        // Deep vinyl black background
-                        drawCircle(color = Color(0xFF101012))
-
-                        // Conic / sweep specular sheen representing light reflection across vinyl grooves
-                        val sheenBrush =
-                            Brush.sweepGradient(
-                                0.00f to Color(0xFF101012),
-                                0.22f to Color(0x30FFFFFF),
-                                0.45f to Color(0xFF101012),
-                                0.72f to Color(0x30FFFFFF),
-                                1.00f to Color(0xFF101012),
-                            )
-                        drawCircle(brush = sheenBrush)
-
-                        val centerOffset = Offset(size.width / 2f, size.height / 2f)
-                        val maxRadius = size.minDimension / 2f
-
-                        // Concentric vinyl grooves
-                        val grooveColor1 = Color(0x28FFFFFF)
-                        val grooveColor2 = Color(0x18FFFFFF)
-                        val grooveRatios = floatArrayOf(0.56f, 0.63f, 0.70f, 0.77f, 0.84f, 0.91f)
-                        grooveRatios.forEachIndexed { i, ratio ->
-                            drawCircle(
-                                color = if (i % 2 == 0) grooveColor1 else grooveColor2,
-                                radius = maxRadius * ratio,
-                                center = centerOffset,
-                                style = Stroke(width = 0.8f),
-                            )
-                        }
-
-                        // Outer vinyl rim
-                        drawCircle(
-                            color = Color(0x40FFFFFF),
-                            radius = maxRadius - 1f,
-                            center = centerOffset,
-                            style = Stroke(width = 1.2f),
-                        )
-                    },
-        ) {
-            // Circular center label (Album Art)
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .border(0.75.dp, Color(0x55FFFFFF), CircleShape),
-            ) {
-                CrossfadeArtwork(
-                    currentUrl = thumbnailUrl,
-                    nextUrl = nextThumbnailUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-
-                // Center spindle hole
-                Box(
-                    modifier =
-                        Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF0A0A0A))
-                            .border(0.5.dp, Color(0x88FFFFFF), CircleShape),
-                )
-            }
-        }
-
-        // Overlay status indicator: loading or paused/muted
-        if (isLoading) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(MiniPlayerProgressDiameter)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.45f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                ContainedLoadingIndicator(Modifier.size(24.dp))
-            }
-        } else if (isListenTogetherGuest || !isPlaying) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(MiniPlayerProgressDiameter)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.35f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector =
-                        if (isListenTogetherGuest) {
-                            if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            } else {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            }
-                        } else {
-                            MetrolistIcons.Outlined.PlayArrow
-                        },
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
         }
     }
 }

@@ -141,7 +141,6 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AuriLoadingIndicator
 import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.CrossfadeArtwork
-import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.adjacentArtworkUrls
@@ -817,7 +816,7 @@ fun PlayerScreen(
                                         },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (isPlaybackLoading) {
+                                if (isPlaybackLoading || isReconnecting) {
                                     AuriLoadingIndicator(
                                         modifier = Modifier.size(32.dp),
                                         color = Color.Black,
@@ -1026,10 +1025,6 @@ fun PlayerScreen(
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
                 )
-            }
-
-            if (playerContentState.isActive && shouldShowPlayerLoadingScreen(isPlaybackLoading && !isReconnecting, false)) {
-                LoadingScreen()
             }
 
             if (showDeviceConnectSheet) {
