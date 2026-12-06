@@ -20,7 +20,6 @@ import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
-import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongDetailsSheet
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
@@ -41,9 +40,7 @@ import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
-import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.refetchSongMetadata
@@ -68,7 +65,6 @@ internal fun HomeItemMenu(
     onDismiss: () -> Unit,
     onNavigateToAlbum: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
-    onNavigateToPodcast: (String) -> Unit,
     onSongMetadataUpdated: (SongItem) -> Unit,
     active: Boolean = true,
 ) {
@@ -76,7 +72,6 @@ internal fun HomeItemMenu(
     val sharePlaylistText = stringResource(Res.string.share_playlist)
     val shareAlbumText = stringResource(Res.string.share_album)
     val shareArtistText = stringResource(Res.string.share_artist)
-    val sharePodcastText = stringResource(Res.string.share_podcast)
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val database: MusicDatabase = koinInject()
@@ -147,8 +142,8 @@ internal fun HomeItemMenu(
 
     PopupContent(selectedItem?.takeIf { active }) { item ->
         when (item) {
-            is SongItem, is EpisodeItem -> {
-                val song = item as? SongItem ?: (item as EpisodeItem).toSongItem()
+            is SongItem -> {
+                val song = item
                 SongMenu(
                     song = song,
                     isLiked = SongLikeState.isLiked(song.id),
@@ -164,12 +159,7 @@ internal fun HomeItemMenu(
                             shareSongText,
                         )
                     },
-                    onGoToAlbum =
-                        if (item is EpisodeItem) {
-                            item.podcastId?.let { podcastId -> { onNavigateToPodcast(podcastId) } }
-                        } else {
-                            song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } }
-                        },
+                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onShowInfo = { detailsSong = song },
                     onRefetch = {
@@ -251,27 +241,6 @@ internal fun HomeItemMenu(
                             shareArtistText,
                         )
                     },
-                )
-            }
-
-            is PodcastItem -> {
-                PodcastMenu(
-                    podcast = item,
-                    onDismiss = { onDismiss() },
-                    onPlay = { withCollectionSongs(item) { playerConnection?.playQueue(it, queueTitle = item.title) } },
-                    onShuffle = {
-                        withCollectionSongs(item) {
-                            playerConnection?.shuffleQueue(it, queueTitle = item.title)
-                        }
-                    },
-                    onShare = {
-                        share(
-                            ShareUrls.podcast(item.id),
-                            sharePodcastText,
-                        )
-                    },
-                    onPlayNext = { queueCollection(item, playNext = true) },
-                    onAddToQueue = { queueCollection(item, playNext = false) },
                 )
             }
 

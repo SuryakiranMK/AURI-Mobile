@@ -68,7 +68,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.beta_tag
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.singleLineMarquee
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.rememberSettingsPageScrollBehavior
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -102,7 +102,7 @@ fun SettingsSubScreen(
                     title = {},
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,
@@ -121,7 +121,7 @@ fun SettingsSubScreen(
                     },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,

@@ -41,8 +41,8 @@ import com.metrolist.android.models.PersistRadioQueueChip
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.playbackPersistenceJson
 import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
+import com.metrolist.android.widget.AuriWidgetManager
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
-import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.innertubex.extraction.AudioQuality

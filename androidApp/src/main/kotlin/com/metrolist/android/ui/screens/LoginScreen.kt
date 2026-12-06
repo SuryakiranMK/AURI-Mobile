@@ -95,7 +95,7 @@ import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.BlockScreenshots
@@ -448,7 +448,7 @@ fun LoginScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                        Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                     }
                 },
                 actions = {

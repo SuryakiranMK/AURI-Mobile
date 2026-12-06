@@ -49,7 +49,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.BlockScreenshots
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -120,7 +120,7 @@ internal fun <Credentials> ProviderLoginShell(
                     title = { Text(stringResource(titleRes)) },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),

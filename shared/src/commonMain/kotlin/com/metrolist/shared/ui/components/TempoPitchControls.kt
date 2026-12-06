@@ -66,7 +66,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.SliderDetents
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.utils.formatPlaybackPitch
@@ -246,7 +246,7 @@ private fun TempoPitchSlider(
             enabled = enabled && value > range.start,
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
+            Icon(AuriIcons.Filled.Remove, stringResource(Res.string.tempo_pitch_decrease, label))
         }
         val sliderState = rememberSliderState(value = value.coerceIn(range), trackRange = range, steps = steps)
         sliderState.shouldAutoSnap = false
@@ -272,7 +272,7 @@ private fun TempoPitchSlider(
             enabled = enabled && value < range.endInclusive,
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label))
+            Icon(AuriIcons.Filled.Add, stringResource(Res.string.tempo_pitch_increase, label))
         }
     }
     if (editing && enabled) {

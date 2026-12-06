@@ -57,7 +57,7 @@ import com.metrolist.shared.generated.resources.spotify_sign_in_again
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.spotifyimport.spotifySessionCookie
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.BlockScreenshots
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -117,7 +117,7 @@ fun SpotifyLoginScreen(
                     title = { Text(stringResource(Res.string.spotify_sign_in)) },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),

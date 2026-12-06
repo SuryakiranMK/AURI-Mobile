@@ -27,7 +27,7 @@ import com.metrolist.shared.generated.resources.move_to_bottom
 import com.metrolist.shared.generated.resources.move_to_top
 import com.metrolist.shared.generated.resources.move_up
 import com.metrolist.shared.generated.resources.playlist_reorder
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -60,7 +60,7 @@ internal fun ReorderMenu(
                 },
         ) {
             Icon(
-                MetrolistIcons.Outlined.DragIndicator,
+                AuriIcons.Outlined.DragIndicator,
                 stringResource(Res.string.playlist_reorder),
             )
         }

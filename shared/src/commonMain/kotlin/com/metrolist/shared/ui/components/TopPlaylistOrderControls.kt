@@ -44,7 +44,7 @@ import com.metrolist.shared.generated.resources.top_period_past_week
 import com.metrolist.shared.generated.resources.top_period_past_year
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.TopPlaylistPeriod
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -141,7 +141,7 @@ fun TopPlaylistOrderControls(
                             label = "Top playlist sort direction icon rotation",
                         )
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                            imageVector = AuriIcons.Outlined.KeyboardArrowDown,
                             contentDescription = if (sortDirection == SortDirection.ASCENDING) text.descending else text.ascending,
                             modifier =
                                 Modifier

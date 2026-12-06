@@ -6,12 +6,10 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.settings.SettingsPageId
-import com.metrolist.shared.utils.parseYouTubePodcastId
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 
@@ -67,11 +65,6 @@ internal sealed interface MobileRoute {
         val title: String,
     ) : MobileRoute
 
-    data class Podcast(
-        val id: String,
-        val title: String = "",
-    ) : MobileRoute
-
     data class Browse(
         val destination: MobileBrowseDestination,
     ) : MobileRoute
@@ -107,16 +100,12 @@ internal sealed interface MobileDeepLink {
 
 internal fun routeForMobileItem(item: YTItem): MobileRoute? =
     when (item) {
-        is PodcastItem -> {
-            MobileRoute.Podcast(item.id, item.title)
-        }
-
         is PlaylistItem -> {
             val builtin = BuiltinPlaylist.fromId(item.id)
             when {
                 builtin == BuiltinPlaylist.HISTORY -> MobileRoute.History
                 builtin?.collectionType != null -> MobileRoute.SongCollection(builtin.collectionType, item.title)
-                item.id.startsWith("MPSP") -> MobileRoute.Podcast(item.id, item.title)
+                item.id.startsWith("MPSP") -> null
                 item.isLocal -> MobileRoute.SongCollection("local", item.title, item.id)
                 item.id.isLikedMusicPlaylistId() -> MobileRoute.SongCollection("liked", item.title)
                 else -> MobileRoute.Playlist(item.id, item.title)
@@ -144,7 +133,7 @@ internal fun routeForMobileItem(item: YTItem): MobileRoute? =
                     }
 
                     destination.id.startsWith("MPSP") -> {
-                        MobileRoute.Podcast(destination.id, destination.title)
+                        null
                     }
 
                     destination.id.startsWith("VL") || destination.id.startsWith("PL") -> {
@@ -175,19 +164,8 @@ private fun partyInvitation(code: String?): MobileDeepLink? =
         MobileDeepLink.Destination(MobileRoute.ListenTogether(it.uppercase()))
     }
 
-internal fun resolveMobilePodcastBrowseLink(value: String): MobileRoute.Podcast? {
-    val link = value.trim()
-    if (link.startsWith("metrolist://", ignoreCase = true)) {
-        // Explicit app routes keep their own destination/id; "open" just wraps a media link.
-        val path = link.substringAfter("://").trimStart('/').substringBefore('?')
-        if (!path.equals("open", ignoreCase = true)) return null
-    }
-    return parseYouTubePodcastId(link)?.let { MobileRoute.Podcast(it) }
-}
-
 internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
     parseListenTogetherInvitation(callback)?.let { return MobileDeepLink.Destination(MobileRoute.ListenTogether(it)) }
-    resolveMobilePodcastBrowseLink(callback)?.let { return MobileDeepLink.Destination(it) }
     val uri = runCatching { Url(callback.replace("metrolist://", "https://app.metrolist/")) }.getOrNull()
     val path = uri?.encodedPath?.trim('/') ?: callback.removePrefix("metrolist://").substringBefore('?').trim('/')
     if (!callback.startsWith("metrolist://")) {
@@ -313,12 +291,10 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
                     id("artist/")?.let { MobileDeepLink.Destination(MobileRoute.Artist(it, "")) }
                 }
 
-                path.startsWith("podcast/") || path == "podcast" -> {
-                    id("podcast/")?.let { MobileDeepLink.Destination(MobileRoute.Podcast(it, "")) }
-                }
-
                 path.startsWith("auto-playlist/") || path == "auto-playlist" -> {
-                    id("auto-playlist/", "type")?.let { MobileDeepLink.Destination(MobileRoute.SongCollection(it, "")) }
+                    id("auto-playlist/", "type")?.takeUnless { it in setOf("podcasts", "SE") }?.let {
+                        MobileDeepLink.Destination(MobileRoute.SongCollection(it, ""))
+                    }
                 }
 
                 path.startsWith("browse/") || path == "browse" -> {
@@ -358,7 +334,6 @@ internal val MobileRoute.motionScreen: Screen
             is MobileRoute.Artist -> Screen.Artist(id)
             is MobileRoute.AboutArtist -> Screen.AboutArtist(artist.id, artist.title, artist)
             is MobileRoute.Playlist -> Screen.Playlist(id)
-            is MobileRoute.Podcast -> Screen.Podcast(id)
             is MobileRoute.Browse -> Screen.Browse(destination.id, destination.params, destination.title)
             is MobileRoute.LocalShelf -> Screen.HomeSection(key, section.title, section)
             is MobileRoute.SongCollection -> Screen.AutoPlaylist(type)

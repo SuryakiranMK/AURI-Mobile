@@ -74,7 +74,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.listState
@@ -531,12 +531,12 @@ fun StoredPlaylistContent(
                                 onClick = { onTrackMenu(song) },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.menu))
+                                Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.menu))
                             }
                             if (selectionEnabled) {
                                 IconButton(onClick = { onRemoveSongs(setOf(song.id)) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(
-                                        MetrolistIcons.Outlined.Delete,
+                                        AuriIcons.Outlined.Delete,
                                         contentDescription = stringResource(Res.string.remove_from_device_desc),
                                         tint = MaterialTheme.colorScheme.error,
                                     )

@@ -90,7 +90,7 @@ import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BasicAlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CoroutineScope
@@ -237,7 +237,7 @@ fun LyricsEditorScreen(
                         IconButton(
                             onClick = ::close,
                             enabled = !busy,
-                        ) { Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
+                        ) { Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                     },
                 )
             },
@@ -256,7 +256,7 @@ fun LyricsEditorScreen(
                         }
                     }, enabled = ready && !busy) {
                         Icon(
-                            MetrolistIcons.Outlined.Delete,
+                            AuriIcons.Outlined.Delete,
                             stringResource(Res.string.lyrics_editor_delete_line),
                         )
                     }
@@ -266,13 +266,13 @@ fun LyricsEditorScreen(
                         }
                     }, enabled = ready && !busy && editor.canUndo) {
                         Icon(
-                            MetrolistIcons.Outlined.Replay,
+                            AuriIcons.Outlined.Replay,
                             stringResource(Res.string.lyrics_editor_undo),
                         )
                     }
                     IconButton(onClick = { update { editor.redo() } }, enabled = ready && !busy && editor.canRedo) {
                         Icon(
-                            MetrolistIcons.Outlined.Replay,
+                            AuriIcons.Outlined.Replay,
                             stringResource(Res.string.lyrics_editor_redo),
                             Modifier.graphicsLayer {
                                 scaleX =
@@ -285,7 +285,7 @@ fun LyricsEditorScreen(
                             more = true
                         }, enabled = ready && !busy) {
                             Icon(
-                                MetrolistIcons.Outlined.MoreVert,
+                                AuriIcons.Outlined.MoreVert,
                                 stringResource(Res.string.lyrics_editor_more),
                             )
                         }

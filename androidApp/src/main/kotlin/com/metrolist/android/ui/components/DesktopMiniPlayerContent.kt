@@ -63,7 +63,7 @@ import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 
@@ -158,14 +158,14 @@ internal fun DesktopMiniPlayerContent(
                 volumeSliderState.value = volume
                 IconButton(onClick = player::toggleShuffle, enabled = !isGuest, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        MetrolistIcons.Rounded.Shuffle,
+                        AuriIcons.Rounded.Shuffle,
                         stringResource(Res.string.shuffle),
                         tint = if (shuffled) MaterialTheme.colorScheme.primary else secondaryContentColor,
                     )
                 }
                 IconButton(onClick = player::cycleRepeatMode, enabled = !isGuest, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        if (repeatMode == Player.REPEAT_MODE_ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                        if (repeatMode == Player.REPEAT_MODE_ONE) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                         stringResource(
                             when (repeatMode) {
                                 Player.REPEAT_MODE_ONE -> Res.string.repeat_mode_one

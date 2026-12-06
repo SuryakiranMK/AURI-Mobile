@@ -191,10 +191,6 @@ import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
 import com.metrolist.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.metrolist.shared.constants.SpeedDialSurprisePinnedKey
-import com.metrolist.shared.constants.SponsorBlockEnabledKey
-import com.metrolist.shared.constants.SupportPromptDismissedKey
-import com.metrolist.shared.constants.SupportPromptLaunchThresholdKey
-import com.metrolist.shared.constants.SupportPromptLaunchesKey
 import com.metrolist.shared.constants.SwipeToRemoveFromQueueKey
 import com.metrolist.shared.constants.SwipeToRemoveSongKey
 import com.metrolist.shared.constants.SwipeToSongKey
@@ -301,9 +297,6 @@ class Settings(
     val artistNameAliases: Map<String, String> by derivedStateOf { ArtistNameAliases.deserialize(artistNameAliasesJson) }
 
     var tokenLoginWarningDismissed by preference(TokenLoginWarningDismissedKey, false)
-    var supportPromptDismissed by preference(SupportPromptDismissedKey, false)
-    var supportPromptLaunches by preference(SupportPromptLaunchesKey, 0)
-    var supportPromptLaunchThreshold by preference(SupportPromptLaunchThresholdKey, 0)
     var visitorData by preference("")
     var dataSyncId by preference("")
     var innerTubeAuthUser by preference("0")
@@ -327,7 +320,6 @@ class Settings(
     var explicitOnly by preference(ExplicitOnlyKey, false)
     var hideVideoSongs by preference(false)
     var hideNonMusicalVideos by preference(HideNonMusicalVideosKey, false)
-    var hidePodcasts by preference(false)
     var hidePlaylistRecommendations by preference(HidePlaylistRecommendationsKey, false)
     var hideShortSongs by preference(HideShortSongsKey, false)
     var minimumSongDurationSeconds by preference(MinimumSongDurationSecondsKey, 30)
@@ -466,7 +458,6 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
-    var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
@@ -650,8 +641,8 @@ class Settings(
     var discordButton1Text by preference("Listen on YouTube Music")
     var discordButton1Url by preference("{song.url}")
     var discordButton2Enabled by preference(true)
-    var discordButton2Text by preference("Visit Metrolist")
-    var discordButton2Url by preference("https://github.com/MetrolistGroup/Metrolist")
+    var discordButton2Text by preference("Visit AURI")
+    var discordButton2Url by preference("https://github.com/SuryakiranMK/AURI-Mobile")
     var discordUsername by preference("")
     var discordName by preference("")
     var discordAvatar by preference("")

@@ -56,7 +56,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -158,7 +158,7 @@ fun AddSongSheetContent(
                             placeholder = { Text(stringResource(Res.string.search_songs)) },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
+                                    imageVector = AuriIcons.Default.Search,
                                     contentDescription = null,
                                 )
                             },
@@ -166,7 +166,7 @@ fun AddSongSheetContent(
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
                                         Icon(
-                                            imageVector = MetrolistIcons.Default.Clear,
+                                            imageVector = AuriIcons.Default.Clear,
                                             contentDescription = stringResource(Res.string.clear_search),
                                         )
                                     }

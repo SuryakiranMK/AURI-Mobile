@@ -1,7 +1,6 @@
 package com.metrolist.shared.playback
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
@@ -86,7 +85,6 @@ internal class IosAudioTapState(
         val gain = normalizationGain.value
         for (index in 0 until sampleCount) samples[index] *= gain
         eq.processPcmFloat(samples, sampleCount, gainDb)
-        AudioSpectrumMeter.accept(samples, sampleCount, channelCount, sampleRate, eq.gainReductionDb.toFloat())
     }
 
     fun close() {

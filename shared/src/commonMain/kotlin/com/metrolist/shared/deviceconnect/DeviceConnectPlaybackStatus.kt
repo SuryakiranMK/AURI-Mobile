@@ -38,7 +38,7 @@ import com.metrolist.shared.generated.resources.device_connect_unshareable_queue
 import com.metrolist.shared.generated.resources.listen_together_blocked_by_host
 import com.metrolist.shared.generated.resources.listen_together_error
 import com.metrolist.shared.generated.resources.unavailable
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -50,12 +50,12 @@ fun DeviceConnectDeviceTypeIcon(
 ) {
     val icon =
         when (deviceType) {
-            DeviceConnectDeviceType.ANDROID_PHONE -> MetrolistIcons.Outlined.PhoneAndroid
-            DeviceConnectDeviceType.DESKTOP -> MetrolistIcons.Outlined.Computer
-            DeviceConnectDeviceType.ANDROID_AUTO -> MetrolistIcons.Outlined.DirectionsCar
-            DeviceConnectDeviceType.WEAR_OS -> MetrolistIcons.Outlined.Watch
-            DeviceConnectDeviceType.IOS -> MetrolistIcons.Outlined.PhoneIphone
-            DeviceConnectDeviceType.UNKNOWN -> MetrolistIcons.Outlined.DeviceUnknown
+            DeviceConnectDeviceType.ANDROID_PHONE -> AuriIcons.Outlined.PhoneAndroid
+            DeviceConnectDeviceType.DESKTOP -> AuriIcons.Outlined.Computer
+            DeviceConnectDeviceType.ANDROID_AUTO -> AuriIcons.Outlined.DirectionsCar
+            DeviceConnectDeviceType.WEAR_OS -> AuriIcons.Outlined.Watch
+            DeviceConnectDeviceType.IOS -> AuriIcons.Outlined.PhoneIphone
+            DeviceConnectDeviceType.UNKNOWN -> AuriIcons.Outlined.DeviceUnknown
         }
     Surface(
         modifier = modifier.size(40.dp),

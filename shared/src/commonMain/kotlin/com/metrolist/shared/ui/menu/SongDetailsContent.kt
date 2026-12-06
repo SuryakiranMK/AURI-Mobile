@@ -98,7 +98,7 @@ import com.metrolist.shared.ui.components.Scrollbar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.playbackMarquee
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.screens.statisticsDuration
 import com.metrolist.shared.ui.statistics.StatisticsFormatter
 import com.metrolist.shared.ui.theme.currentAppLocaleList
@@ -313,9 +313,9 @@ fun SongDetailsContent(
             }
         val sections =
             listOf(
-                Triple(stringResource(Res.string.statistics), MetrolistIcons.Outlined.BarChart, statistics),
-                Triple(stringResource(Res.string.details), MetrolistIcons.Outlined.Info, details),
-                Triple(stringResource(Res.string.about), MetrolistIcons.Outlined.Description, information),
+                Triple(stringResource(Res.string.statistics), AuriIcons.Outlined.BarChart, statistics),
+                Triple(stringResource(Res.string.details), AuriIcons.Outlined.Info, details),
+                Triple(stringResource(Res.string.about), AuriIcons.Outlined.Description, information),
             ).filter { it.third.isNotEmpty() }
         val scrollState = rememberScrollState()
         Box(modifier.fillMaxWidth()) {

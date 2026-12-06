@@ -1,6 +1,5 @@
 package com.metrolist.shared.playback
 
-import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.selects.onTimeout
@@ -16,7 +15,6 @@ internal fun desktopPlaybackSampleDelayMs(
     durationMs: Long,
     speed: Float,
     transitionRemainingMs: Long?,
-    segment: SponsorBlockSegment? = null,
     starting: Boolean = false,
     preparationRemainingMs: Long? = null,
 ): Long {
@@ -38,8 +36,7 @@ internal fun desktopPlaybackSampleDelayMs(
         } else {
             Long.MAX_VALUE
         }
-    val untilSegment = segment?.let { ((it.startMs - positionMs) / speed).toLong() } ?: Long.MAX_VALUE
-    return minOf(untilPreparation, untilTransition - 50L, untilSegment - 50L).coerceIn(50L, 1_000L)
+    return minOf(untilPreparation, untilTransition - 50L).coerceIn(50L, 1_000L)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

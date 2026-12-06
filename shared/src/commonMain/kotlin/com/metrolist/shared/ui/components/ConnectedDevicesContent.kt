@@ -69,7 +69,7 @@ import com.metrolist.shared.generated.resources.no_other_devices_nearby
 import com.metrolist.shared.generated.resources.none
 import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -113,7 +113,7 @@ fun ConnectedDevicesContent(
                     },
             )
             FilledTonalIconButton(onClick = onClose, modifier = closeButtonModifier, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
+                Icon(AuriIcons.Outlined.Close, stringResource(Res.string.close))
             }
         }
         if (empty) {
@@ -152,7 +152,7 @@ fun ConnectedDevicesContent(
                                 } else {
                                     protocolName(device.protocol)
                                 },
-                            icon = MetrolistIcons.Outlined.Cast,
+                            icon = AuriIcons.Outlined.Cast,
                             index = 0,
                             count = count,
                             onClick = onDisconnectCast,
@@ -164,7 +164,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             name = peer.name,
                             subtitle = stringResource(Res.string.app_name),
-                            icon = MetrolistIcons.Outlined.Devices,
+                            icon = AuriIcons.Outlined.Devices,
                             index = count - 1,
                             count = count,
                             connected = true,
@@ -188,7 +188,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             device.name,
                             protocolName(device.protocol),
-                            MetrolistIcons.Outlined.Cast,
+                            AuriIcons.Outlined.Cast,
                             index,
                             count,
                             enabled = castState.status != CastConnectionStatus.CONNECTING,
@@ -199,7 +199,7 @@ fun ConnectedDevicesContent(
                         ConnectedDeviceRow(
                             peer.name,
                             stringResource(Res.string.app_name),
-                            MetrolistIcons.Outlined.Devices,
+                            AuriIcons.Outlined.Devices,
                             index + availableCast.size,
                             count,
                             enabled = !castState.isConnected && castState.status != CastConnectionStatus.CONNECTING,
@@ -298,7 +298,7 @@ private fun DeviceEmblem(large: Boolean = false) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.Devices,
+            AuriIcons.Outlined.Devices,
             null,
             Modifier.size(if (large) 40.dp else 20.dp),
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -360,7 +360,7 @@ private fun ConnectedDeviceRow(
             if (connecting) LoadingIndicator(Modifier.size(20.dp))
             if (connected) {
                 IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))
+                    Icon(AuriIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))
                 }
             }
         }

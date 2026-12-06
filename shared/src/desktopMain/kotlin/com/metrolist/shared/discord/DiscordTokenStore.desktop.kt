@@ -1,8 +1,8 @@
 package com.metrolist.shared.discord
 
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.AuriClock
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.MetrolistClock
 import java.util.UUID
 
 actual object DiscordTokenStore {
@@ -17,7 +17,7 @@ actual object DiscordTokenStore {
     ) {
         s.discordAccessToken = accessToken
         s.discordRefreshToken = refreshToken
-        val expiresAt = (MetrolistClock.nowMs() / 1000L) + expiresInSec
+        val expiresAt = (AuriClock.nowMs() / 1000L) + expiresInSec
         s.discordExpiresAt = expiresAt
         Logger.d(TAG, "tokenStore: stored (accessToken length=${accessToken.length})")
     }

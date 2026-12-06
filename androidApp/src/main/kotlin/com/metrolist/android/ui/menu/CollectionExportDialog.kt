@@ -45,7 +45,7 @@ import com.metrolist.shared.generated.resources.exporting_collection
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BasicAlertDialog
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.CollectionExportFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -125,7 +125,7 @@ fun CollectionExportDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(MetrolistIcons.Outlined.Share, contentDescription = null) },
+        icon = { Icon(AuriIcons.Outlined.Share, contentDescription = null) },
         title = { Text(stringResource(Res.string.export_collection, title)) },
         text = {
             Column(Modifier.fillMaxWidth()) {

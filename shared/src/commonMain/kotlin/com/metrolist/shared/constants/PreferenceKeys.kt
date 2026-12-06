@@ -8,16 +8,11 @@ package com.metrolist.shared.constants
 val ListenTogetherEnabledKey = "listenTogetherEnabled"
 val ListenTogetherServerMetadataKey = "listenTogetherServerMetadata"
 val TokenLoginWarningDismissedKey = "tokenLoginWarningDismissed"
-val SupportPromptDismissedKey = "supportPromptDismissed"
-val SupportPromptLaunchesKey = "supportPromptLaunches"
-val SupportPromptLaunchThresholdKey = "supportPromptLaunchThreshold"
 
 val DiscordPendingAuthSessionKey = "discordPendingAuthSession"
 val DiscordAlbumTemplateKey = "discordAlbumTemplate"
 val DesktopWindowPositionKey = "desktopWindowPosition"
 val DesktopWindowPlacementKey = "desktopWindowPlacement"
-
-val SponsorBlockEnabledKey = "sponsorBlockEnabled"
 
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"

@@ -65,12 +65,11 @@ class SearchViewModel(
                 _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
                 val state = _uiState.value
                 val hideVideoSongs = Settings.shared.hideVideoSongs
-                val hidePodcasts = Settings.shared.hidePodcasts
-                val updatedState = state.clearUnavailableSearchFilter(hideVideoSongs, hidePodcasts)
+                val updatedState = state.clearUnavailableSearchFilter(hideVideoSongs)
                 if (updatedState.selectedFilter != state.selectedFilter) {
                     filterJob?.cancel()
                     cancelLoadMore()
-                    _uiState.update { it.clearUnavailableSearchFilter(hideVideoSongs, hidePodcasts) }
+                    _uiState.update { it.clearUnavailableSearchFilter(hideVideoSongs) }
                     search(recordSearchHistory = false)
                 } else {
                     _uiState.update {
@@ -730,14 +729,11 @@ fun queryChangeState(
         loadMoreFailed = false,
     )
 
-internal fun SearchViewModel.SearchUiState.clearUnavailableSearchFilter(
-    hideVideoSongs: Boolean,
-    hidePodcasts: Boolean,
-): SearchViewModel.SearchUiState =
+internal fun SearchViewModel.SearchUiState.clearUnavailableSearchFilter(hideVideoSongs: Boolean): SearchViewModel.SearchUiState =
     if (
         selectedFilter != null &&
         selectedFilter !in
-        SearchFilter.entries.toList().filterAvailableSearchFilters(hideVideoSongs, hidePodcasts)
+        SearchFilter.entries.toList().filterAvailableSearchFilters(hideVideoSongs)
     ) {
         copy(selectedFilter = null, unfilteredResults = null, filteredResults = null)
     } else {

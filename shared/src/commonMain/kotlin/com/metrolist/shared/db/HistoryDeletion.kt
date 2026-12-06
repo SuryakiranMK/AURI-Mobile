@@ -13,3 +13,10 @@ suspend fun MusicDatabase.deleteHistoryEvents(
         events.forEach { dao().delete(it) }
     }
 }
+
+suspend fun MusicDatabase.resetLocalListeningStatistics() {
+    withDatabaseTransaction {
+        dao().clearLocalListeningHistory()
+        dao().clearHistoryStatExclusions()
+    }
+}

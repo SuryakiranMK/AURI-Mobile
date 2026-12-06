@@ -29,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,6 +70,8 @@ import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
 import com.metrolist.shared.generated.resources.account_logout_confirm
 import com.metrolist.shared.generated.resources.account_menu_license
+import com.metrolist.shared.generated.resources.account_menu_listening
+import com.metrolist.shared.generated.resources.account_menu_manage
 import com.metrolist.shared.generated.resources.account_menu_title
 import com.metrolist.shared.generated.resources.account_sign_in
 import com.metrolist.shared.generated.resources.account_user_icon
@@ -84,11 +85,10 @@ import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
 import com.metrolist.shared.ui.utils.segmentedGroupShape
-import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -241,8 +241,15 @@ internal fun AccountMenuContent(
 
     Column(
         modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).then(modifier),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .size(width = 40.dp, height = 4.dp)
+                .clip(RoundedCornerShape(50))
+                .background(colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
+        )
         AccountMenuGroup(Modifier.expressiveEntrance(0)) {
             AccountMenuHero(
                 isSignedIn = isSignedIn,
@@ -250,7 +257,7 @@ internal fun AccountMenuContent(
                 accountSubtitle = accountSubtitle,
                 accountImageUrl = accountImageUrl,
                 onClick = {
-                    onDismiss(if (isSignedIn) onNavigateToSettings else onSignIn)
+                    onDismiss(if (isSignedIn) onSwitchChannel else onSignIn)
                 },
                 onAvatarClick = {
                     onDismiss(if (isSignedIn) onSwitchChannel else onSignIn)
@@ -262,7 +269,7 @@ internal fun AccountMenuContent(
             )
             val tokenInteraction = remember { MutableInteractionSource() }
             val tokenPressed by tokenInteraction.collectIsPressedAsState()
-            val tokenShape = segmentedGroupShape(isFirst = false, isLast = true, pressed = tokenPressed)
+            val tokenShape = RoundedCornerShape(if (tokenPressed) 10.dp else 14.dp)
             Row(
                 modifier =
                     Modifier
@@ -270,7 +277,7 @@ internal fun AccountMenuContent(
                         .heightIn(min = 48.dp)
                         .then(focusModifier(tokenShape))
                         .clip(tokenShape)
-                        .background(colorScheme.surfaceContainer)
+                        .background(colorScheme.surfaceContainerHigh)
                         .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
                             onDismiss(onTokenLogin)
                         }.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -278,7 +285,7 @@ internal fun AccountMenuContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    MetrolistIcons.Outlined.Token,
+                    AuriIcons.Outlined.Token,
                     contentDescription = null,
                     tint = colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
@@ -294,11 +301,17 @@ internal fun AccountMenuContent(
         }
 
         if (showHistory || statisticsVisible) {
+            Text(
+                stringResource(Res.string.account_menu_listening),
+                style = MaterialTheme.typography.labelLarge,
+                color = colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp),
+            )
             AccountMenuGroup(Modifier.expressiveEntrance(2)) {
                 if (showHistory) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.menu_history),
-                        icon = MetrolistIcons.Filled.MusicHistory,
+                        icon = AuriIcons.Filled.MusicHistory,
                         iconSize = 28.dp,
                         iconTint = colorScheme.primary,
                         trailingContent = null,
@@ -313,7 +326,7 @@ internal fun AccountMenuContent(
                 if (statisticsVisible) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.statistics),
-                        icon = MetrolistIcons.Filled.SsidChart,
+                        icon = AuriIcons.Filled.SsidChart,
                         iconSize = 28.dp,
                         iconTint = colorScheme.primary,
                         trailingContent = null,
@@ -328,11 +341,17 @@ internal fun AccountMenuContent(
             }
         }
 
+        Text(
+            stringResource(Res.string.account_menu_manage),
+            style = MaterialTheme.typography.labelLarge,
+            color = colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp),
+        )
         AccountMenuGroup(Modifier.expressiveEntrance(3)) {
             if (showIntegrations) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.integrations),
-                    icon = MetrolistIcons.Outlined.Api,
+                    icon = AuriIcons.Outlined.Api,
                     iconSize = 28.dp,
                     iconTint = colorScheme.primary,
                     trailingContent = null,
@@ -346,7 +365,7 @@ internal fun AccountMenuContent(
             }
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings),
-                icon = MetrolistIcons.Outlined.Settings,
+                icon = AuriIcons.Outlined.Settings,
                 iconSize = 28.dp,
                 iconTint = colorScheme.primary,
                 trailingContent = null,
@@ -462,8 +481,8 @@ private fun AccountMenuHero(
     focusModifier: @Composable (Shape) -> Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val heroShape = segmentedGroupShape(isFirst = true, isLast = false, pressed = false)
-    val avatarShape = MaterialShapes.Cookie9Sided.toPolygonShape()
+    val heroShape = RoundedCornerShape(20.dp)
+    val avatarShape = CircleShape
     val reveal = remember { Animatable(0f) }
     val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     LaunchedEffect(Unit) { reveal.animateTo(1f, spatial) }
@@ -490,7 +509,7 @@ private fun AccountMenuHero(
                 .fillMaxWidth()
                 .then(focusModifier(heroShape))
                 .clip(heroShape)
-                .background(colorScheme.surfaceContainer)
+                .background(colorScheme.primaryContainer)
                 .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -522,7 +541,7 @@ private fun AccountMenuHero(
                 )
             } else {
                 Icon(
-                    MetrolistIcons.Outlined.AccountCircle,
+                    AuriIcons.Outlined.AccountCircle,
                     contentDescription = null,
                     tint = colorScheme.onPrimary,
                     modifier = Modifier.size(32.dp),
@@ -558,7 +577,7 @@ private fun AccountMenuHero(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    MetrolistIcons.AutoMirrored.Outlined.Logout,
+                    AuriIcons.AutoMirrored.Outlined.Logout,
                     contentDescription = stringResource(Res.string.action_logout),
                 )
             }

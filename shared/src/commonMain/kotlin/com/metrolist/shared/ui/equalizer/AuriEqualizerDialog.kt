@@ -29,18 +29,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.auri_eq_title
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.ui.components.BasicAlertDialog
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun MetroEqDialog(
+fun AuriEqualizerDialog(
     onDismiss: () -> Unit,
     rememberProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
     isAudioProcessingAvailable: Boolean = true,
-    initialAutoEqSearch: Boolean = false,
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismiss,
@@ -58,19 +57,18 @@ fun MetroEqDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(Res.string.equalizer),
+                        stringResource(Res.string.auri_eq_title),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                        Icon(AuriIcons.Default.Close, stringResource(Res.string.close))
                     }
                 }
                 Box(Modifier.weight(1f)) {
-                    MetroEqScreen(
+                    AuriEqualizerScreen(
                         rememberProfilePicker = rememberProfilePicker,
                         isAudioProcessingAvailable = isAudioProcessingAvailable,
-                        initialAutoEqSearch = initialAutoEqSearch,
                     )
                 }
             }

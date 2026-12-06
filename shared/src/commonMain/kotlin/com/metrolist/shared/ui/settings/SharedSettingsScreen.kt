@@ -88,6 +88,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -115,9 +116,9 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.singleLineMarquee
-import com.metrolist.shared.ui.equalizer.MetroEqScreen
+import com.metrolist.shared.ui.equalizer.AuriEqualizerScreen
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
@@ -142,8 +143,8 @@ fun SharedSettingsScreen(
             availablePages = host.availablePages + SettingsPageId.EQUALIZER,
             pageContent = { page, onBack, onNavigate ->
                 if (page == SettingsPageId.EQUALIZER) {
-                    MetroEqScreen(
-                        rememberProfilePicker = host.rememberMetroEqProfilePicker,
+                    AuriEqualizerScreen(
+                        rememberProfilePicker = host.rememberAuriEqualizerProfilePicker,
                         isAudioProcessingAvailable = host.isAudioProcessingAvailable,
                     )
                 } else if (page == SettingsPageId.LYRICS_AI_SETUP) {
@@ -154,7 +155,7 @@ fun SharedSettingsScreen(
             },
         )
     SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
-        rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
+        rememberAuriSettingsRegistry(settingsHost, settingsRevision)
     }
 }
 
@@ -257,7 +258,7 @@ internal fun SharedSettingsRegistryScreen(
                     ) {
                         if (canNavigateBackFromSettings(pageStack, expanded = true)) {
                             IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                             }
                         }
                         AnimatedContent(
@@ -275,7 +276,7 @@ internal fun SharedSettingsRegistryScreen(
                             )
                         }
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                            Icon(AuriIcons.Default.Close, stringResource(Res.string.close))
                         }
                     }
                     Surface(
@@ -406,14 +407,14 @@ private fun CompactSettingsHome(
                                 },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
                 },
                 actions = {
                     if (host.platform == SettingsPlatform.DESKTOP) {
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                            Icon(AuriIcons.Default.Close, stringResource(Res.string.close))
                         }
                     }
                 },
@@ -492,7 +493,7 @@ private fun CompactSettingsDetail(
                             },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
                 colors =
@@ -608,7 +609,18 @@ private fun SettingsHomeList(
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.surface,
+                        ),
+                    ),
+                ).desktopArrowScroll(listState),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
     ) {
@@ -620,34 +632,25 @@ private fun SettingsHomeList(
             )
         }
         if (query.isBlank()) {
-            item("page_shortcuts") {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            item("auri_header") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
                 ) {
-                    registry.rootGroups.flatMap { it.pages }.distinct().forEach { pageId ->
-                        registry[pageId]?.let { page ->
-                            Surface(
-                                onClick = { onPageSelected(pageId) },
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)),
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        page.icon,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(page.title, style = MaterialTheme.typography.labelLarge)
-                                }
-                            }
-                        }
+                    Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            stringResource(Res.string.app_name),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            stringResource(Res.string.settings_auri_summary),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -751,7 +754,15 @@ private fun SettingsPageList(
     val hasPreview = page.id == SettingsPageId.LYRICS
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), MaterialTheme.colorScheme.surface),
+                ),
+            ).padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp),
+    ) {
         val previewHeight = minOf(300.dp, maxHeight * 0.4f)
         val listContent: LazyListScope.() -> Unit = {
             groups.forEachIndexed { groupIndex, group ->
@@ -998,23 +1009,23 @@ private fun SettingsRootGroup(
         Text(
             text = group.title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
         )
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            group.pages.forEach { pageId ->
+            group.pages.forEachIndexed { index, pageId ->
                 registry[pageId]?.let { page ->
                     SettingsNavigationRow(
                         title = page.title,
                         subtitle = page.subtitle,
                         icon = page.icon,
                         customIcon = customPageIcons[pageId],
-                        first = true,
-                        last = true,
+                        first = index == 0,
+                        last = index == group.pages.lastIndex,
                         onClick = { onPageSelected(pageId) },
                     )
                 }
@@ -1037,7 +1048,7 @@ internal fun SettingsNavigationRow(
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
     trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(AuriIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
     },
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
 ) {
@@ -1308,12 +1319,12 @@ private fun SettingsItemRow(
                         imageVector =
                             if (item.control == SettingsControl.CHOICE) {
                                 if (choiceMenuExpanded) {
-                                    MetrolistIcons.Outlined.KeyboardArrowUp
+                                    AuriIcons.Outlined.KeyboardArrowUp
                                 } else {
-                                    MetrolistIcons.Outlined.KeyboardArrowDown
+                                    AuriIcons.Outlined.KeyboardArrowDown
                                 }
                             } else {
-                                MetrolistIcons.Outlined.ChevronRight
+                                AuriIcons.Outlined.ChevronRight
                             },
                         contentDescription = null,
                         tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
@@ -1331,7 +1342,7 @@ private fun SettingsItemRow(
                         )
                         Spacer(Modifier.width(8.dp))
                     }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
+                    Icon(AuriIcons.Outlined.ChevronRight, null, tint = descriptionColor)
                 }
 
                 SettingsControl.ACTION -> {

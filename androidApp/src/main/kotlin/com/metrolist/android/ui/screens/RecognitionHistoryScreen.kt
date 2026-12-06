@@ -29,7 +29,7 @@ import com.metrolist.shared.generated.resources.clear_recognition_history_questi
 import com.metrolist.shared.generated.resources.recognition_history
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -56,7 +56,7 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
         actions = {
             IconButton(onClick = { confirmClearHistory = true }, enabled = history.isNotEmpty(), shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Delete,
+                    imageVector = AuriIcons.Outlined.Delete,
                     contentDescription = stringResource(Res.string.clear),
                 )
             }

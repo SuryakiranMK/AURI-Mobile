@@ -111,14 +111,12 @@ import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.edit_playlist_cover
-import com.metrolist.shared.generated.resources.episodes_for_later
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.more
 import com.metrolist.shared.generated.resources.more_actions
 import com.metrolist.shared.generated.resources.my_top_100
-import com.metrolist.shared.generated.resources.podcasts
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all
 import com.metrolist.shared.generated.resources.remove_from_device
@@ -178,7 +176,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.localizedErrorMessage
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
@@ -241,8 +239,6 @@ fun AutoPlaylistScreen(
             "top100" to stringResource(Res.string.my_top_100),
             "cached" to stringResource(Res.string.cached_playlist),
             "uploaded" to stringResource(Res.string.uploaded_playlist_name),
-            "podcasts" to stringResource(Res.string.podcasts),
-            "SE" to stringResource(Res.string.episodes_for_later),
         )
     val songsTitle = stringResource(Res.string.songs)
 
@@ -636,44 +632,6 @@ fun AutoPlaylistScreen(
                 }
                 return@LaunchedEffect
             }
-
-            "podcasts" -> {
-                val remoteEpisodes =
-                    runCatching {
-                        withContext(Dispatchers.IO) {
-                            GlobalYouTubeRepository.instance.getNewPodcastEpisodes()
-                        }
-                    }.getOrDefault(emptyList())
-                songs =
-                    if (remoteEpisodes.isNotEmpty()) {
-                        remoteEpisodes
-                    } else {
-                        database
-                            .dao()
-                            .savedPodcastEpisodesByCreateDateAsc()
-                            .first()
-                            .map { it.toSongItem() }
-                    }
-            }
-
-            "SE" -> {
-                val remoteEpisodes =
-                    runCatching {
-                        withContext(Dispatchers.IO) {
-                            GlobalYouTubeRepository.instance.getSavedEpisodes(limit = null)
-                        }
-                    }.getOrDefault(emptyList())
-                songs =
-                    if (remoteEpisodes.isNotEmpty()) {
-                        remoteEpisodes.map { it.toSongItem() }
-                    } else {
-                        database
-                            .dao()
-                            .savedPodcastEpisodesByCreateDateAsc()
-                            .first()
-                            .map { it.toSongItem() }
-                    }
-            }
         }
         songs = BlockedContent.filterSongs(songs)
         isLoading = false
@@ -747,7 +705,7 @@ fun AutoPlaylistScreen(
                             modifier = Modifier.tvFocusHighlight(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = {
@@ -756,7 +714,7 @@ fun AutoPlaylistScreen(
                             modifier = Modifier.tvFocusHighlight(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
+                            Icon(AuriIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
                         }
                         val action =
                             when (currentType) {
@@ -771,7 +729,7 @@ fun AutoPlaylistScreen(
                                 modifier = Modifier.tvFocusHighlight(CircleShape),
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions))
+                                Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_actions))
                             }
                         }
                         if (action != null) {
@@ -791,9 +749,9 @@ fun AutoPlaylistScreen(
                                     Icon(
                                         imageVector =
                                             when (currentType) {
-                                                "downloaded", "cached" -> MetrolistIcons.Outlined.Delete
-                                                "uploaded" -> MetrolistIcons.Outlined.CloudUpload
-                                                else -> MetrolistIcons.Default.MoreVert
+                                                "downloaded", "cached" -> AuriIcons.Outlined.Delete
+                                                "uploaded" -> AuriIcons.Outlined.CloudUpload
+                                                else -> AuriIcons.Default.MoreVert
                                             },
                                         contentDescription =
                                             when (currentType) {
@@ -859,7 +817,7 @@ fun AutoPlaylistScreen(
                     songs = displayedSongs,
                     artworkSongs = songs,
                     downloadedSongIds = downloadedSongIds,
-                    text = playlistContentText(useTrackCount = currentType in setOf("podcasts", "SE")),
+                    text = playlistContentText(),
                     onPlayAll = {
                         playbackRequestGeneration++
                         if (displayedSongs.isNotEmpty()) {
@@ -911,7 +869,7 @@ fun AutoPlaylistScreen(
                                     onClick = { selectedMenuSong = song },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
-                                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more))
+                                    Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more))
                                 }
                             }
                         }
@@ -1192,7 +1150,7 @@ fun AutoPlaylistScreen(
             playlist =
                 BuiltinPlaylist.fromId("auto:$currentType")?.playlist(title)
                     ?: PlaylistItem(id = "auto:$currentType", title = title, thumbnail = null),
-            fallbackIcon = MetrolistIcons.Filled.Favorite,
+            fallbackIcon = AuriIcons.Filled.Favorite,
             onDismiss = { showCollectionMenu = false },
             onPlay = {
                 launchCollectionAction(isPlayback = true) {

@@ -54,7 +54,7 @@ import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.sortedForPlaylistPicker
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.pluralStringResource
@@ -183,7 +183,7 @@ fun PlaylistChooserContent(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Close,
+                        imageVector = AuriIcons.Outlined.Close,
                         contentDescription = stringResource(Res.string.close),
                     )
                 }
@@ -227,7 +227,7 @@ fun PlaylistChooserContent(
                                     title = { Text(stringResource(Res.string.create_playlist)) },
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                            imageVector = AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                                             contentDescription = null,
                                         )
                                     },

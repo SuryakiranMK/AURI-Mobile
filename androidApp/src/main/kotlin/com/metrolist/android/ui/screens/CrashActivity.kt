@@ -124,7 +124,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.crash.CrashScreenshotHint
 import com.metrolist.shared.ui.crash.CrashScreenshotHintText
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvHorizontalScrollFocus
 import com.metrolist.shared.ui.tv.tvVerticalScrollFocus
 import com.metrolist.shared.ui.utils.setText
@@ -326,7 +326,7 @@ private fun CrashScreen(
                 actions = {
                     IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
                         Icon(
-                            MetrolistIcons.Outlined.Close,
+                            AuriIcons.Outlined.Close,
                             contentDescription = stringResource(Res.string.crash_close),
                         )
                     }
@@ -342,7 +342,7 @@ private fun CrashScreen(
                 onClick = { onShare(paste) },
                 icon = {
                     Icon(
-                        MetrolistIcons.Outlined.Share,
+                        AuriIcons.Outlined.Share,
                         contentDescription = null,
                     )
                 },

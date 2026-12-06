@@ -31,7 +31,7 @@ import com.metrolist.shared.generated.resources.devtools_capability_normal
 import com.metrolist.shared.generated.resources.devtools_capability_passed
 import com.metrolist.shared.generated.resources.devtools_capability_unavailable
 import com.metrolist.shared.generated.resources.devtools_capability_untested
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -78,9 +78,9 @@ fun ClientAccessLabel(
 ) {
     val (icon, label) =
         when (policy) {
-            AuthenticationPolicy.OPTIONAL -> MetrolistIcons.Filled.Person to stringResource(Res.string.devtools_access_any)
-            AuthenticationPolicy.UNSUPPORTED -> MetrolistIcons.Filled.VisibilityOff to stringResource(Res.string.devtools_access_anonymous)
-            AuthenticationPolicy.REQUIRED -> MetrolistIcons.Filled.AccountCircle to stringResource(Res.string.devtools_access_logged_in)
+            AuthenticationPolicy.OPTIONAL -> AuriIcons.Filled.Person to stringResource(Res.string.devtools_access_any)
+            AuthenticationPolicy.UNSUPPORTED -> AuriIcons.Filled.VisibilityOff to stringResource(Res.string.devtools_access_anonymous)
+            AuthenticationPolicy.REQUIRED -> AuriIcons.Filled.AccountCircle to stringResource(Res.string.devtools_access_logged_in)
         }
     Row(
         modifier = modifier,
@@ -134,8 +134,8 @@ private fun CapabilitySupport.chipColors(): Pair<Color, Color> {
 
 private fun CapabilitySupport.icon(): ImageVector =
     when (this) {
-        CapabilitySupport.SUPPORTED -> MetrolistIcons.Filled.Check
-        CapabilitySupport.LIMITED -> MetrolistIcons.Filled.Warning
-        CapabilitySupport.UNKNOWN -> MetrolistIcons.Filled.QuestionMark
-        CapabilitySupport.UNSUPPORTED -> MetrolistIcons.Filled.Close
+        CapabilitySupport.SUPPORTED -> AuriIcons.Filled.Check
+        CapabilitySupport.LIMITED -> AuriIcons.Filled.Warning
+        CapabilitySupport.UNKNOWN -> AuriIcons.Filled.QuestionMark
+        CapabilitySupport.UNSUPPORTED -> AuriIcons.Filled.Close
     }

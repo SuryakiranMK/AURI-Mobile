@@ -215,7 +215,6 @@ import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
-import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
@@ -333,7 +332,7 @@ import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
@@ -368,7 +367,6 @@ import com.metrolist.shared.ui.navigation.withPointerInput
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -378,7 +376,6 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
-import com.metrolist.shared.utils.parseYouTubePodcastId
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -409,7 +406,7 @@ private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
-fun MetrolistApp(
+fun AuriApp(
     navigationSaveKey: String,
     incomingIntent: Intent? = null,
     incomingPlaybackSong: Deferred<SongItem>? = null,
@@ -673,8 +670,6 @@ fun MetrolistApp(
                 }
             }
         }
-
-        SupportPrompt()
 
         PopupContent(updatePrompt) { release ->
             AlertDialog(
@@ -1086,7 +1081,7 @@ fun MetrolistApp(
                                     modifier = Modifier.size(captionSize).systemGestureExclusion(),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
-                                    Icon(MetrolistIcons.Outlined.Search, contentDescription = stringResource(Res.string.search))
+                                    Icon(AuriIcons.Outlined.Search, contentDescription = stringResource(Res.string.search))
                                 }
                             } else {
                                 Row(
@@ -1100,7 +1095,7 @@ fun MetrolistApp(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(MetrolistIcons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AuriIcons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text(stringResource(Res.string.search), style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                 }
                             }
@@ -1314,10 +1309,6 @@ fun MetrolistApp(
 
                             is IncomingDestination.Artist -> {
                                 navigator.navigate(Screen.Artist(destination.id))
-                            }
-
-                            is IncomingDestination.Podcast -> {
-                                navigator.navigate(Screen.Podcast(destination.id))
                             }
 
                             is IncomingDestination.Playlist -> {
@@ -1573,8 +1564,9 @@ fun MetrolistApp(
                                                                 ),
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.MusicHistory,
+                                                                AuriIcons.Outlined.MusicHistory,
                                                                 contentDescription = stringResource(Res.string.menu_history),
+                                                                tint = Color.White,
                                                                 modifier = Modifier.size(24.dp),
                                                             )
                                                         }
@@ -1587,8 +1579,9 @@ fun MetrolistApp(
                                                             onClick = { navigator.navigate(Screen.Downloads) },
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.Download,
+                                                                AuriIcons.Outlined.Download,
                                                                 contentDescription = stringResource(Res.string.downloads),
+                                                                tint = Color.White,
                                                             )
                                                         }
                                                     }
@@ -1604,8 +1597,9 @@ fun MetrolistApp(
                                                                 ),
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.Settings,
+                                                                AuriIcons.Outlined.Settings,
                                                                 contentDescription = stringResource(Res.string.devtools_title),
+                                                                tint = Color.White,
                                                                 modifier = Modifier.size(24.dp),
                                                             )
                                                         }
@@ -1622,8 +1616,9 @@ fun MetrolistApp(
                                                                 ),
                                                         ) {
                                                             Icon(
-                                                                MetrolistIcons.Outlined.Group,
+                                                                AuriIcons.Outlined.Group,
                                                                 contentDescription = stringResource(Res.string.listen_together),
+                                                                tint = Color.White,
                                                                 modifier = Modifier.size(24.dp),
                                                             )
                                                         }
@@ -2093,7 +2088,7 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
             onDismissRequest = { request = null },
             icon = {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Groups,
+                    imageVector = AuriIcons.Filled.Groups,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -2150,12 +2145,12 @@ private fun TopBarProfileAvatar(
     accountThumbnail: String,
     hasPendingUpdate: Boolean,
 ) {
-    Box(modifier = Modifier.size(30.dp)) {
+    Box(modifier = Modifier.size(36.dp)) {
         Box(
             modifier =
                 Modifier
                     .align(Alignment.Center)
-                    .size(24.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
@@ -2176,10 +2171,10 @@ private fun TopBarProfileAvatar(
                     }
                 if (!avatarLoaded) {
                     Icon(
-                        MetrolistIcons.Outlined.AccountCircle,
+                        AuriIcons.Outlined.AccountCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(28.dp),
                     )
                 }
                 CoilAsyncImage(
@@ -2198,15 +2193,15 @@ private fun TopBarProfileAvatar(
                         Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(Color(0x338B5CF6))
-                            .border(1.dp, Color(0x668B5CF6), CircleShape),
+                            .background(Color(0xFF4A3481))
+                            .border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.AccountCircle,
+                        AuriIcons.Outlined.AccountCircle,
                         contentDescription = stringResource(Res.string.profile),
-                        tint = Color(0xFFA78BFA),
-                        modifier = Modifier.size(20.dp),
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }
@@ -2284,10 +2279,6 @@ private fun GitHubRelease.changelogSnippet(): String {
 val navTabMetadata: Map<String, Any> = mapOf("nav_tab" to true)
 
 sealed class IncomingDestination {
-    data class Podcast(
-        val id: String,
-    ) : IncomingDestination()
-
     object Home : IncomingDestination()
 
     object Library : IncomingDestination()
@@ -2401,7 +2392,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 }
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
-    parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }
     parseListenTogetherInvitation(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
     extractListenTogetherRoomCode(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
     when (val parsed = parseYouTubeUrl(rawUri)) {
@@ -2583,6 +2573,7 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToHistory = { navigator.navigate(Screen.History) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
@@ -2738,22 +2729,22 @@ fun getEntryProvider(
             }
         }
 
-        entry<Screen.Podcast>(metadata = navTabMetadata) { podcast ->
-            PodcastScreen(
-                podcastId = podcast.id,
-                onNavigateBack = { navigator.goBack() },
-                onChannelClick = { navigator.navigate(Screen.Artist(it)) },
-            )
+        entry<Screen.Podcast>(metadata = navTabMetadata) {
+            LaunchedEffect(Unit) { navigator.goBack() }
         }
 
         entry<Screen.AutoPlaylist>(metadata = navTabMetadata) { autoPlaylist ->
-            AutoPlaylistScreen(
-                type = autoPlaylist.type,
-                onBackClick = { navigator.goBack() },
-                onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
-                onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
-            )
+            if (autoPlaylist.type in setOf("podcasts", "SE")) {
+                LaunchedEffect(autoPlaylist.type) { navigator.goBack() }
+            } else {
+                AutoPlaylistScreen(
+                    type = autoPlaylist.type,
+                    onBackClick = { navigator.goBack() },
+                    onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                    onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                    onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
+                )
+            }
         }
 
         entry<Screen.About>(metadata = navTabMetadata) {
@@ -2840,6 +2831,8 @@ fun getEntryProvider(
                     if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
+                onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
             )
         }
@@ -2854,6 +2847,8 @@ fun getEntryProvider(
                     if (!navigator.state.topLevelRoute.isVisibleNavigationScreen()) navigator.navigate(target)
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
+                onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                 onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
             )
         }

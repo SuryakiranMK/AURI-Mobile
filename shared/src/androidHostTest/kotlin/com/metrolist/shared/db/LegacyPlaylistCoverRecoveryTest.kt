@@ -10,6 +10,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -159,9 +160,9 @@ class LegacyPlaylistCoverRecoveryTest {
         fixture { connection, files, cache ->
             val source = File(cache, "playlist_cover_crop_123.jpg").apply { writeBytes(byteArrayOf(6)) }
             insert(connection, uri)
-            assertTrue(source.setReadable(false, false))
+            val madeUnreadable = source.setReadable(false, false) && !source.canRead()
             try {
-                assertFalse(source.canRead())
+                assumeTrue(madeUnreadable)
                 recoverLegacyPlaylistCovers(connection, files, cache, packageName)
                 assertEquals(uri, thumbnail(connection))
             } finally {

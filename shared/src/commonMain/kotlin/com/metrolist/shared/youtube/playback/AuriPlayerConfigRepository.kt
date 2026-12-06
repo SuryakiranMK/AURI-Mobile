@@ -3,7 +3,7 @@ package com.metrolist.shared.youtube.playback
 import com.metrolist.innertubex.cipher.PlayerConfigRepository
 import com.metrolist.shared.settings.Settings
 
-object MetrolistPlayerConfigRepository : PlayerConfigRepository {
+object AuriPlayerConfigRepository : PlayerConfigRepository {
     // Hints only load from the MetrolistGroup/faraday registry; the library rejects every other source.
     override val enabled: Boolean = true
 

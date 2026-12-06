@@ -278,18 +278,6 @@ data class AlbumPage(
     @Transient val playlistPage: PlaylistPage? = null,
 )
 
-@Serializable
-data class PodcastPage(
-    val podcast: PodcastItem,
-    val episodes: List<EpisodeItem>,
-    val description: String? = null,
-    val saved: Boolean = false,
-    val continuations: List<String> = emptyList(),
-    internal val consumedContinuations: Set<String> = emptySet(),
-) {
-    val continuation: String? get() = continuations.firstOrNull()
-}
-
 fun List<YTItem>.isVideoShelf(allowUntypedSongs: Boolean = false): Boolean =
     isNotEmpty() &&
         all {
@@ -336,9 +324,9 @@ fun String?.isPodcastBrowseId(): Boolean =
         (startsWith("FEmusic_podcast") || startsWith("FEmusic_episode") || startsWith("MPSP"))
 
 val Chip.isPodcastChip: Boolean
-    get() = browseId.isPodcastBrowseId()
+    get() = browseId.isPodcastBrowseId() || title.trim().equals(SearchFilter.PODCAST.label, ignoreCase = true)
 
-fun List<Chip>.filterPodcastChips(hidePodcasts: Boolean): List<Chip> = if (hidePodcasts) filterNot { it.isPodcastChip } else this
+fun List<Chip>.filterPodcastChips(): List<Chip> = filterNot { it.isPodcastChip }
 
 @Serializable
 data class HomePageData(
@@ -383,13 +371,10 @@ enum class SearchFilter(
     PROFILE("EgWKAQJYAWoSEAUQCRADEAQQEBAVEAoQDhAR", "Profiles"),
 }
 
-fun List<SearchFilter>.filterAvailableSearchFilters(
-    hideVideoSongs: Boolean,
-    hidePodcasts: Boolean,
-): List<SearchFilter> =
+fun List<SearchFilter>.filterAvailableSearchFilters(hideVideoSongs: Boolean): List<SearchFilter> =
     filterNot {
         (hideVideoSongs && it == SearchFilter.VIDEO) ||
-            (hidePodcasts && (it == SearchFilter.PODCAST || it == SearchFilter.EPISODE))
+            it == SearchFilter.PODCAST || it == SearchFilter.EPISODE
     }
 
 fun List<YTItem>.filterEpisodeSearchResults(filter: SearchFilter): List<YTItem> =
@@ -491,8 +476,6 @@ val YTItem.isPodcast: Boolean
                 false
             }
         }
-
-fun List<YTItem>.filterPodcasts(hidePodcasts: Boolean): List<YTItem> = if (hidePodcasts) filterNot { it.isPodcast } else this
 
 enum class LyricsProvider {
     AUTO,

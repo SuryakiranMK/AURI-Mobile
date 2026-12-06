@@ -30,7 +30,6 @@ import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -38,7 +37,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -308,11 +306,6 @@ class LibraryViewModel(
                 localReloads.receiveAsFlow().debounce(100.milliseconds).collect { loadLocal() }
             }
             launch {
-                PodcastLibrary.libraryChanges.collect {
-                    localReloads.trySend(Unit)
-                }
-            }
-            launch {
                 database?.dao()?.songsByCreateDateAsc()?.distinctUntilChanged()?.collect {
                     localReloads.trySend(Unit)
                 }
@@ -414,20 +407,6 @@ class LibraryViewModel(
             try {
                 val canReconcile = repository.canManagePlaylists()
                 val musicResult = repository.getCompleteLibraryItemsResult(force = force)
-                val (podcastsResult, episodesResult) =
-                    if (canReconcile) {
-                        loadPodcastLibrary(repository, canReconcile = true)
-                    } else {
-                        Result.success(emptyList<PodcastItem>()) to Result.success(emptyList<EpisodeItem>())
-                    }
-                if (musicResult.items.isEmpty() && musicResult.uploadedSongs == null && podcastsResult.isFailure &&
-                    episodesResult.isFailure
-                ) {
-                    throw podcastsResult.exceptionOrNull() ?: episodesResult.exceptionOrNull()
-                        ?: IllegalStateException("Library refresh failed")
-                }
-                val podcasts = podcastsResult.getOrDefault(emptyList())
-                val episodes = episodesResult.getOrDefault(emptyList())
                 if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
                     pendingRefresh = true
                     return@launch
@@ -438,24 +417,22 @@ class LibraryViewModel(
                         musicResult.unresolvedPlaylistEditabilityIds,
                     ) ?: musicResult.items
                 val remote =
-                    (musicItems + podcasts + episodes)
+                    musicItems
                         .let(LibraryDeletionTracker::filterDeleted)
                         .distinctBy(::libraryItemKey)
                 if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
                     pendingRefresh = true
                     return@launch
                 }
-                val completeRefresh = musicResult.complete && podcastsResult.isSuccess && episodesResult.isSuccess
+                val completeRefresh = musicResult.complete
                 if (canReconcile && completeRefresh) {
-                    val allRemoteKeys = (musicItems + podcasts + episodes).mapTo(mutableSetOf(), ::libraryItemKey)
+                    val allRemoteKeys = musicItems.mapTo(mutableSetOf(), ::libraryItemKey)
                     LibraryDeletionTracker.reconcile(allRemoteKeys)
                 }
                 database?.let {
                     synchronizeRemote(
                         it,
                         remote,
-                        podcasts,
-                        episodes,
                         reconcile = canReconcile && completeRefresh,
                         uploadedSongs = musicResult.uploadedSongs.takeIf { canReconcile },
                         bookmarkSnapshot = bookmarkSnapshot,
@@ -493,11 +470,7 @@ class LibraryViewModel(
                 }
                 YtLogger.w(
                     "LibrarySync",
-                    "Refresh complete=$completeRefresh music=${musicResult.items.size} " +
-                        "musicComplete=${musicResult.complete} podcastsOk=${podcastsResult.isSuccess} " +
-                        "episodesOk=${episodesResult.isSuccess}" +
-                        listOfNotNull(podcastsResult.exceptionOrNull(), episodesResult.exceptionOrNull())
-                            .joinToString("") { " error=${it::class.simpleName}: ${it.message}" },
+                    "Refresh complete=$completeRefresh music=${musicResult.items.size} musicComplete=${musicResult.complete}",
                 )
                 if (completeRefresh) {
                     _uiState.update { it.copy(isLoading = false, isRefreshing = false, error = false) }
@@ -505,12 +478,7 @@ class LibraryViewModel(
                     Settings.shared.lastLibraryRefreshAccount = accountKey
                     YouTubeSyncState.succeeded("library")
                 } else {
-                    val networkFailure =
-                        listOfNotNull(
-                            podcastsResult.exceptionOrNull(),
-                            episodesResult.exceptionOrNull(),
-                        ).any { it.isHttpTransportException() }
-                    onRefreshFailed(accountKey, retryAttempt, networkFailure)
+                    onRefreshFailed(accountKey, retryAttempt, networkFailure = false)
                 }
                 localReloads.trySend(Unit)
                 countResolutionJob =
@@ -754,23 +722,6 @@ class LibraryViewModel(
                     libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
                 )
             }
-        val episodes =
-            dao.savedPodcastEpisodesByCreateDateAsc().first().asReversed().map { song ->
-                EpisodeItem(
-                    id = song.song.id,
-                    title = song.song.title,
-                    thumbnail = song.song.thumbnailUrl,
-                    author = song.orderedArtists.firstOrNull()?.let { ArtistTiny(it.id, it.name, it.thumbnailUrl) },
-                    duration =
-                        song.song.duration
-                            .takeIf { it > 0 }
-                            ?.toLong(),
-                    podcastId = song.song.albumId,
-                    saved = true,
-                    libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
-                    libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
-                )
-            }
         val artists =
             dao.artistsBookmarkedByCreateDateAsc().first().map {
                 ArtistItem(
@@ -809,26 +760,12 @@ class LibraryViewModel(
                     libraryUpdatedAt = it.album.lastUpdateTime.toEpochMilliseconds(),
                 )
             }
-        val podcasts =
-            dao.subscribedPodcasts().first().map {
-                PodcastItem(
-                    it.id,
-                    it.title,
-                    it.thumbnailUrl,
-                    author = it.author,
-                    channelId = it.channelId,
-                    libraryAddedAt = it.bookmarkedAt.toEpochMilliseconds(),
-                    libraryUpdatedAt = it.lastUpdateTime.toEpochMilliseconds(),
-                )
-            }
-        return (playlists + songs + episodes + artists + albums + podcasts).distinctBy(::libraryItemKey)
+        return (playlists + songs + artists + albums).distinctBy(::libraryItemKey)
     }
 
     internal suspend fun synchronizeRemote(
         database: MusicDatabase,
         items: List<YTItem>,
-        podcasts: List<PodcastItem>,
-        episodes: List<EpisodeItem>,
         reconcile: Boolean,
         uploadedSongs: List<SongItem>? = null,
         bookmarkSnapshot: LibraryBookmarkSnapshot = LibraryBookmarkMutations.capture(),
@@ -837,7 +774,6 @@ class LibraryViewModel(
             val newerChoices = LibraryBookmarkMutations.newerChoices(bookmarkSnapshot)
             val dao = database.dao()
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
-            PodcastLibrary.synchronize(database, podcasts, episodes)
             database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys)
             database.syncRemoteLibraryItems(items, now, newerChoices.keys)
             uploadedSongs?.let { database.synchronizeUploadedSongs(it) }
@@ -847,7 +783,9 @@ class LibraryViewModel(
                 val previousRemoteKeys =
                     runCatching {
                         Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson)
-                    }.getOrDefault(emptySet()) + uploadedKeys
+                    }.getOrDefault(emptySet()).filterNotTo(mutableSetOf()) {
+                        it.startsWith("podcast:") || it.startsWith("episode:")
+                    } + uploadedKeys
                 val previousPendingRemovals =
                     runCatching {
                         Json.decodeFromString<Set<String>>(Settings.shared.pendingRemoteLibraryRemovalKeysJson)
@@ -870,10 +808,9 @@ class LibraryViewModel(
                 }
 
                 val remoteSongIds = items.filterIsInstance<SongItem>().mapTo(mutableSetOf()) { it.id }
-                remoteSongIds += episodes.map { it.id }
                 librarySongs.forEach { song ->
-                    val key = if (song.song.isEpisode) "episode:${song.song.id}" else "song:${song.song.id}"
-                    if (!song.song.isLocal && key in confirmedRemovals && song.song.id !in remoteSongIds) {
+                    val key = "song:${song.song.id}"
+                    if (!song.song.isEpisode && !song.song.isLocal && key in confirmedRemovals && song.song.id !in remoteSongIds) {
                         dao.inLibrary(song.song.id, null)
                     }
                 }
@@ -897,12 +834,6 @@ class LibraryViewModel(
                     }
                 }
 
-                val remotePodcastIds = podcasts.mapTo(mutableSetOf()) { it.id }
-                dao.subscribedPodcasts().first().forEach { podcast ->
-                    if ("podcast:${podcast.id}" in confirmedRemovals && podcast.id !in remotePodcastIds) {
-                        dao.upsert(podcast.copy(bookmarkedAt = null))
-                    }
-                }
                 Settings.shared.lastRemoteLibraryItemKeysJson =
                     Json.encodeToString((previousRemoteKeys - confirmedRemovals) + currentRemoteKeys)
                 Settings.shared.pendingRemoteLibraryRemovalKeysJson = Json.encodeToString(absentRemoteKeys - confirmedRemovals)
@@ -916,34 +847,6 @@ class LibraryViewModel(
         val error: Boolean = false,
     )
 }
-
-internal suspend fun loadPodcastLibrary(
-    repository: YouTubeRepository,
-    canReconcile: Boolean,
-): Pair<Result<List<PodcastItem>>, Result<List<EpisodeItem>>> =
-    coroutineScope {
-        val podcasts =
-            async {
-                try {
-                    Result.success(if (canReconcile) repository.getLibraryPodcastsForSync() else repository.getLibraryPodcasts())
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Result.failure(error)
-                }
-            }
-        val episodes =
-            async {
-                try {
-                    Result.success(if (canReconcile) repository.getSavedEpisodesForSync() else repository.getSavedEpisodes())
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Result.failure(error)
-                }
-            }
-        podcasts.await() to episodes.await()
-    }
 
 internal fun libraryAccountKey(
     dataSyncId: String,

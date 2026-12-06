@@ -61,7 +61,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -123,7 +123,7 @@ fun VintageClassicControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    imageVector = if (repeatMode == 1) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                     contentDescription = text.repeat,
                     modifier = Modifier.size(24.dp),
                 )
@@ -139,7 +139,7 @@ fun VintageClassicControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = AuriIcons.Rounded.SkipPrevious,
                     contentDescription = text.previous,
                     modifier = Modifier.size(32.dp),
                 )
@@ -173,7 +173,7 @@ fun VintageClassicControls(
                 )
             } else {
                 Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = onButtonColor,
                     modifier = Modifier.size(IconButtonDefaults.extraLargeIconSize.coerceAtMost(buttonSize)),
@@ -192,7 +192,7 @@ fun VintageClassicControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = AuriIcons.Rounded.SkipNext,
                     contentDescription = text.next,
                     modifier = Modifier.size(32.dp),
                 )
@@ -210,7 +210,7 @@ fun VintageClassicControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
+                    imageVector = if (isLiked) AuriIcons.Rounded.Favorite else AuriIcons.Rounded.FavoriteBorder,
                     contentDescription = if (isLiked) text.unlike else text.like,
                     modifier = Modifier.size(24.dp),
                 )
@@ -247,7 +247,7 @@ fun VintageClassicActionButtons(
             if (showLyrics) {
                 if (showExpandButton) {
                     VintageCircleButton(
-                        icon = if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                        icon = if (isLyricsExpanded) AuriIcons.Default.FullscreenExit else AuriIcons.Default.Fullscreen,
                         description = if (isLyricsExpanded) collapseDescription else expandDescription,
                         onClick = onToggleLyricsExpanded,
                         buttonColor = buttonColor,
@@ -256,7 +256,7 @@ fun VintageClassicActionButtons(
                 }
             } else if (!isTv) {
                 VintageCircleButton(
-                    icon = MetrolistIcons.Default.Share,
+                    icon = AuriIcons.Default.Share,
                     description = shareDescription,
                     onClick = onShareClick,
                     buttonColor = buttonColor,
@@ -267,7 +267,7 @@ fun VintageClassicActionButtons(
 
         AnimatedContent(targetState = isLyricsVisible, label = "VintageSecondAction") { showLyrics ->
             VintageCircleButton(
-                icon = MetrolistIcons.Default.MoreHoriz,
+                icon = AuriIcons.Default.MoreHoriz,
                 description = if (showLyrics) moreLyricsDescription else moreDescription,
                 onClick = if (showLyrics) onShowLyricsMenu else onShowPlayerMenu,
                 buttonColor = buttonColor,
@@ -380,7 +380,7 @@ fun VintageClassicBottomBar(
                     .padding(horizontal = spec.outerPadding, vertical = verticalPadding),
         ) {
             VintageBottomBarItem(
-                icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                icon = AuriIcons.AutoMirrored.Filled.QueueMusic,
                 label = queueText,
                 showLabel = spec.showLabels,
                 spec = spec,
@@ -389,7 +389,7 @@ fun VintageClassicBottomBar(
             )
             if (onSleepTimerClick != null) {
                 VintageBottomBarItem(
-                    icon = MetrolistIcons.Default.Bedtime,
+                    icon = AuriIcons.Default.Bedtime,
                     label = sleepLabel,
                     showLabel = spec.showLabels || sleepTimerActive,
                     spec = spec,
@@ -399,7 +399,7 @@ fun VintageClassicBottomBar(
                 )
             }
             VintageBottomBarItem(
-                icon = MetrolistIcons.Default.Lyrics,
+                icon = AuriIcons.Default.Lyrics,
                 label = lyricsText,
                 showLabel = spec.showLabels,
                 spec = spec,

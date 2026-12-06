@@ -215,6 +215,9 @@ interface HistoryDao {
     @Query("DELETE FROM event WHERE id IN (:ids)")
     suspend fun deleteHistoryIds(ids: List<Long>)
 
+    @Query("DELETE FROM event")
+    suspend fun clearLocalListeningHistory()
+
     @Query("SELECT songId FROM event WHERE id = :id")
     suspend fun historySongId(id: Long): String?
 

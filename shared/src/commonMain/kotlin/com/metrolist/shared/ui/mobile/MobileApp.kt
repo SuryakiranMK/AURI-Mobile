@@ -172,6 +172,7 @@ import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.filterPodcastChips
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -214,7 +215,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
@@ -243,7 +244,6 @@ import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchScreenText
@@ -665,9 +665,7 @@ fun MobileApp(
                     }
 
                     is YouTubeUrlParser.ParsedUrl.Playlist -> {
-                        if (parsed.id.startsWith("MPSP")) {
-                            open(MobileRoute.Podcast(id = parsed.id, title = ""))
-                        } else {
+                        if (!parsed.id.startsWith("MPSP")) {
                             open(MobileRoute.Playlist(id = parsed.id, title = ""))
                         }
                     }
@@ -680,14 +678,7 @@ fun MobileApp(
                         open(MobileRoute.Artist(id = parsed.id, name = ""))
                     }
 
-                    null -> {
-                        if (callback.contains("music.youtube.com/browse/MPSP") || callback.contains("/podcast/")) {
-                            val podcastId = callback.substringAfter("browse/").substringBefore('?').substringBefore('&')
-                            if (podcastId.startsWith("MPSP")) {
-                                open(MobileRoute.Podcast(id = podcastId, title = ""))
-                            }
-                        }
-                    }
+                    null -> {}
                 }
             }
         }
@@ -758,26 +749,26 @@ fun MobileApp(
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Home,
                 stringResource(Res.string.home),
-                MetrolistIcons.Outlined.Home,
-                MetrolistIcons.Filled.Home,
+                AuriIcons.Outlined.Home,
+                AuriIcons.Filled.Home,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Search,
                 stringResource(Res.string.search),
-                MetrolistIcons.Outlined.Search,
-                MetrolistIcons.Filled.Search,
+                AuriIcons.Outlined.Search,
+                AuriIcons.Filled.Search,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.Library,
                 stringResource(Res.string.library),
-                MetrolistIcons.Outlined.LibraryMusic,
-                MetrolistIcons.Filled.LibraryMusic,
+                AuriIcons.Outlined.LibraryMusic,
+                AuriIcons.Filled.LibraryMusic,
             ),
             AdaptiveNavigationItem<MobileRoute>(
                 MobileRoute.EasterEgg,
                 stringResource(Res.string.mysterious_fourth_tab),
-                MetrolistIcons.Filled.QuestionMark,
-                MetrolistIcons.Filled.QuestionMark,
+                AuriIcons.Filled.QuestionMark,
+                AuriIcons.Filled.QuestionMark,
             ),
         ).filter { it.key in visibleTabRoutes }
 
@@ -884,7 +875,7 @@ fun MobileApp(
                                             shapes = IconButtonDefaults.shapes(),
                                         ) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Settings,
+                                                AuriIcons.Outlined.Settings,
                                                 contentDescription = stringResource(Res.string.devtools_title),
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -893,7 +884,7 @@ fun MobileApp(
                                     if (Settings.shared.listenTogetherEnabled) {
                                         IconButton(onClick = { open(MobileRoute.ListenTogether()) }, shapes = IconButtonDefaults.shapes()) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Group,
+                                                AuriIcons.Outlined.Group,
                                                 contentDescription = stringResource(Res.string.listen_together),
                                                 modifier = Modifier.size(24.dp),
                                             )
@@ -913,7 +904,7 @@ fun MobileApp(
                                                 )
                                             } else {
                                                 Icon(
-                                                    MetrolistIcons.Outlined.AccountCircle,
+                                                    AuriIcons.Outlined.AccountCircle,
                                                     contentDescription = stringResource(Res.string.account),
                                                     modifier = Modifier.size(24.dp),
                                                 )
@@ -1122,10 +1113,10 @@ fun MobileApp(
                                                             }
                                                         }
                                                     }
-                                                    if (homeState.chips.isNotEmpty()) {
+                                                    if (homeState.chips.filterPodcastChips().isNotEmpty()) {
                                                         item(key = "home_chips") {
                                                             ChipShelf(
-                                                                options = homeState.chips,
+                                                                options = homeState.chips.filterPodcastChips(),
                                                                 selectedOption = homeState.selectedChip,
                                                                 onSelectionChange = homeViewModel::toggleChip,
                                                                 label = { it.title },
@@ -1158,7 +1149,7 @@ fun MobileApp(
                                                 shape = RoundedCornerShape(16.dp),
                                             ) {
                                                 Icon(
-                                                    MetrolistIcons.Rounded.Shuffle,
+                                                    AuriIcons.Rounded.Shuffle,
                                                     contentDescription = stringResource(Res.string.shuffle),
                                                 )
                                             }
@@ -1183,19 +1174,13 @@ fun MobileApp(
                                     },
                                     onSearch = { query ->
                                         cancelVideoLookup()
-                                        resolveMobilePodcastBrowseLink(query)?.let { route ->
-                                            open(route)
-                                            return@SearchScreen
-                                        }
                                         when (val parsed = parseYouTubeUrl(query)) {
                                             is YouTubeUrlParser.ParsedUrl.Video -> {
                                                 playVideo(parsed.id)
                                             }
 
                                             is YouTubeUrlParser.ParsedUrl.Playlist -> {
-                                                if (parsed.id.startsWith("MPSP")) {
-                                                    open(MobileRoute.Podcast(id = parsed.id, title = ""))
-                                                } else {
+                                                if (!parsed.id.startsWith("MPSP")) {
                                                     open(MobileRoute.Playlist(id = parsed.id, title = ""))
                                                 }
                                             }
@@ -1265,7 +1250,9 @@ fun MobileApp(
                                     onSwipeFeedback = onSwipeFeedback,
                                     onItemClick = ::openItem,
                                     onItemLongClick = { menuItem = it to null },
-                                    onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
+                                    onAutoPlaylistClick = { type, title ->
+                                        if (type == "history") open(MobileRoute.History) else open(MobileRoute.SongCollection(type, title))
+                                    },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
                                     onPlayAlbum = ::playAlbum,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
@@ -1613,7 +1600,6 @@ fun MobileApp(
                                         Settings.shared.devtoolsUnlocked = true
                                         appRevision++
                                     },
-                                    onPlayFavoriteSong = ::playVideo,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
@@ -1667,25 +1653,29 @@ fun MobileApp(
                             }
 
                             is MobileRoute.SongCollection -> {
-                                MobileSongCollectionScreen(
-                                    bottomContentPadding = playerContentPadding,
-                                    onDownload = downloadSongs,
-                                    onRemoveDownloads = removeDownloads,
-                                    onAddToPlaylist = playlistWorkflow::select,
-                                    onSwipeFeedback = onSwipeFeedback,
-                                    type = route.type,
-                                    title = route.title,
-                                    localPlaylistId = route.localPlaylistId,
-                                    database = database,
-                                    playbackController = playbackController,
-                                    onBack = ::back,
-                                    onMoreOptions = { menuItem = it to null },
-                                    onSongMenu = { song, remove, removeLabel ->
-                                        menuItem = song to remove
-                                        menuRemoveLabel = removeLabel
-                                    },
-                                    modifier = Modifier.fillMaxSize().padding(routePadding),
-                                )
+                                if (route.type in setOf("podcasts", "SE")) {
+                                    LaunchedEffect(route.type) { back() }
+                                } else {
+                                    MobileSongCollectionScreen(
+                                        bottomContentPadding = playerContentPadding,
+                                        onDownload = downloadSongs,
+                                        onRemoveDownloads = removeDownloads,
+                                        onAddToPlaylist = playlistWorkflow::select,
+                                        onSwipeFeedback = onSwipeFeedback,
+                                        type = route.type,
+                                        title = route.title,
+                                        localPlaylistId = route.localPlaylistId,
+                                        database = database,
+                                        playbackController = playbackController,
+                                        onBack = ::back,
+                                        onMoreOptions = { menuItem = it to null },
+                                        onSongMenu = { song, remove, removeLabel ->
+                                            menuItem = song to remove
+                                            menuRemoveLabel = removeLabel
+                                        },
+                                        modifier = Modifier.fillMaxSize().padding(routePadding),
+                                    )
+                                }
                             }
 
                             is MobileRoute.Album -> {
@@ -1734,21 +1724,7 @@ fun MobileApp(
                             }
 
                             is MobileRoute.Playlist -> {
-                                if (route.id.startsWith("MPSP")) {
-                                    MobilePodcastScreen(
-                                        bottomContentPadding = playerContentPadding,
-                                        podcastId = route.id,
-                                        fallbackTitle = route.title,
-                                        database = database,
-                                        playbackController = playbackController,
-                                        onSaveError = onSwipeFeedback,
-                                        onBack = ::back,
-                                        onShare = { scope.launch { clipboard.setText(it) } },
-                                        onSongMenu = { menuItem = it to null },
-                                        onChannelClick = { open(MobileRoute.Artist(it, "")) },
-                                        modifier = Modifier.fillMaxSize().padding(routePadding),
-                                    )
-                                } else if (route.id.isLikedMusicPlaylistId()) {
+                                if (route.id.isLikedMusicPlaylistId()) {
                                     MobileSongCollectionScreen(
                                         bottomContentPadding = playerContentPadding,
                                         onDownload = downloadSongs,
@@ -1786,22 +1762,6 @@ fun MobileApp(
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
                                 }
-                            }
-
-                            is MobileRoute.Podcast -> {
-                                MobilePodcastScreen(
-                                    bottomContentPadding = playerContentPadding,
-                                    podcastId = route.id,
-                                    fallbackTitle = route.title,
-                                    database = database,
-                                    playbackController = playbackController,
-                                    onSaveError = onSwipeFeedback,
-                                    onBack = ::back,
-                                    onShare = { scope.launch { clipboard.setText(it) } },
-                                    onSongMenu = { menuItem = it to null },
-                                    onChannelClick = { open(MobileRoute.Artist(it, "")) },
-                                    modifier = Modifier.fillMaxSize().padding(routePadding),
-                                )
                             }
                         }
                     }
@@ -1942,8 +1902,6 @@ fun MobileApp(
                     },
                 )
             }
-
-            SupportPrompt()
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(

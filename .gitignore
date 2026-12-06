@@ -8,6 +8,8 @@ gradle/gradle-daemon-jvm.properties
 
 # Rust
 auri-core/target/
+auri-dsp/target/
+auri-dsp/Cargo.lock
 
 # IntelliJ IDEA
 .idea/

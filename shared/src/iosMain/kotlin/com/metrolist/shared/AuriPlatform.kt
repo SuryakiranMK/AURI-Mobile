@@ -26,7 +26,7 @@ import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
-object MetrolistPlatform {
+object AuriPlatform {
     private var isInitialized = false
 
     fun initialize() {

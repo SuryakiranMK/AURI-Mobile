@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.previous
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -68,7 +68,7 @@ fun DesktopHorizontalScrollControls(
             exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             FilledTonalIconButton(onClick = { scroll(false) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.previous))
+                Icon(AuriIcons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.previous))
             }
         }
         AnimatedVisibility(
@@ -78,7 +78,7 @@ fun DesktopHorizontalScrollControls(
             exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             FilledTonalIconButton(onClick = { scroll(true) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.next))
+                Icon(AuriIcons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.next))
             }
         }
     }

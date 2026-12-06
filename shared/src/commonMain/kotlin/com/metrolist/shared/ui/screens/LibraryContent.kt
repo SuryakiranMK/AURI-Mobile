@@ -136,7 +136,7 @@ import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
@@ -274,7 +274,7 @@ fun LibraryContent(
     val useDesktopUi = LocalUseDesktopUi.current
     val pinchColumns = if (useGridItemSize && !useDesktopUi) Settings.shared.libraryPinchColumns else 0
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
-    val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
+    val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
     val orderableItems =
         remember(items, effectiveSortType) {
@@ -355,7 +355,7 @@ fun LibraryContent(
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
-                    (Settings.shared.hidePodcasts && it.type in setOf("podcasts", "SE")) ||
+                    it.type in setOf("podcasts", "SE") ||
                         HiddenLibraryItemKey(HiddenLibraryItemType.AUTO, it.type) in hiddenItemKeys
                 }
             }
@@ -675,7 +675,7 @@ private fun LibraryHeader(
     val ascending = sorting.direction == SortDirection.ASCENDING
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipShelf(
-            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
+            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS },
             selectedOption = selectedFilter,
             onSelectionChange = onFilterChange,
             label = { text.filterLabels.getValue(it) },
@@ -755,7 +755,7 @@ private fun LibraryHeader(
                                     },
                                 )
                                 Icon(
-                                    MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    AuriIcons.Outlined.KeyboardArrowDown,
                                     contentDescription =
                                         stringResource(
                                             if (ascending) {
@@ -805,7 +805,7 @@ private fun LibraryHeader(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        if (isSearchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
+                        if (isSearchOpen) AuriIcons.Default.Close else AuriIcons.Default.Search,
                         contentDescription = text.search,
                     )
                 }
@@ -817,7 +817,7 @@ private fun LibraryHeader(
                         modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(MetrolistIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
+                        Icon(AuriIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
                     }
                     ExpressiveSelectionMenu(
                         expanded = gridSizeExpanded,
@@ -835,7 +835,7 @@ private fun LibraryHeader(
                 horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
                 listOf(false, true).forEachIndexed { index, grid ->
-                    val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
+                    val icon = if (grid) AuriIcons.Default.GridView else AuriIcons.AutoMirrored.Outlined.List
                     val label = if (grid) text.grid else text.list
                     customItem(
                         buttonGroupContent = {

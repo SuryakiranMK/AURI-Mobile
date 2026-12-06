@@ -11,7 +11,7 @@ import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.channels.BufferOverflow
@@ -54,7 +54,7 @@ val coreModule =
 
 object GlobalYouTube {
     val client = createHttpClient()
-    val innerTube: InnerTube = InnerTube(client, logger = MetrolistInnerTubeLogger)
+    val innerTube: InnerTube = InnerTube(client, logger = AuriInnerTubeLogger)
     private val resolvedContentLocale = atomic(innerTube.locale)
 
     // Services outside InnerTube must retain the user's language even when YouTube rejects it.

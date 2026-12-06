@@ -72,6 +72,7 @@ object AuriNativeEngine {
         autoHeadroom: Boolean,
         loudnessGainDb: Double,
         normalizerEnabled: Boolean,
+        eqEnabled: Boolean,
     )
 
     external fun nativeDspProcessPcm16(
@@ -128,10 +129,11 @@ object AuriNativeEngine {
         autoHeadroom: Boolean,
         loudnessGainDb: Double,
         normalizerEnabled: Boolean,
+        eqEnabled: Boolean,
     ) {
         if (isLoaded && handle != 0L) {
             try {
-                nativeDspConfigure(handle, eqGains, preampDb, autoHeadroom, loudnessGainDb, normalizerEnabled)
+                nativeDspConfigure(handle, eqGains, preampDb, autoHeadroom, loudnessGainDb, normalizerEnabled, eqEnabled)
             } catch (_: Throwable) {
             }
         }

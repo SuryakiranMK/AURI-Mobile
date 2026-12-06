@@ -69,7 +69,7 @@ import com.metrolist.shared.generated.resources.queued
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.see_all
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -86,17 +86,17 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
         actions = {
             if (visible.any { it.state.isRunnable }) {
                 IconButton(onClick = manager::pauseAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
+                    Icon(AuriIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
                 }
             }
             if (visible.any { it.state == DownloadQueueState.PAUSED }) {
                 IconButton(onClick = manager::resumeAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.download_resume_all))
+                    Icon(AuriIcons.Filled.PlayArrow, stringResource(Res.string.download_resume_all))
                 }
             }
             if (visible.isNotEmpty()) {
                 IconButton(onClick = manager::cancelAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Close, stringResource(Res.string.download_cancel_all))
+                    Icon(AuriIcons.Default.Close, stringResource(Res.string.download_cancel_all))
                 }
             }
         },
@@ -150,7 +150,7 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
             ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
-                        MetrolistIcons.Outlined.Download,
+                        AuriIcons.Outlined.Download,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(52.dp),
@@ -300,24 +300,24 @@ private fun DownloadQueueRow(
         when (request.state) {
             DownloadQueueState.RUNNING, DownloadQueueState.QUEUED -> {
                 IconButton(onClick = { manager.pause(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.pause))
+                    Icon(AuriIcons.Filled.Pause, stringResource(Res.string.pause))
                 }
             }
 
             DownloadQueueState.PAUSED -> {
                 IconButton(onClick = { manager.resume(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.continue_action))
+                    Icon(AuriIcons.Filled.PlayArrow, stringResource(Res.string.continue_action))
                 }
             }
 
             else -> {
                 IconButton(onClick = { manager.retryFailed(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry))
+                    Icon(AuriIcons.Filled.Refresh, stringResource(Res.string.retry))
                 }
             }
         }
         IconButton(onClick = { manager.cancel(request.song) }, shapes = IconButtonDefaults.shapes()) {
-            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.remove))
+            Icon(AuriIcons.Default.Close, stringResource(Res.string.remove))
         }
     }
 }

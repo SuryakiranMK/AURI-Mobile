@@ -84,7 +84,7 @@ import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
@@ -1029,7 +1029,7 @@ private fun PlaylistSuggestionItemRow(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    MetrolistIcons.Default.Add,
+                                    AuriIcons.Default.Add,
                                     contentDescription = stringResource(Res.string.add_to_playlist),
                                     modifier = Modifier.size(20.dp),
                                 )

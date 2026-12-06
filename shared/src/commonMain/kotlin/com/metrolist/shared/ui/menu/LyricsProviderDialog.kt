@@ -74,7 +74,7 @@ import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.loadingShimmer
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.formatDuration
@@ -104,7 +104,7 @@ fun LyricsProviderDialog(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = dismiss, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                    Icon(AuriIcons.Default.Close, stringResource(Res.string.close))
                 }
             }
         },
@@ -253,7 +253,7 @@ private fun ExpandButton(
         modifier = Modifier.tvFocusHighlight().semantics { stateDescription = state },
     ) {
         Icon(
-            if (expanded) MetrolistIcons.Outlined.KeyboardArrowUp else MetrolistIcons.Outlined.KeyboardArrowDown,
+            if (expanded) AuriIcons.Outlined.KeyboardArrowUp else AuriIcons.Outlined.KeyboardArrowDown,
             stringResource(if (expanded) Res.string.collapse else Res.string.expand),
         )
     }

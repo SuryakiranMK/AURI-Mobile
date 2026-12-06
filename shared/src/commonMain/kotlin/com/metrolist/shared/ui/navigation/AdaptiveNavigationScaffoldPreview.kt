@@ -11,7 +11,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.search
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Preview(
@@ -83,20 +83,20 @@ private fun AdaptiveNavigationPreview(formFactor: AdaptiveFormFactor) {
                 AdaptiveNavigationItem(
                     key = "home",
                     label = stringResource(Res.string.home),
-                    icon = MetrolistIcons.Outlined.Home,
-                    selectedIcon = MetrolistIcons.Filled.Home,
+                    icon = AuriIcons.Outlined.Home,
+                    selectedIcon = AuriIcons.Filled.Home,
                 ),
                 AdaptiveNavigationItem(
                     key = "search",
                     label = stringResource(Res.string.search),
-                    icon = MetrolistIcons.Outlined.Search,
-                    selectedIcon = MetrolistIcons.Filled.Search,
+                    icon = AuriIcons.Outlined.Search,
+                    selectedIcon = AuriIcons.Filled.Search,
                 ),
                 AdaptiveNavigationItem(
                     key = "library",
                     label = stringResource(Res.string.filter_library),
-                    icon = MetrolistIcons.Outlined.LibraryMusic,
-                    selectedIcon = MetrolistIcons.Filled.LibraryMusic,
+                    icon = AuriIcons.Outlined.LibraryMusic,
+                    selectedIcon = AuriIcons.Filled.LibraryMusic,
                 ),
             )
         AdaptiveNavigationScaffold(

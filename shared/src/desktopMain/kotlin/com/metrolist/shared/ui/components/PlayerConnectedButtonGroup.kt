@@ -84,7 +84,7 @@ import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.currentAppLocaleList
 import kotlinx.coroutines.delay
@@ -131,14 +131,14 @@ actual fun PlayerConnectedButtonGroup(
     val leftActions =
         listOfNotNull(
             PlayerControlAction(
-                MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                AuriIcons.AutoMirrored.Filled.QueueMusic,
                 stringResource(Res.string.queue),
                 onQueueClick,
                 isQueueActive,
             ),
             onLyricsClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Default.Lyrics,
+                    AuriIcons.Default.Lyrics,
                     stringResource(Res.string.lyrics),
                     it,
                     isLyricsActive,
@@ -146,7 +146,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onShuffleClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Rounded.Shuffle,
+                    AuriIcons.Rounded.Shuffle,
                     stringResource(Res.string.shuffle),
                     it,
                     isShuffled,
@@ -157,9 +157,9 @@ actual fun PlayerConnectedButtonGroup(
                     if (repeatMode ==
                         RepeatMode.ONE
                     ) {
-                        MetrolistIcons.Rounded.RepeatOne
+                        AuriIcons.Rounded.RepeatOne
                     } else {
-                        MetrolistIcons.Rounded.Repeat
+                        AuriIcons.Rounded.Repeat
                     },
                     repeatContentDescription(repeatMode),
                     it,
@@ -168,7 +168,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onSleepTimerClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Outlined.Bedtime,
+                    AuriIcons.Outlined.Bedtime,
                     sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
                     it,
                     isSleepTimerActive,
@@ -180,18 +180,18 @@ actual fun PlayerConnectedButtonGroup(
         listOfNotNull(
             onDeviceConnectClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Outlined.Devices,
+                    AuriIcons.Outlined.Devices,
                     stringResource(Res.string.device_connect_title),
                     it,
                     isDeviceConnectActive,
                 )
             },
             onSubtitleClick?.let {
-                PlayerControlAction(MetrolistIcons.Default.ClosedCaption, stringResource(Res.string.subtitles), it, isSubtitleActive)
+                PlayerControlAction(AuriIcons.Default.ClosedCaption, stringResource(Res.string.subtitles), it, isSubtitleActive)
             },
             onMiniplayerClick?.let {
                 PlayerControlAction(
-                    MetrolistIcons.Filled.PictureInPicture,
+                    AuriIcons.Filled.PictureInPicture,
                     stringResource(if (showMiniplayer) Res.string.close_miniplayer else Res.string.open_miniplayer),
                     it,
                     showMiniplayer,
@@ -199,7 +199,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onFullscreenClick?.let {
                 PlayerControlAction(
-                    if (isFullscreen) MetrolistIcons.Outlined.FullscreenExit else MetrolistIcons.Outlined.Fullscreen,
+                    if (isFullscreen) AuriIcons.Outlined.FullscreenExit else AuriIcons.Outlined.Fullscreen,
                     stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                     it,
                     isFullscreen,
@@ -225,9 +225,9 @@ actual fun PlayerConnectedButtonGroup(
     val volumeAction =
         PlayerControlAction(
             when {
-                volume > 0.66f -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                volume > 0f -> MetrolistIcons.AutoMirrored.Filled.VolumeDown
-                else -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                volume > 0.66f -> AuriIcons.AutoMirrored.Filled.VolumeUp
+                volume > 0f -> AuriIcons.AutoMirrored.Filled.VolumeDown
+                else -> AuriIcons.AutoMirrored.Filled.VolumeOff
             },
             volumeLabel,
             {
@@ -477,7 +477,7 @@ actual fun PlayerConnectedButtonGroup(
                                 trailingContent = {
                                     when {
                                         action.trailingText != null -> Text(action.trailingText)
-                                        action.checked == true -> Icon(MetrolistIcons.Default.Check, null)
+                                        action.checked == true -> Icon(AuriIcons.Default.Check, null)
                                     }
                                 },
                                 onClick = {

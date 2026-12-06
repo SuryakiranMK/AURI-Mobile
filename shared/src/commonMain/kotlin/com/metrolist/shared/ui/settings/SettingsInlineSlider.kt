@@ -37,7 +37,7 @@ import com.metrolist.shared.generated.resources.settings_reset_to_default
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.SliderDetents
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import org.jetbrains.compose.resources.stringResource
 
@@ -110,7 +110,7 @@ internal fun SettingsResetButton(
     onClick: () -> Unit,
 ) {
     IconButton(onClick = onClick, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-        Icon(MetrolistIcons.Outlined.Replay, contentDescription = stringResource(Res.string.settings_reset_to_default))
+        Icon(AuriIcons.Outlined.Replay, contentDescription = stringResource(Res.string.settings_reset_to_default))
     }
 }
 

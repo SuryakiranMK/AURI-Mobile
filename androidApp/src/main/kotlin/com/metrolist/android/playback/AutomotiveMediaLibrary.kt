@@ -79,7 +79,6 @@ internal object AutomotiveMediaIds {
     const val ARTISTS = "auto:artists"
     const val PLAYLISTS = "auto:playlists"
     const val YOUTUBE_PLAYLISTS = "auto:youtube-playlists"
-    const val PODCASTS = "auto:podcasts"
     const val PINNED_PLAYLISTS = "auto:pinned-playlists"
 
     private const val SHUFFLE_SUFFIX = "/__shuffle__"
@@ -534,7 +533,6 @@ internal class AutomotiveMediaLibrary(
                     context.getString(R.string.youtube_playlists),
                     MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS,
                 ),
-                folder(AutomotiveMediaIds.PODCASTS, context.getString(R.string.podcasts)),
             )
     }
 
@@ -657,10 +655,6 @@ internal class AutomotiveMediaLibrary(
 
                 AutomotiveMediaIds.YOUTUBE_PLAYLISTS -> {
                     youtubePlaylistFolders()
-                }
-
-                AutomotiveMediaIds.PODCASTS -> {
-                    autoPlaylistSongs(AutomotiveAutoPlaylist.PODCASTS).map(::song)
                 }
 
                 AutomotiveMediaIds.PINNED_PLAYLISTS -> {
@@ -854,7 +848,6 @@ internal class AutomotiveMediaLibrary(
                                 AutomotiveAutoPlaylist.TOP -> R.string.my_top_100
                                 AutomotiveAutoPlaylist.CACHED -> R.string.cached_playlist
                                 AutomotiveAutoPlaylist.UPLOADED -> R.string.uploaded_playlist_name
-                                AutomotiveAutoPlaylist.PODCASTS -> R.string.podcasts
                             },
                         )
                     PlaylistItem(type.id, title, null)
@@ -1271,14 +1264,6 @@ internal class AutomotiveMediaLibrary(
                         .first()
                         .map { it.toSongItem() }
                 }
-            }
-
-            AutomotiveAutoPlaylist.PODCASTS -> {
-                database
-                    .dao()
-                    .savedPodcastEpisodesByCreateDateAsc()
-                    .first()
-                    .map { it.toSongItem() }
             }
         }.let(::filterSongs)
 

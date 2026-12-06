@@ -81,7 +81,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.viewmodels.SearchViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -292,7 +292,7 @@ fun SearchBar(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = AuriIcons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = backLabel,
                         modifier = Modifier.size(iconSize),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -351,7 +351,7 @@ fun SearchBar(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Clear,
+                                    imageVector = AuriIcons.Default.Clear,
                                     contentDescription = clearLabel,
                                     modifier = Modifier.size(iconSize),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -364,7 +364,7 @@ fun SearchBar(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Rounded.Mic,
+                                    imageVector = AuriIcons.Rounded.Mic,
                                     contentDescription = microphoneContentDescription,
                                     modifier = Modifier.size(iconSize),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -384,7 +384,7 @@ fun SearchBar(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.AudioCapture,
+                        imageVector = AuriIcons.Outlined.AudioCapture,
                         contentDescription = recognizeMusicLabel,
                         modifier = Modifier.size(iconSize),
                         tint = MaterialTheme.colorScheme.onSurface,
@@ -412,14 +412,14 @@ fun SearchBar(
                             if (isQuerySubmitted) {
                                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                                     Icon(
-                                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                        imageVector = AuriIcons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = backLabel,
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
                             } else {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
+                                    imageVector = AuriIcons.Default.Search,
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -428,7 +428,7 @@ fun SearchBar(
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
+                                    Icon(imageVector = AuriIcons.Default.Clear, contentDescription = clearLabel)
                                 }
                             } else if (onMicrophoneClick != null) {
                                 IconButton(
@@ -437,7 +437,7 @@ fun SearchBar(
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Rounded.Mic,
+                                        imageVector = AuriIcons.Rounded.Mic,
                                         contentDescription = microphoneContentDescription,
                                         modifier = Modifier.size(24.dp),
                                     )
@@ -477,7 +477,7 @@ fun SearchBar(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                imageVector = AuriIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = backLabel,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -485,7 +485,7 @@ fun SearchBar(
                         }
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = AuriIcons.Default.Search,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -572,7 +572,7 @@ fun SearchBar(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Clear,
+                                imageVector = AuriIcons.Default.Clear,
                                 contentDescription = clearLabel,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -585,7 +585,7 @@ fun SearchBar(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Rounded.Mic,
+                                imageVector = AuriIcons.Rounded.Mic,
                                 contentDescription = microphoneContentDescription,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -620,7 +620,7 @@ fun SearchBar(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
-                            MetrolistIcons.Outlined.History,
+                            AuriIcons.Outlined.History,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -639,7 +639,7 @@ fun SearchBar(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                MetrolistIcons.Default.Close,
+                                AuriIcons.Default.Close,
                                 contentDescription = stringResource(Res.string.remove_recent_search_action),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),

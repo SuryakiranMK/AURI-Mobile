@@ -7,7 +7,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 
-object MetrolistInnerTubeLogger : InnerTubeLogger {
+object AuriInnerTubeLogger : InnerTubeLogger {
     override fun log(event: InnerTubeLogEvent) {
         if (event.tag.contains("Sabr", ignoreCase = true)) {
             when (event.level) {

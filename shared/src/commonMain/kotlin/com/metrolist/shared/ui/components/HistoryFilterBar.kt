@@ -51,7 +51,7 @@ import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SortDirection
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.theme.MdSpacing
@@ -121,7 +121,7 @@ fun HistoryFilterBar(
                         placeholder = { Text(text.searchLabel) },
                         leadingIcon = {
                             Icon(
-                                imageVector = MetrolistIcons.Default.Search,
+                                imageVector = AuriIcons.Default.Search,
                                 contentDescription = null,
                             )
                         },
@@ -129,7 +129,7 @@ fun HistoryFilterBar(
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Default.Clear,
+                                        imageVector = AuriIcons.Default.Clear,
                                         contentDescription = stringResource(Res.string.clear_search),
                                     )
                                 }
@@ -217,7 +217,7 @@ fun HistoryFilterBar(
                                     label = "History sort arrow",
                                 )
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    imageVector = AuriIcons.Outlined.KeyboardArrowDown,
                                     contentDescription =
                                         stringResource(
                                             if (sortDirection ==

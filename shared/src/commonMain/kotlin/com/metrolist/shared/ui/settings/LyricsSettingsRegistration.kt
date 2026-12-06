@@ -30,7 +30,7 @@ import com.metrolist.shared.settings.LyricsTextSizeRange
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
@@ -59,7 +59,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
         id = SettingsPageId.LYRICS,
         title = stringResource(Res.string.lyrics_settings_title),
         subtitle = stringResource(Res.string.settings_lyrics_description),
-        icon = MetrolistIcons.Outlined.Lyrics,
+        icon = AuriIcons.Outlined.Lyrics,
         tone = SettingsTone.ROSE,
     ) {
         group("alignment", stringResource(Res.string.lyrics_alignment)) {
@@ -243,7 +243,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             id = SettingsPageId.LYRICS_SOURCES,
             title = stringResource(Res.string.lyrics_source_preference),
             subtitle = stringResource(Res.string.settings_lyrics_sources_overview),
-            icon = MetrolistIcons.Outlined.Lyrics,
+            icon = AuriIcons.Outlined.Lyrics,
             tone = SettingsTone.ROSE,
         ) {
             group(
@@ -297,14 +297,14 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             id = SettingsPageId.LYRICS_AI_SETUP,
             title = stringResource(Res.string.ai_setup_title),
             subtitle = stringResource(Res.string.ai_setup_description),
-            icon = MetrolistIcons.Outlined.Translate,
+            icon = AuriIcons.Outlined.Translate,
             tone = SettingsTone.ROSE,
         )
         page(
             id = SettingsPageId.LYRICS_AI_TRANSLATION,
             title = stringResource(Res.string.settings_ai_lyrics_translation),
             subtitle = stringResource(Res.string.settings_lyrics_translation_overview),
-            icon = MetrolistIcons.Outlined.Translate,
+            icon = AuriIcons.Outlined.Translate,
             tone = SettingsTone.ROSE,
         ) {
             group("setup", stringResource(Res.string.ai_setup_title)) {
@@ -493,7 +493,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             id = SettingsPageId.LYRICS_ROMANIZATION,
             title = stringResource(Res.string.lyrics_romanize_title),
             subtitle = stringResource(Res.string.settings_lyrics_romanization_overview),
-            icon = MetrolistIcons.Outlined.Translate,
+            icon = AuriIcons.Outlined.Translate,
             tone = SettingsTone.ROSE,
         ) {
             group("display", stringResource(Res.string.lyrics_romanization_display)) {

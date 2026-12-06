@@ -42,7 +42,7 @@ import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -169,7 +169,7 @@ fun HistoryEntryRow(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            MetrolistIcons.Outlined.MoreVert,
+                            AuriIcons.Outlined.MoreVert,
                             contentDescription = stringResource(Res.string.more_options),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -190,7 +190,7 @@ fun HistoryEntryRow(
                                     },
                                     leadingIcon = {
                                         Icon(
-                                            MetrolistIcons.Outlined.Edit,
+                                            AuriIcons.Outlined.Edit,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp),
                                         )
@@ -207,7 +207,7 @@ fun HistoryEntryRow(
                                     },
                                     leadingIcon = {
                                         Icon(
-                                            MetrolistIcons.Outlined.MoreVert,
+                                            AuriIcons.Outlined.MoreVert,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp),
                                         )
@@ -223,7 +223,7 @@ fun HistoryEntryRow(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        MetrolistIcons.Outlined.Delete,
+                                        AuriIcons.Outlined.Delete,
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.error,
@@ -236,7 +236,7 @@ fun HistoryEntryRow(
             }
             onSongMenu?.takeUnless { isSelectMode || showInlineMenu }?.let { open ->
                 IconButton(modifier = Modifier.navigationPopupSource(), onClick = open, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                    Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                 }
             }
         }

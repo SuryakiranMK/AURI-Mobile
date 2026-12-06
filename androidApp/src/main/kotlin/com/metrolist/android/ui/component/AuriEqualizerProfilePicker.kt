@@ -20,21 +20,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun rememberMetroEqProfilePicker(onPicked: (fileName: String, content: String) -> Unit): () -> Unit {
+internal fun rememberAuriEqualizerProfilePicker(onPicked: (fileName: String, content: String) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch {
-                val (name, content) = withContext(Dispatchers.IO) { readMetroEqProfile(context.contentResolver, uri) }
+                val (name, content) = withContext(Dispatchers.IO) { readAuriEqualizerProfile(context.contentResolver, uri) }
                 onPicked(name, content)
             }
         }
     return { launcher.launch(arrayOf("text/*")) }
 }
 
-internal fun readMetroEqProfile(
+internal fun readAuriEqualizerProfile(
     resolver: ContentResolver,
     uri: Uri,
 ): Pair<String, String> {

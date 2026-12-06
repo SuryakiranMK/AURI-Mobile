@@ -23,7 +23,7 @@ import com.metrolist.shared.state.saveBookmarkedAlbum
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -52,7 +52,7 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
     }
     if (!bookmarked || !repository.canManagePlaylists()) return null
     return PlayerMenuAction(
-        icon = MetrolistIcons.Outlined.CloudUpload,
+        icon = AuriIcons.Outlined.CloudUpload,
         title = label,
         isLoading = saving,
         enabled = !saving,

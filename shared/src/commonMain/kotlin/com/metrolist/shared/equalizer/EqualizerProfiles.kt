@@ -95,6 +95,15 @@ fun createEqualizerBands(
     return List(count) { index -> ParametricEqBand(minFrequency * ratio.pow(index + 0.5), 0.0, q) }
 }
 
+val AURI_EQ_FREQUENCIES = listOf(31.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0)
+
+fun createAuriEqualizerBands(gains: List<Double> = List(10) { 0.0 }): List<ParametricEqBand> {
+    require(gains.size == AURI_EQ_FREQUENCIES.size)
+    return AURI_EQ_FREQUENCIES.zip(gains) { frequency, gain ->
+        ParametricEqBand(frequency = frequency, gain = gain, q = 1.414)
+    }
+}
+
 class InvalidEqualizerProfileException : IllegalArgumentException()
 
 data class EqualizerConfiguration(
@@ -119,6 +128,11 @@ enum class EqualizerPreset(
     ACOUSTIC(listOf(2.0, 2.5, 1.5, 0.0, 1.0, 2.0, 2.5, 2.5, 2.0, 1.5)),
     LOUDNESS(listOf(4.5, 3.5, 1.5, 0.0, -0.5, 0.0, 1.0, 2.0, 3.5, 4.5)),
     V_SHAPE(listOf(5.0, 4.0, 2.0, 0.0, -2.0, -2.0, 0.0, 2.0, 4.0, 5.0)),
+    AURI_FLAT(List(10) { 0.0 }),
+    AURI_FPS(listOf(-2.5, -3.0, -1.5, 0.0, 1.0, 2.5, 4.0, 5.0, 3.0, 1.5)),
+    AURI_BASS(listOf(5.5, 6.0, 4.0, 2.0, 0.5, -0.5, 0.0, 1.0, 2.0, 2.0)),
+    AURI_VOCAL(listOf(-2.0, -2.5, -1.0, 1.0, 2.5, 4.5, 3.5, 2.0, 1.0, 0.5)),
+    AURI_CINEMATIC(listOf(6.0, 4.5, 2.0, 0.0, -1.0, 0.5, 2.0, 3.5, 4.5, 4.0)),
     ;
 
     val profileId: String get() = "preset_${name.lowercase()}"
@@ -165,7 +179,7 @@ object EqualizerProfiles {
     fun ensureDefaultProfile() {
         if (activeProfile != null) return
         activate(
-            presetProfile(EqualizerPreset.FLAT, EqualizerPreset.FLAT.name).copy(
+            presetProfile(EqualizerPreset.AURI_FLAT, EqualizerPreset.AURI_FLAT.name).copy(
                 outputGainDb = Settings.shared.audioBoostDb.toDouble(),
             ),
             Settings.shared.equalizerEnabled,
@@ -241,7 +255,12 @@ object EqualizerProfiles {
     ) = EqualizerProfile(
         id = preset.profileId,
         name = name,
-        bands = createEqualizerBands(preset.gains.size).zip(preset.gains) { band, gain -> band.copy(gain = gain) },
+        bands =
+            if (preset.name.startsWith("AURI_")) {
+                createAuriEqualizerBands(preset.gains)
+            } else {
+                createEqualizerBands(preset.gains.size).zip(preset.gains) { band, gain -> band.copy(gain = gain) }
+            },
         source = "preset",
         outputGainDb = 0.0,
     )
@@ -332,7 +351,7 @@ object EqualizerProfiles {
         return EqualizerProfile(
             id = "custom_${Uuid.random()}",
             name = name.trim(),
-            bands = createEqualizerBands(),
+            bands = createAuriEqualizerBands(),
             source = "custom",
             outputGainDb = 0.0,
         )

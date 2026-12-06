@@ -1,8 +1,8 @@
 package com.metrolist.shared.discord
 
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
+import com.metrolist.shared.utils.AuriClock
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.MetrolistClock
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import io.ktor.client.HttpClient
@@ -123,7 +123,7 @@ class DiscordGateway(
                         }
                         session = this
                         isOpen = true
-                        lastAckAtMs = MetrolistClock.nowMs()
+                        lastAckAtMs = AuriClock.nowMs()
                         connectedDeferred.complete(Unit)
 
                         try {
@@ -356,7 +356,7 @@ class DiscordGateway(
             }
 
             OP_HEARTBEAT_ACK -> {
-                lastAckAtMs = MetrolistClock.nowMs()
+                lastAckAtMs = AuriClock.nowMs()
             }
 
             OP_DISPATCH -> {
@@ -449,13 +449,13 @@ class DiscordGateway(
     private fun startHeartbeat(intervalMs: Long) {
         heartbeatJob?.cancel()
         val jittered = (intervalMs * 0.9).toLong()
-        lastAckAtMs = MetrolistClock.nowMs()
+        lastAckAtMs = AuriClock.nowMs()
         heartbeatJob =
             externalScope.launch {
                 while (isActive && isOpen) {
                     delay(jittered.milliseconds)
                     if (!isActive || !isOpen) break
-                    if (MetrolistClock.nowMs() - lastAckAtMs > intervalMs + 15000L) {
+                    if (AuriClock.nowMs() - lastAckAtMs > intervalMs + 15000L) {
                         Logger.w(TAG, "Heartbeat timeout")
                         close(4000, "heartbeat timeout")
                         break

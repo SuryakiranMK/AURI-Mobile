@@ -67,7 +67,7 @@ import com.metrolist.shared.generated.resources.spotify_track_limit_warning
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -398,7 +398,7 @@ private fun SpotifyPlaylistArtwork(imageUrl: String?) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.LibraryMusic,
+            AuriIcons.Outlined.LibraryMusic,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

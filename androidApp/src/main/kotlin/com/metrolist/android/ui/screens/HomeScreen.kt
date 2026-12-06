@@ -95,6 +95,7 @@ import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.filterPodcastChips
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.ui.LocalIsTv
@@ -103,7 +104,7 @@ import com.metrolist.shared.ui.components.HomeFrostedArtworkBlur
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
@@ -343,7 +344,7 @@ fun HomeScreen(
                     else -> {
                         item {
                             ChipShelf(
-                                options = uiState.chips,
+                                options = uiState.chips.filterPodcastChips(),
                                 selectedOption = selectedChip,
                                 onSelectionChange = viewModel.shared::toggleChip,
                                 label = { it.title },
@@ -417,7 +418,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        imageVector = AuriIcons.Rounded.Shuffle,
                         contentDescription = stringResource(Res.string.shuffle),
                     )
                 }
@@ -430,7 +431,6 @@ fun HomeScreen(
         onDismiss = { selectedMenuItem = null },
         onNavigateToAlbum = onNavigateToAlbum,
         onNavigateToArtist = onNavigateToArtist,
-        onNavigateToPodcast = onNavigateToPodcast,
         onSongMetadataUpdated = viewModel.shared::updateSongMetadata,
         active = rootActive,
     )
@@ -461,7 +461,7 @@ private fun HomeSpeedDialSurpriseMenu(
             ListItem(
                 leadingContent = {
                     Icon(
-                        if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
+                        if (isPinned) AuriIcons.Outlined.KeepOff else AuriIcons.Filled.PushPin,
                         contentDescription = null,
                     )
                 },

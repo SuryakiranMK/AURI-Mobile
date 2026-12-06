@@ -46,16 +46,12 @@ import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.generated.resources.unable_to_load_podcast
-import com.metrolist.shared.generated.resources.unable_to_update_podcast
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
-import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistSongSort
-import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canEdit
@@ -78,7 +74,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.setArtistSubscribed
@@ -91,7 +86,7 @@ import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.SongSwipeActions
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.listState
@@ -99,13 +94,11 @@ import com.metrolist.shared.ui.screens.AboutArtistContent
 import com.metrolist.shared.ui.screens.AlbumContent
 import com.metrolist.shared.ui.screens.ArtistScreen
 import com.metrolist.shared.ui.screens.PlaylistContent
-import com.metrolist.shared.ui.screens.PodcastContent
 import com.metrolist.shared.ui.screens.albumContentText
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.viewmodels.AboutArtistViewModel
 import com.metrolist.shared.viewmodels.ArtistSubscriptionState
 import com.metrolist.shared.viewmodels.PlaylistPageLoader
@@ -238,7 +231,7 @@ internal fun MobileAlbumScreen(
                                 onClick = { onSongMenu(song) },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                             }
                         }
                     }
@@ -897,7 +890,7 @@ internal fun MobilePlaylistScreen(
                                 enabled = !reorderMode,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                             }
                         }
                     }
@@ -914,133 +907,6 @@ internal fun MobilePlaylistScreen(
             )
         }
     }
-}
-
-@Composable
-internal fun MobilePodcastScreen(
-    podcastId: String,
-    fallbackTitle: String? = null,
-    database: MusicDatabase,
-    playbackController: PlaybackController,
-    onBack: () -> Unit,
-    onShare: (String) -> Unit = {},
-    onSongMenu: (YTItem) -> Unit,
-    onSaveError: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    onChannelClick: (String) -> Unit = {},
-    bottomContentPadding: Dp = 0.dp,
-) {
-    val scope = rememberCoroutineScope()
-    val errorText = stringResource(Res.string.unable_to_load_podcast)
-    val podcastSaveError = stringResource(Res.string.unable_to_update_podcast)
-    val episodeSaveError = stringResource(Res.string.error_occurred)
-    val playbackState by remember(playbackController) {
-        playbackController.listState
-    }.collectAsState(playbackController.state.value.listState())
-    var page by remember(podcastId) { mutableStateOf<PodcastPage?>(null) }
-    var isLoading by remember(podcastId) { mutableStateOf(true) }
-    var isSaving by remember(podcastId) { mutableStateOf(false) }
-    var loadFailed by remember(podcastId) { mutableStateOf(false) }
-    var reloadKey by remember(podcastId) { mutableIntStateOf(0) }
-
-    val blockedVersion by BlockedContent.version.collectAsState()
-
-    LaunchedEffect(podcastId, reloadKey) {
-        isLoading = true
-        loadFailed = false
-        try {
-            val loaded = GlobalYouTubeRepository.instance.getPodcast(podcastId, page?.takeIf { it.continuation != null })
-            page = loaded
-            loadFailed = loaded == null || loaded.continuation != null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (t: Throwable) {
-            Logger.w("MobilePodcastScreen", "Podcast load failed: ${t::class.simpleName}")
-            loadFailed = true
-        } finally {
-            isLoading = false
-        }
-    }
-
-    val currentPage =
-        remember(page, blockedVersion) {
-            val blocked = BlockedContent.snapshot()
-            page?.let { loaded ->
-                loaded.copy(episodes = loaded.episodes.filterNot { blocked.isBlocked(it.toSongItem(loaded.podcast.title)) })
-            }
-        }
-    PodcastContent(
-        page = currentPage,
-        isLoading = isLoading,
-        isSaving = isSaving,
-        error = errorText.takeIf { loadFailed },
-        onBackClick = onBack,
-        onChannelClick = onChannelClick,
-        onRetry = { reloadKey++ },
-        currentEpisodeId = playbackState.currentSongId,
-        isPlaying = playbackState.isPlaying,
-        onPlay = {
-            currentPage?.let { loaded ->
-                val songs = loaded.episodes.map { it.toSongItem(loaded.podcast.title) }
-                if (songs.isNotEmpty()) playbackController.play(songs.first(), songs)
-            }
-        },
-        onToggleSaved = {
-            currentPage?.let { loaded ->
-                scope.launch {
-                    val saved = !loaded.saved
-                    isSaving = true
-                    try {
-                        PodcastLibrary.setPodcastSaved(database, loaded.podcast, saved).getOrThrow()
-                        page = page?.copy(saved = saved)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        onSaveError(podcastSaveError)
-                    } finally {
-                        isSaving = false
-                    }
-                }
-            }
-        },
-        onPodcastMenuClick = {
-            currentPage?.podcast?.let(onSongMenu)
-        },
-        onEpisodeClick = { episode ->
-            currentPage?.let { loaded ->
-                val index = loaded.episodes.indexOf(episode)
-                val songs = loaded.episodes.map { it.toSongItem(loaded.podcast.title) }
-                if (index >= 0) playbackController.playQueue(songs, index, loaded.podcast.title)
-            }
-        },
-        onToggleEpisodeSaved = { episode ->
-            scope.launch {
-                try {
-                    val updated = PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).getOrThrow()
-                    page =
-                        page?.let { latest ->
-                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
-                        }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    onSaveError(episodeSaveError)
-                }
-            }
-        },
-        onPlayNext = { episode ->
-            playbackController.playNext(listOf(episode.toSongItem(currentPage?.podcast?.title)))
-        },
-        onAddToQueue = { episode ->
-            playbackController.addToQueue(listOf(episode.toSongItem(currentPage?.podcast?.title)))
-        },
-        onDownload = null,
-        onShare = { episode ->
-            onShare(ShareUrls.youtubeMusicSong(episode.id))
-        },
-        contentPadding = PaddingValues(bottom = 88.dp + bottomContentPadding),
-        modifier = modifier.fillMaxSize(),
-    )
 }
 
 @Composable

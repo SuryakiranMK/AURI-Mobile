@@ -63,7 +63,7 @@ On Android, desktop and iOS, choose list view for Library Tracks and grid view f
 
 In Android Library, search tracks, albums and playlists in list and grid views with swipe actions enabled and disabled. Item corners and spacing must stay the same when the query becomes nonblank. Check swipe actions and clearing the query.
 
-On Android, desktop and iOS, hide a library item, hide an artist or podcast from Home, block an artist, dislike a song and block a Listen Together user. Each restore page gets one hint with an Open settings action. Use the action to open the named list, then restore the item. Check the existing player and navigation transitions. Hide or block another item for the same page, then relaunch and repeat. The hint must not return. Repeat with existing hidden or blocked items and unset hint flags, and check that the next action shows the hint. Hide from Home must keep its Undo snackbar.
+On Android, desktop and iOS, hide a library item or artist from Home, block an artist, dislike a song and block a Listen Together user. Each restore page gets one hint with an Open settings action. Use the action to open the named list, then restore the item. Check the existing player and navigation transitions. Hide or block another item for the same page, then relaunch and repeat. The hint must not return. Repeat with existing hidden or blocked items and unset hint flags, and check that the next action shows the hint. Hide from Home must keep its Undo snackbar.
 
 Open community playlists and YouTube mixes from Home on a slow connection. Edit appears only for owned or editable local playlists, including in the overflow menu. The playlist page keeps the tapped cover through loading, pagination, refresh and Back, while custom covers and local mosaics keep priority. Check that the description and track-count line expand and fade as album descriptions do, including when no preview is cached and with system animations disabled.
 
@@ -87,7 +87,6 @@ For current-song rows, check playlists, albums, queue, search and wide artist tr
 
 For desktop track rows, check artist Top tracks, albums, playlists and search at narrow and wide widths, including both sides of the artist's 960 dp content breakpoint. Mix downloaded and undownloaded songs, explicit and clean songs, long titles, artist names, counts and albums. The artist's columns start at the same position in every row, and the explicit badge follows the title on the same line even when it ellipsizes. Repeat with RTL and large fonts; verify artist links, playback, selection, reorder handles and row menus.
 
-For the podcast library, compare auto-playlist covers, subscribed shows, channels, downloaded episodes and playing indicators with UI enhancements enabled and disabled. Their image corners follow the same grid shape as other library items. The podcast filter chips match the main Library chips in shape and toggle behavior.
 
 For Statistics, check the overview and all three detail lists in light, dark and dynamic themes at narrow and wide widths. Scroll each carousel through long titles and artist shapes; sections below stay still. Scroll the connected period group to both ends, pull to refresh, and check Share FAB expansion and bottom-player clearance. Compare page and export play/time totals, preview artwork, missing artwork and saved PNGs at phone sizes, including RTL and long names. Verify Continuous, Calendar and custom dates, locale-specific week starts, empty and failed loads, refresh dimming and ranking resets. Play and Shuffle use the period's ranked tracks. Check artwork long-press, desktop right-click and keyboard menus, each row's overflow button, sharing, large text, RTL, Back and bottom player clearance.
 
@@ -259,7 +258,7 @@ python3 scripts/test_generate_altstore_source.py
 python3 scripts/test_tester_release_version.py
 python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
 python3 -m unittest discover -s .github/tests
-python3 scripts/test_metromem.py
+python3 scripts/test_aurimem.py
 python3 -m unittest discover -s scripts -p 'test_collect_android_apks.py'
 python3 scripts/test_generate_android_strings.py
 

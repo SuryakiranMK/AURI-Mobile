@@ -244,6 +244,7 @@ pub extern "system" fn Java_com_auri_music_data_AuriNativeEngine_nativeDspConfig
     auto_headroom: jboolean,
     loudness_gain_db: jdouble,
     normalizer_enabled: jboolean,
+    eq_enabled: jboolean,
 ) {
     if handle == 0 {
         return;
@@ -257,6 +258,7 @@ pub extern "system" fn Java_com_auri_music_data_AuriNativeEngine_nativeDspConfig
         auto_headroom == JNI_TRUE,
         loudness_gain_db as f64,
         normalizer_enabled == JNI_TRUE,
+        eq_enabled == JNI_TRUE,
     );
 }
 

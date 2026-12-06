@@ -260,7 +260,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -517,7 +517,7 @@ internal fun listenTogetherSettingsPage(
         id = SettingsPageId.LISTEN_TOGETHER,
         title = stringResource(Res.string.listen_together),
         subtitle = settingsPageSubtitle(stringResource(Res.string.settings_listen_together_overview), integrationStatus(enabled, username)),
-        icon = MetrolistIcons.Outlined.Headphones,
+        icon = AuriIcons.Outlined.Headphones,
         tone = SettingsTone.BLUE,
     ) {
         group("listenTogetherMaster", "") {
@@ -640,7 +640,7 @@ fun ListenTogetherServerScreen(
                 modifier = Modifier.navigationPopupSource(),
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
+                icon = { Icon(AuriIcons.Default.Add, contentDescription = null) },
                 text = { Text(stringResource(Res.string.listen_together_add_custom_server)) },
             )
         },
@@ -752,7 +752,7 @@ fun ListenTogetherBlockedUsersScreen(
                 modifier = Modifier.navigationPopupSource(),
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
+                icon = { Icon(AuriIcons.Default.Add, contentDescription = null) },
                 text = { Text(stringResource(Res.string.block)) },
             )
         },
@@ -773,7 +773,7 @@ fun ListenTogetherBlockedUsersScreen(
                             title = username,
                             trailingContent = {
                                 IconButton(onClick = { manager.unblockUser(username) }, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(MetrolistIcons.Rounded.LockOpen, contentDescription = stringResource(Res.string.unblock))
+                                    Icon(AuriIcons.Rounded.LockOpen, contentDescription = stringResource(Res.string.unblock))
                                 }
                             },
                         )
@@ -827,7 +827,7 @@ fun ListenTogetherLogsScreen(
             ExtendedFloatingActionButton(
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
+                icon = { Icon(AuriIcons.Filled.Close, contentDescription = null) },
                 text = { Text(stringResource(Res.string.clear)) },
             )
         },
@@ -843,7 +843,7 @@ fun ListenTogetherLogsScreen(
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Outlined.Share, contentDescription = null)
+                    Icon(AuriIcons.Outlined.Share, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(Res.string.listen_together_share_logs))
                 }
@@ -854,7 +854,7 @@ fun ListenTogetherLogsScreen(
                 modifier = Modifier.size(48.dp),
                 shapes = IconButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Default.ContentCopy, contentDescription = stringResource(Res.string.copy_logs))
+                Icon(AuriIcons.Default.ContentCopy, contentDescription = stringResource(Res.string.copy_logs))
             }
         }
         Surface(
@@ -1080,7 +1080,7 @@ private fun UserProfilePill(
                 )
             }
             Icon(
-                imageVector = MetrolistIcons.Outlined.Edit,
+                imageVector = AuriIcons.Outlined.Edit,
                 contentDescription = stringResource(Res.string.edit),
                 modifier = Modifier.size(20.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1117,7 +1117,7 @@ private fun HostRoomCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Headphones,
+                        imageVector = AuriIcons.Outlined.Headphones,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp),
@@ -1178,7 +1178,7 @@ private fun JoinRoomCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Group,
+                        imageVector = AuriIcons.Outlined.Group,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(24.dp),
@@ -1502,7 +1502,7 @@ private fun ListenTogetherRoomScreen(
                             )
                         },
             ) {
-                Icon(MetrolistIcons.Outlined.Share, contentDescription = copyLinkLabel)
+                Icon(AuriIcons.Outlined.Share, contentDescription = copyLinkLabel)
             }
         },
     ) { paddingValues ->
@@ -1678,7 +1678,7 @@ private fun PlaybackSyncStatusCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Sync,
+                        imageVector = AuriIcons.Outlined.Sync,
                         contentDescription = null,
                         tint =
                             if (connectionState == ListenTogetherConnectionState.CONNECTED) {
@@ -1827,7 +1827,7 @@ private fun LeaveRoomButton(
                 ),
         ) {
             Icon(
-                imageVector = MetrolistIcons.AutoMirrored.Outlined.Logout,
+                imageVector = AuriIcons.AutoMirrored.Outlined.Logout,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
@@ -1853,7 +1853,7 @@ private fun ListenTogetherScaffold(
     val navigationIcon: @Composable () -> Unit = {
         if (onNavigateBack != null) {
             IconButton(onClick = onNavigateBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
             }
         }
     }
@@ -1912,7 +1912,7 @@ private fun RoomCodeCard(
             )
             ExpressiveOutlinedButton(onClick = onCopyCode) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.ContentCopy,
+                    imageVector = AuriIcons.Outlined.ContentCopy,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
@@ -2050,7 +2050,7 @@ private fun ConnectedUserAvatar(
             if (showKick) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.kick_user)) },
-                    leadingIcon = { Icon(MetrolistIcons.AutoMirrored.Filled.Logout, contentDescription = null) },
+                    leadingIcon = { Icon(AuriIcons.AutoMirrored.Filled.Logout, contentDescription = null) },
                     onClick = {
                         menuExpanded = false
                         onKick()
@@ -2060,7 +2060,7 @@ private fun ConnectedUserAvatar(
             if (showBlock) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.block)) },
-                    leadingIcon = { Icon(MetrolistIcons.Outlined.Block, contentDescription = null) },
+                    leadingIcon = { Icon(AuriIcons.Outlined.Block, contentDescription = null) },
                     onClick = {
                         menuExpanded = false
                         onBlock()
@@ -2190,7 +2190,7 @@ private fun PendingActionRow(
         PendingActionButton(
             enabled = enabled,
             onClick = onApprove,
-            icon = MetrolistIcons.Filled.Check,
+            icon = AuriIcons.Filled.Check,
             contentDescription = stringResource(Res.string.approve),
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2199,7 +2199,7 @@ private fun PendingActionRow(
         PendingActionButton(
             enabled = enabled,
             onClick = onReject,
-            icon = MetrolistIcons.Filled.Close,
+            icon = AuriIcons.Filled.Close,
             contentDescription = stringResource(Res.string.reject),
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -2310,13 +2310,13 @@ private fun ServerRow(
         }
         onEdit?.let {
             IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.listen_together_edit_server))
+                Icon(AuriIcons.Default.Edit, contentDescription = stringResource(Res.string.listen_together_edit_server))
             }
         }
         onRemove?.let {
             IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    MetrolistIcons.Default.Delete,
+                    AuriIcons.Default.Delete,
                     contentDescription = stringResource(Res.string.remove_server),
                 )
             }

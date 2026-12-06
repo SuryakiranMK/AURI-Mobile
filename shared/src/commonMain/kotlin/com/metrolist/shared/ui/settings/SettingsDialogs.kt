@@ -47,7 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.ui.components.BasicAlertDialog
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.cancel
 import org.jetbrains.compose.resources.stringResource
@@ -142,7 +142,7 @@ internal fun SettingsTextDialog(
                     trailingIcon = {
                         IconButton(onClick = { secretVisible = !secretVisible }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
-                                imageVector = if (secretVisible) MetrolistIcons.Filled.VisibilityOff else MetrolistIcons.Filled.Visibility,
+                                imageVector = if (secretVisible) AuriIcons.Filled.VisibilityOff else AuriIcons.Filled.Visibility,
                                 contentDescription =
                                     stringResource(
                                         if (secretVisible) Res.string.settings_hide_secret else Res.string.settings_show_secret,

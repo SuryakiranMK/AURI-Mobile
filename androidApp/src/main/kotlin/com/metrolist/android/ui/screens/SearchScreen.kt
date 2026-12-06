@@ -105,7 +105,6 @@ import com.metrolist.android.ui.component.Material3MenuItemData
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
-import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.menu.rememberSpeedDialToggle
 import com.metrolist.android.ui.utils.playSong
@@ -126,16 +125,13 @@ import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.share_podcast
 import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.shuffle_playlist
-import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.voice_search_prompt
 import com.metrolist.shared.generated.resources.voice_search_unavailable
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
-import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
@@ -145,8 +141,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.loadMediaItemSongs
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.rememberSongWithAlbum
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
@@ -156,7 +151,6 @@ import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -218,28 +212,6 @@ fun SearchScreen(
     var showAlbumMenu by remember { mutableStateOf<AlbumItem?>(null) }
     var showArtistMenu by remember { mutableStateOf<ArtistItem?>(null) }
     var showPlaylistMenu by remember { mutableStateOf<PlaylistItem?>(null) }
-    var showPodcastMenu by remember { mutableStateOf<PodcastItem?>(null) }
-
-    fun withPodcastSongs(
-        podcast: PodcastItem,
-        action: (List<SongItem>) -> Unit,
-    ) {
-        scope.launch {
-            try {
-                val songs = loadMediaItemSongs(podcast)
-                if (songs.isEmpty()) {
-                    Toast.makeText(context, getString(Res.string.unable_to_load_podcast), Toast.LENGTH_SHORT).show()
-                } else {
-                    action(songs)
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                Toast.makeText(context, getString(Res.string.unable_to_load_podcast), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val isTv = LocalIsTv.current
     val density = LocalDensity.current
@@ -504,14 +476,6 @@ fun SearchScreen(
                                     navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
                                 }
 
-                                is PodcastItem -> {
-                                    navigator.navigate(Screen.Podcast(item.id))
-                                }
-
-                                is EpisodeItem -> {
-                                    playSong(item.toSongItem(), playerConnection, scope)
-                                }
-
                                 else -> {}
                             }
                         },
@@ -525,7 +489,6 @@ fun SearchScreen(
                                 is AlbumItem -> showAlbumMenu = item
                                 is ArtistItem -> showArtistMenu = item
                                 is PlaylistItem -> showPlaylistMenu = item
-                                is PodcastItem -> showPodcastMenu = item
                                 else -> Unit
                             }
                         },
@@ -662,29 +625,6 @@ fun SearchScreen(
         )
     }
 
-    showPodcastMenu?.let { podcast ->
-        val sharePodcastText = stringResource(Res.string.share_podcast)
-        PodcastMenu(
-            podcast = podcast,
-            onDismiss = { showPodcastMenu = null },
-            onPlay = { withPodcastSongs(podcast) { playerConnection?.playQueue(it, queueTitle = podcast.title, finite = true) } },
-            onShuffle = { withPodcastSongs(podcast) { playerConnection?.shuffleQueue(it, podcast.title, finite = true) } },
-            onPlayNext = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it, playNext = true) } },
-            onAddToQueue = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it) } },
-            onShare = {
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.podcast(podcast.id))
-                        },
-                        sharePodcastText,
-                    ),
-                )
-            },
-        )
-    }
-
     showPlaylistMenu?.let { playlist ->
         PlaylistContextMenu(
             playlist = playlist,
@@ -750,24 +690,24 @@ private fun PlaylistContextMenu(
                 items =
                     listOf(
                         Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null) },
+                            icon = { Icon(AuriIcons.Filled.PlayArrow, contentDescription = null) },
                             title = { Text(stringResource(Res.string.play_playlist)) },
                             onClick = onPlayPlaylist,
                         ),
                         Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
+                            icon = { Icon(AuriIcons.Rounded.Shuffle, contentDescription = null) },
                             title = { Text(stringResource(Res.string.shuffle_playlist)) },
                             onClick = onShufflePlaylist,
                         ),
                         Material3MenuItemData(
-                            icon = { Icon(MetrolistIcons.Outlined.Share, contentDescription = null) },
+                            icon = { Icon(AuriIcons.Outlined.Share, contentDescription = null) },
                             title = { Text(stringResource(Res.string.share)) },
                             onClick = onShare,
                         ),
                         Material3MenuItemData(
                             icon = {
                                 Icon(
-                                    if (speedDialToggle.isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
+                                    if (speedDialToggle.isPinned) AuriIcons.Outlined.KeepOff else AuriIcons.Filled.PushPin,
                                     contentDescription = null,
                                 )
                             },

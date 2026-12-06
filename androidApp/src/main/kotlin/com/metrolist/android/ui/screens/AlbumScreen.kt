@@ -89,7 +89,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.AlbumContent
 import com.metrolist.shared.ui.screens.albumContentText
@@ -271,7 +271,7 @@ fun AlbumScreen(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                AuriIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
                             )
                         }
@@ -282,7 +282,7 @@ fun AlbumScreen(
                             onClick = { showMenu = true },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_actions))
+                            Icon(AuriIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_actions))
                         }
                     },
                     colors =
@@ -381,7 +381,7 @@ fun AlbumScreen(
                                             onClick = { selectedMenuSong = song },
                                             shapes = IconButtonDefaults.shapes(),
                                         ) {
-                                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                            Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                                         }
                                     }
                                 }

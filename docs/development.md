@@ -95,7 +95,7 @@ The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) comments
 
 ## Icons
 
-Gradient app icon sources live in `assets/app-icons/gradient/`. Its foreground, monochrome and full SVGs center the glyph in a 52 dp box on the 108 dp adaptive canvas, matching the visual size of Android's Original glyph. Render `foreground.svg` and `full.svg` with `rsvg-convert -w 512 -h 512`, then encode them as lossless WebP for Android's `drawable-nodpi` resources. Keep the Android monochrome vector's transform in sync with `monochrome.svg`. Render `full.svg` at 1024 px and convert it to an RGB PNG for iOS's `GRADIENT.appiconset/AppIcon.png`. Gradient is an optional Android and iOS icon; desktop has no alternate-icon selector.
+Gradient app icon sources live in `assets/app-icons/gradient/`. Its foreground, monochrome and full SVGs center the glyph in a 52 dp box on the 108 dp adaptive canvas, matching the visual size of Android's Original glyph. Render `foreground.svg` and `full.svg` with `rsvg-convert -w 512 -h 512`, then encode them as lossless WebP for Android's `drawable-nodpi` resources. Keep the Android monochrome vector's transform in sync with `monochrome.svg`. Render `full.svg` at 1024 px and convert it to an RGB PNG for iOS's `GRADIENT.appiconset/AppIcon.png`. Android's AURI settings hide the alternate icon picker; the assets remain for existing installations and other platforms.
 
 Android's Original icon matches the README icon (`fastlane/metadata/android/en-US/images/icon.png`). The picker, the adaptive icon and the legacy launcher icon share `ic_launcher_foreground.xml` and `app_icon_original_background.xml`; themed icons use `ic_launcher_monochrome.xml`. Below API 31 it is a white glyph on black. On API 31+ `values-v31/colors.xml` uses the wallpaper's primary container and on-primary-container colors, like the About screen logo. Desktop's `logo.*` files and iOS's `AppIcon.appiconset` use separate artwork.
 
@@ -103,7 +103,7 @@ Shared UI glyphs in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/
 
 Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. To refresh upstream, pass `--revision <full-commit-sha>`, update `UPSTREAM_REVISION` and record that SHA in the commit body. Paths use the 960-unit grid and `materialSymbol` translates them down by 960. The script normalizes Google's 24-unit SVGs with fontTools. Run `python3 scripts/test_generate_material_symbols.py` and the shared desktop icon test after changing the generator.
 
-The `taskbar` command refreshes Windows' four 75 px ICO glyphs under `desktopApp/src/jvmMain/resources/` with `rsvg-convert` and Pillow, keeping their black outlines, white interiors and PNG encoding. Windows title-bar glyphs in `WindowsWindowFrame.kt` use platform-native artwork. Tray and launcher logos, the eight `MetrolistIconsBrand` marks, iOS app-icon assets and Android notification and widget drawables are separate artwork.
+The `taskbar` command refreshes Windows' four 75 px ICO glyphs under `desktopApp/src/jvmMain/resources/` with `rsvg-convert` and Pillow, keeping their black outlines, white interiors and PNG encoding. Windows title-bar glyphs in `WindowsWindowFrame.kt` use platform-native artwork. Tray and launcher logos, the eight `AuriIconsBrand` marks, iOS app-icon assets and Android notification and widget drawables are separate artwork.
 
 ## Navigation
 
@@ -117,7 +117,7 @@ Android requires a second completed Back within two seconds to exit from the sta
 
 Appearance settings offer Home, Search, Library, Tracks, Favorites, Artists, Albums and Playlists as launch destinations on Android and desktop. Favorites opens the liked-song collection above Library in the navigation stack. Launching a library filter starts with that filter; restoration within a running session keeps the current destination.
 
-Slim bottom navigation hides every tab label, including the selected tab, and uses a 56 dp content height above system insets. Screen readers keep each tab's name and selected state. Wide navigation rails keep their labels.
+Slim bottom navigation uses a 52 dp black content area above system insets. Its three tabs share equal width and show fixed-size icons and labels without selection scaling. Screen readers keep each tab's name and selected state. Wide navigation rails keep their labels.
 
 ## Input and focus
 
@@ -197,7 +197,7 @@ Start radio for the current song keeps its audio and position while replacing th
 
 With **Classic recommendations** enabled, radio first asks `/next` with the video id alone and retries with the song's mix only if the response contains just the seed and has no continuation. It keeps YouTube's recommendation order without skipping previously recommended songs, and serves the rest of a fetched page before requesting the next one. Continuations belong to the mode that fetched them; changing the setting mid-queue restarts the feed in the selected mode. Songs related to qualified plays are stored locally to feed Home Quick picks; seeds without a YouTube id, such as local files, skip that fetch.
 
-Desktop manual Next can promote an already prepared successor with the chosen play/pause intent. Active crossfades and podcasts use ordinary advancement so cancellation and resume positions apply.
+Desktop manual Next can promote an already prepared successor with the chosen play/pause intent. Active crossfades use ordinary advancement so cancellation and resume positions apply.
 
 Android and desktop **Add to queue** and **Play next** respect **Prevent duplicate tracks in queue** when starting an empty or dismissed queue: the first occurrence of each track is kept in batch order. The first track is prepared paused.
 
@@ -241,7 +241,7 @@ When no Home chip is selected, the main feed and its Moods and genres fallback l
 
 Speed Dial tiles resolve song titles through `SongMetadataState`, so metadata edits show without a refresh. Forgotten favorites uses the standard single-row artwork cards; Quick picks uses its compact song grid.
 
-Artist and podcast menus offer Hide from Home. It removes them from Home shelves and Speed Dial suggestions, along with tracks and albums whose primary artist is hidden and episodes of hidden podcasts. Explicit Speed Dial pins stay visible. Search, library and account state are unaffected. Privacy settings list hidden items, and settings backups include them.
+Artist menus offer Hide from Home. It removes them from Home shelves and Speed Dial suggestions, along with tracks and albums whose primary artist is hidden. Explicit Speed Dial pins stay visible. Search, library and account state are unaffected. Privacy settings list hidden items, and settings backups include them.
 
 Android Home's top app bar links to History, which is also in the account menu.
 
@@ -255,7 +255,7 @@ Deleting a synced search-history entry refreshes the list. The session ignores s
 
 ## Library, playlists and artists
 
-Library filter chips are Tracks, Playlists, Artists, Albums and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks lists saved local and synced songs, excluding podcast episodes and collection shortcuts. Playlist subtitles show the known song count before the author and omit unknown counts.
+Library filter chips are Tracks, Playlists, Artists and Albums. A saved Owned selection opens Playlists. Tracks lists saved local and synced songs, excluding legacy podcast episodes and collection shortcuts. Existing episode records remain in the database for backup and queue compatibility. Playlist subtitles show the known song count before the author and omit unknown counts.
 
 Library observes database changes only while Library or a history playlist is visible and the host lifecycle is started. Returning to Library reloads saved items and aggregates. Opening or playing a history playlist refreshes its period first.
 
@@ -308,6 +308,8 @@ To unlock Devtools, open Settings, About and tap the logo three times. Devtools 
 The shared playback log keeps the latest 500 events in a ring buffer. Recording assigns an ID and timestamp without copying the log. Export reads a snapshot; the visible log refreshes at most four times per second. Clearing keeps event IDs increasing.
 
 Android, desktop and iOS use the shared settings registry. The settings shell owns navigation for registered pages, including platform-rendered ones, which reuse its title and Back action. At 840 dp and wider, category selection and search replace the detail pane, and nested pages show Back inside it. Search and reopening restore a page's registered parent path. Hosts mark external actions explicitly. Only a visible collapsing toolbar attaches its own nested-scroll connection. Custom pages register localized action labels in `SettingsPageRegistration.searchTerms` so search can find them.
+
+On Android, the AURI settings projection hides retired Metrolist appearance variants, video-facing options and legacy queue controls without deleting saved preference keys. Player backdrop still offers artwork gradient and frosted blur. The app enforces audio-only filtering, the modern capsule, slim bottom navigation and session restoration when the main process starts, including after a backup restore. Statistics and Integrations are external Settings destinations that use their existing application routes. The local statistics reset deletes history events but keeps likes, playlists and downloads. The account popup groups listening and management actions in a bottom sheet. New Settings destinations and actions have a visible `*` prefix until their introduction is no longer new.
 
 Search highlights pair `primaryContainer` with `onPrimaryContainer` for row text and icons. Foreground colors animate with the highlight background and retain disabled opacity.
 
@@ -409,9 +411,9 @@ Pending scrobbles are rows in `pending_scrobble`. The first queue operation migr
 
 Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the full queue before its position checkpoint so interrupted writes cannot combine different queues. Desktop checkpoints map video positions back to the queued audio timeline. Queue Undo belongs to the queue session that produced it; replacement queues and persisted restores invalidate it.
 
-Resume checkpoints run every 30 seconds during playback and immediately on pause, seek, queue or track change, completion and backgrounding or exit. An abrupt kill can lose one interval. Disabled queue persistence has no timer. Android and desktop drain final writes on shutdown; iOS drains them at background and termination checkpoints. Pending desktop track changes publish the new position before the song, so the closing track cannot overwrite a podcast checkpoint. During Cast playback, checkpoints use receiver progress while the receiver owns the current occurrence.
+Resume checkpoints run every 30 seconds during playback and immediately on pause, seek, queue or track change, completion and backgrounding or exit. An abrupt kill can lose one interval. Disabled queue persistence has no timer. Android and desktop drain final writes on shutdown; iOS drains them at background and termination checkpoints. Pending desktop track changes publish the new position before the song, so the closing track cannot overwrite a legacy episode checkpoint. During Cast playback, checkpoints use receiver progress while the receiver owns the current occurrence.
 
-Podcast playback reads the local episode checkpoint before starting audio, falling back to YouTube's resume point or progress percentage. Library sync imports account progress only when no local checkpoint exists. Episodes restart when fewer than 30 seconds remain. Episodes with saved progress skip preload promotion so seeking finishes before audio starts.
+Previously saved episode checkpoints remain readable for restored queues. The app no longer discovers, saves or syncs podcasts and episodes.
 
 Backup restore must roll back to the exact prior settings, and exports must reject destinations pointing at the live database or its SQLite sidecars. Restores stage `song.db-wal` beside the backup database and checkpoint it before validation. The database and each sidecar are limited to 512 MiB, with 600 MiB across archive entries. iOS journals the prior settings and database before restoring and recovers an interrupted restore before starting app services. Exports suggest `metrolist-backup-YYYYMMDD-HHMMSS.zip` in local time.
 
@@ -432,10 +434,6 @@ Desktop song selection, skips, receiver EOF and Radio use one transition owner. 
 Discord initializes only once the integration is enabled or its settings open; Android OAuth callbacks also initialize it. Clearing presence starts a 30-second idle grace period, after which the gateway closes but credentials stay. Playback reconnects. Known offline state suspends retries until the network monitor reports connectivity. Handshakes time out after 15 seconds and retry with capped backoff.
 
 The Discord settings page shows a live preview of the rendered activity, including the album artwork text. Its edit mode maps each preview line to a template editor with placeholder highlighting and a rendered preview of the playing song. When playback is paused or empty, the preview uses Never Gonna Give You Up by Rick Astley; this example is never sent to Discord. Saving a template enables advanced mode; opening or canceling an editor leaves the settings unchanged. A pull-to-refresh gesture on touch platforms resends the current presence, with the same result message as the manual Refresh RPC action.
-
-### SponsorBlock
-
-Android and desktop offer an opt-in **SponsorBlock (podcasts)** switch. Only items typed as podcast episodes request segments. It skips `sponsor`, `selfpromo` and `interaction` segments, but not during casting or remote guest playback. iOS has no integration. The observer uses the [hash-prefix API](https://wiki.sponsor.ajay.app/w/API_Docs#GET_/api/skipSegments/:sha256HashPrefix), sending four SHA-256 characters and matching the full ID locally. Results are cached in memory for an hour, or five minutes for empty results and failures. Invalid ranges are dropped, overlaps merged and ranges past the duration ignored. Uses [SponsorBlock data](https://sponsor.ajay.app/) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ### Sentry
 

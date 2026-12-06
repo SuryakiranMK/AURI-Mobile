@@ -1,6 +1,5 @@
 package com.metrolist.android.playback
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.media.audiofx.AudioEffect
@@ -54,22 +53,6 @@ internal class SystemAudioEffects(
         } catch (error: SecurityException) {
             Timber.w(error, "System audio effects session notification denied")
         }
-    }
-}
-
-internal fun launchSystemEqualizer(
-    context: Context,
-    sessionId: Int,
-    launch: (Intent) -> Unit,
-): Boolean {
-    if (sessionId <= 0) return false
-    return try {
-        launch(audioEffectIntent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL, context.packageName, sessionId))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    } catch (_: SecurityException) {
-        false
     }
 }
 

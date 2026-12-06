@@ -21,7 +21,7 @@ import timber.log.Timber
 class TurntableWidgetReceiver :
     AppWidgetProvider(),
     KoinComponent {
-    private val widgetManager: MetrolistWidgetManager by inject()
+    private val widgetManager: AuriWidgetManager by inject()
 
     override fun onUpdate(
         context: Context,

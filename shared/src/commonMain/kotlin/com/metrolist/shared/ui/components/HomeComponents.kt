@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -155,21 +155,21 @@ fun SectionTitle(
                     )
                 }
                 SectionActionButton(
-                    icon = MetrolistIcons.Outlined.ChevronRight,
+                    icon = AuriIcons.Outlined.ChevronRight,
                     contentDescription = null,
                     isWide = isWide,
                 )
             }
         } else if (onShuffleClick != null) {
             SectionActionButton(
-                icon = MetrolistIcons.Rounded.Shuffle,
+                icon = AuriIcons.Rounded.Shuffle,
                 contentDescription = shuffleLabel,
                 onClick = onShuffleClick,
                 isWide = isWide,
             )
         } else if (onPlayAllClick != null) {
             SectionActionButton(
-                icon = MetrolistIcons.Default.PlayArrow,
+                icon = AuriIcons.Default.PlayArrow,
                 contentDescription = playAllLabel,
                 onClick = onPlayAllClick,
                 isWide = isWide,

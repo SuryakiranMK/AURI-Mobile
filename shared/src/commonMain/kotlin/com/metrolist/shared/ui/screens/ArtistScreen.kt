@@ -179,7 +179,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
@@ -334,7 +334,7 @@ private fun ArtistScreenLayout(
         if (!hasContent && !isLoading && onBackClick != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                 }
             }
         }
@@ -612,14 +612,14 @@ private fun ArtistScreenContent(
                 navigationIcon = {
                     if (onBackClick != null) {
                         IconButton(onClick = onBackClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), tint = iconColor)
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), tint = iconColor)
                         }
                     }
                 },
                 actions = {
                     if (onRefreshClick != null) {
                         IconButton(onClick = onRefreshClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
+                            Icon(AuriIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
                         }
                     }
                     if (barMenuClick != null) {
@@ -628,7 +628,7 @@ private fun ArtistScreenContent(
                             modifier = buttonModifier.navigationPopupSource(),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), tint = iconColor)
+                            Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.artist_actions), tint = iconColor)
                         }
                     }
                 },
@@ -1212,7 +1212,7 @@ private fun ArtistActionRow(
                                         contentPadding = PaddingValues(horizontal = if (showLabel) 12.dp else 0.dp),
                                     ) {
                                         Icon(
-                                            if (index == 0) MetrolistIcons.Outlined.Sensors else MetrolistIcons.Rounded.Shuffle,
+                                            if (index == 0) AuriIcons.Outlined.Sensors else AuriIcons.Rounded.Shuffle,
                                             if (showLabel) null else label,
                                             Modifier.size(24.dp),
                                         )
@@ -1236,7 +1236,7 @@ private fun ArtistActionRow(
                                     shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
                                     contentPadding = PaddingValues(0.dp),
                                 ) {
-                                    Icon(MetrolistIcons.Default.PlayArrow, stringResource(Res.string.artist_play_all), Modifier.size(32.dp))
+                                    Icon(AuriIcons.Default.PlayArrow, stringResource(Res.string.artist_play_all), Modifier.size(32.dp))
                                 }
                             },
                             menuContent = {
@@ -1252,7 +1252,7 @@ private fun ArtistActionRow(
                     modifier = Modifier.size(rowHeight).navigationPopupSource(),
                     shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), modifier = Modifier.size(24.dp))
+                    Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.artist_actions), modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -1273,7 +1273,7 @@ private fun ArtistUnblockButton(
         contentPadding = PaddingValues(horizontal = horizontalPadding),
         shapes = ButtonDefaults.shapes(),
     ) {
-        Icon(MetrolistIcons.Filled.Remove, null, modifier = Modifier.size(20.dp))
+        Icon(AuriIcons.Filled.Remove, null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.unblock), fontWeight = FontWeight.Bold, maxLines = 1)
     }
@@ -1371,7 +1371,7 @@ private fun ArtistSectionContent(
                     ) {
                         if (onPlayItem != null) {
                             Button(onClick = { onPlayItem(release) }, shapes = ButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
+                                Icon(AuriIcons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(Res.string.play))
                             }
@@ -1717,7 +1717,7 @@ private fun ArtistSongListItem(
         if (onLikeClick != null) {
             IconButton(onClick = onLikeClick, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                    imageVector = if (isLiked) AuriIcons.Filled.Favorite else AuriIcons.Outlined.FavoriteBorder,
                     contentDescription = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
                     tint =
                         if (isCurrent) {
@@ -1733,7 +1733,7 @@ private fun ArtistSongListItem(
         }
         IconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp).navigationPopupSource(), shapes = IconButtonDefaults.shapes()) {
             Icon(
-                MetrolistIcons.Default.MoreVert,
+                AuriIcons.Default.MoreVert,
                 stringResource(Res.string.artist_actions),
                 tint = subtitleColor,
             )
@@ -1794,7 +1794,7 @@ private fun ArtistAboutCard(
                     ) {
                         ArtistAboutCardText(artist, description, descriptionLines, Modifier.weight(1f))
                         Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+                            AuriIcons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
                             modifier = Modifier.padding(bottom = 2.dp).size(28.dp),
                             tint = MaterialTheme.colorScheme.onSurface,

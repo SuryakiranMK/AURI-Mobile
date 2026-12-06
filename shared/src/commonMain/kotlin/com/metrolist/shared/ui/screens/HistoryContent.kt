@@ -111,7 +111,7 @@ import com.metrolist.shared.ui.components.HistoryFilterBarText
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.SongSelectionMenuSheet
 import com.metrolist.shared.ui.menu.historySelectionMenuModel
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
@@ -243,7 +243,7 @@ fun HistoryContent(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                        AuriIcons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(Res.string.back),
                     )
                 }
@@ -519,7 +519,7 @@ private fun EmptyHistory(onRefresh: (() -> Unit)?) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            MetrolistIcons.Outlined.History,
+            AuriIcons.Outlined.History,
             null,
             modifier = Modifier.size(MdSpacing.xl),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
@@ -533,7 +533,7 @@ private fun EmptyHistory(onRefresh: (() -> Unit)?) {
         if (onRefresh != null) {
             Spacer(Modifier.height(MdSpacing.xs))
             FilledTonalIconButton(onClick = onRefresh, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.history_refresh))
+                Icon(AuriIcons.Outlined.Refresh, stringResource(Res.string.history_refresh))
             }
         }
     }

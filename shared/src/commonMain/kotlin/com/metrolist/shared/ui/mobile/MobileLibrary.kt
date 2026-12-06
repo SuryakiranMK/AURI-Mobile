@@ -132,7 +132,7 @@ import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.SpeedDialPinMenuItem
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
@@ -164,7 +164,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import com.metrolist.shared.model.toSongItem as episodeToSongItem
 
 @OptIn(
     ExperimentalComposeUiApi::class,
@@ -209,7 +208,7 @@ internal fun MobileLibrary(
                         "ARTISTS" -> LibraryFilter.ARTISTS
                         "ALBUMS" -> LibraryFilter.ALBUMS
                         "PLAYLISTS" -> LibraryFilter.PLAYLISTS
-                        "PODCASTS" -> if (Settings.shared.hidePodcasts) null else LibraryFilter.PODCASTS
+                        "PODCASTS" -> null
                         else -> null
                     }
                 }
@@ -235,7 +234,7 @@ internal fun MobileLibrary(
                 }
 
                 LibraryFilterType.PODCASTS -> {
-                    LibraryFilter.PODCASTS
+                    null
                 }
             },
         )
@@ -593,40 +592,8 @@ internal fun MobileSongCollectionScreen(
                                 return@LaunchedEffect
                             }
 
-                            "podcasts" -> {
-                                val remoteEpisodes =
-                                    runCatching {
-                                        GlobalYouTubeRepository.instance.getNewPodcastEpisodes()
-                                    }.getOrDefault(emptyList())
-                                if (remoteEpisodes.isNotEmpty()) {
-                                    remoteEpisodes
-                                } else {
-                                    database
-                                        .dao()
-                                        .savedPodcastEpisodesByCreateDateAsc()
-                                        .first()
-                                        .map { it.toSongItem() }
-                                }
-                            }
-
-                            "SE" -> {
-                                val remoteEpisodes =
-                                    runCatching {
-                                        GlobalYouTubeRepository.instance.getSavedEpisodes(limit = null)
-                                    }.getOrDefault(emptyList())
-                                if (remoteEpisodes.isNotEmpty()) {
-                                    remoteEpisodes.map { it.episodeToSongItem() }
-                                } else {
-                                    database
-                                        .dao()
-                                        .savedPodcastEpisodesByCreateDateAsc()
-                                        .first()
-                                        .map { it.toSongItem() }
-                                }
-                            }
-
                             else -> {
-                                emptyList()
+                                emptyList<SongItem>()
                             }
                         }
                     }
@@ -761,14 +728,12 @@ internal fun MobileSongCollectionScreen(
                 }
             val fallbackIcon =
                 when (type) {
-                    "liked" -> MetrolistIcons.Filled.Favorite
-                    "downloaded" -> MetrolistIcons.Outlined.Download
-                    "top100" -> MetrolistIcons.AutoMirrored.Outlined.TrendingUp
-                    "cached" -> MetrolistIcons.Outlined.Cached
-                    "uploaded" -> MetrolistIcons.Outlined.Backup
-                    "podcasts" -> MetrolistIcons.Filled.Podcasts
-                    "SE" -> MetrolistIcons.AutoMirrored.Outlined.QueueMusic
-                    else -> MetrolistIcons.AutoMirrored.Rounded.QueueMusic
+                    "liked" -> AuriIcons.Filled.Favorite
+                    "downloaded" -> AuriIcons.Outlined.Download
+                    "top100" -> AuriIcons.AutoMirrored.Outlined.TrendingUp
+                    "cached" -> AuriIcons.Outlined.Cached
+                    "uploaded" -> AuriIcons.Outlined.Backup
+                    else -> AuriIcons.AutoMirrored.Rounded.QueueMusic
                 }
 
             val metadataRevision by SongMetadataState.revision.collectAsState()
@@ -821,7 +786,7 @@ internal fun MobileSongCollectionScreen(
                 onAddSong = if (localPlaylistId != null) ({ showAddSong = true }) else null,
                 searchQuery = selectionQuery,
                 onSearchQueryChange = { selectionQuery = it },
-                text = playlistContentText(useTrackCount = localPlaylistId == null && type in setOf("podcasts", "SE")),
+                text = playlistContentText(),
                 onPlayAll = {
                     if (songs.isNotEmpty()) playbackController.play(songs.first(), songs)
                 },
@@ -910,7 +875,7 @@ internal fun MobileSongCollectionScreen(
                                 onClick = { openSongMenu(song) },
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                                Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                             }
                         }
                     }

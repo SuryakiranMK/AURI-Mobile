@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_to_favorites
 import com.metrolist.shared.generated.resources.remove_from_favorites
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,7 +68,7 @@ fun PlaylistHeaderActions(
                 contentPadding = PaddingValues(0.dp),
             ) {
                 Icon(
-                    if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
+                    if (isFavorite) AuriIcons.Filled.Favorite else AuriIcons.Default.FavoriteBorder,
                     stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                     Modifier.size(20.dp),
                 )
@@ -93,11 +93,11 @@ internal fun HeaderPlaybackButtons(
     val icons =
         if (playFirst) {
             listOf(
-                MetrolistIcons.Default.PlayArrow,
-                MetrolistIcons.Rounded.Shuffle,
+                AuriIcons.Default.PlayArrow,
+                AuriIcons.Rounded.Shuffle,
             )
         } else {
-            listOf(MetrolistIcons.Rounded.Shuffle, MetrolistIcons.Default.PlayArrow)
+            listOf(AuriIcons.Rounded.Shuffle, AuriIcons.Default.PlayArrow)
         }
     val callbacks = if (playFirst) listOf(onPlayAll, onShuffle) else listOf(onShuffle, onPlayAll)
     ButtonGroup(

@@ -25,27 +25,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.auri_eq_title
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MetroEqSheet(
+fun AuriEqualizerSheet(
     onDismiss: () -> Unit,
     varispeed: Boolean,
     rememberProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
     isAudioProcessingAvailable: Boolean = true,
-    initialAutoEqSearch: Boolean = false,
     tempoPitchContent: @Composable (onBack: () -> Unit) -> Unit,
 ) {
     var showTempoPitch by rememberSaveable { mutableStateOf(false) }
@@ -66,7 +65,7 @@ fun MetroEqSheet(
                 ) {
                     if (tempoPitch) {
                         IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                            Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
                     Text(
@@ -74,14 +73,14 @@ fun MetroEqSheet(
                             if (tempoPitch) {
                                 if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch
                             } else {
-                                Res.string.equalizer
+                                Res.string.auri_eq_title
                             },
                         ),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
+                        Icon(AuriIcons.Default.Close, stringResource(Res.string.close))
                     }
                 }
                 if (tempoPitch) {
@@ -90,10 +89,9 @@ fun MetroEqSheet(
                     }
                 } else {
                     Box(Modifier.weight(1f)) {
-                        MetroEqScreen(
+                        AuriEqualizerScreen(
                             rememberProfilePicker = rememberProfilePicker,
                             isAudioProcessingAvailable = isAudioProcessingAvailable,
-                            initialAutoEqSearch = initialAutoEqSearch,
                         )
                     }
                     Box(Modifier.padding(16.dp)) {

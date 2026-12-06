@@ -43,7 +43,7 @@ import timber.log.Timber
 import kotlin.math.roundToInt
 import android.graphics.Color as AndroidColor
 
-class MetrolistWidgetManager(
+class AuriWidgetManager(
     private val context: Context,
     private val playlistWidgetManager: PlaylistWidgetManager,
     private val imageLoader: ImageLoader,

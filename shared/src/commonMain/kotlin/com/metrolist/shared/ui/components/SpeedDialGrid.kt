@@ -114,7 +114,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -492,7 +492,7 @@ fun SpeedDialGridItem(
             )
             profileContentDescription?.let {
                 Icon(
-                    MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                    AuriIcons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(it),
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),

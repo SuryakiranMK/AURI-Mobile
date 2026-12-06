@@ -22,7 +22,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,7 +54,7 @@ internal fun rememberPlaylistSyncAction(
         )
     }
     return PlayerMenuAction(
-        icon = MetrolistIcons.Outlined.Sync,
+        icon = AuriIcons.Outlined.Sync,
         title = label,
         isLoading = syncing,
         enabled = !syncing,

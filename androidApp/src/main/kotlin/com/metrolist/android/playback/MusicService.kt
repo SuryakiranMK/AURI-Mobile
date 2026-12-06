@@ -60,8 +60,8 @@ import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.decodePersistPlayerState
 import com.metrolist.android.models.playbackPersistenceJson
 import com.metrolist.android.utils.isAndroidTv
+import com.metrolist.android.widget.AuriWidgetManager
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
-import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.WidgetControls
@@ -95,6 +95,7 @@ import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.PresenceStatus
 import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
+import com.metrolist.shared.discord.resolveDiscordButtonUrl
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
@@ -125,7 +126,6 @@ import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
-import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
@@ -134,7 +134,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.state.PodcastLibrary
+import com.metrolist.shared.state.LegacyEpisodeProgress
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -292,7 +292,7 @@ class MusicService :
     private val audioCacheManager: AudioCacheManager by inject()
     private val musicVideoResolver: MusicVideoResolver by inject()
     private val database: MusicDatabase by inject()
-    private val widgetManager: MetrolistWidgetManager by inject()
+    private val widgetManager: AuriWidgetManager by inject()
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -343,7 +343,7 @@ class MusicService :
         PodcastPlaybackProgress(
             writerScope = podcastWriterScope,
             save = { song, position, duration, metadata ->
-                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata)
+                LegacyEpisodeProgress.updatePlaybackPosition(database, song, position, duration, metadata)
             },
             onError = { Timber.e(it, "Failed to persist podcast progress") },
         )
@@ -569,7 +569,7 @@ class MusicService :
                 queue = queueCoordinator,
                 fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
                 episodeResumePosition = { song, duration ->
-                    withContext(Dispatchers.IO) { PodcastLibrary.resumePosition(database, song, durationMs = duration) }
+                    withContext(Dispatchers.IO) { LegacyEpisodeProgress.resumePosition(database, song, durationMs = duration) }
                 },
                 onPreloadFailure = { resource, song, wantVideo, error ->
                     streamResolver.reportPlaybackFailure(
@@ -1183,24 +1183,6 @@ class MusicService :
                 player.currentPosition.map { Unit },
                 player.isPlaying.map { Unit },
             ).collect { updatePodcastProgress() }
-        }
-        serviceScope.launch {
-            observeSponsorBlockSkipping(
-                currentSong = player.currentSong,
-                currentPosition = player.currentPosition,
-                duration = player.duration,
-                isPlaying = player.isPlaying,
-                enabled = snapshotFlow { Settings.shared.sponsorBlockEnabled },
-                canSeek = {
-                    Settings.shared.sponsorBlockEnabled && !castManager.state.value.isConnected &&
-                        !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive
-                },
-                seekTo = { position ->
-                    updatePendingRestorePosition(position)
-                    player.seekTo(position, PlaybackSeekSource("sponsorblock"))
-                },
-                onSkipped = { PlaybackSnackbarEvents.emit(getString(R.string.sponsorblock_skipped)) },
-            )
         }
         serviceScope.launch {
             releaseIdleTokenProvider(player.wantsPlaybackState, isPlaybackLoading, tokenProvider)
@@ -1828,7 +1810,7 @@ class MusicService :
             if (stagedShouldCommit == null) queueCoordinator.takeRestorePosition(request.positionMs) else request.positionMs
         val targetPosition =
             withContext(Dispatchers.IO) {
-                PodcastLibrary.resumePosition(
+                LegacyEpisodeProgress.resumePosition(
                     database,
                     request.song,
                     requestedPosition.takeIf {
@@ -2073,7 +2055,7 @@ class MusicService :
                 if (playbackSong.isPodcast && playbackSong.duration == null) {
                     playbackPosition =
                         withContext(Dispatchers.IO) {
-                            PodcastLibrary.resumePosition(
+                            LegacyEpisodeProgress.resumePosition(
                                 database,
                                 playbackSong,
                                 requestedPosition.takeIf { it > 0L || AndroidListenTogetherManager.isGuestPlaybackLocked || sync.isActive },
@@ -3876,7 +3858,7 @@ class MusicService :
                         DiscordDefaults.BUTTON2_LABEL,
                         getString(R.string.discord_button2_text_default),
                     ),
-                btn2Url = settings.discordButton2Url,
+                btn2Url = resolveDiscordButtonUrl(settings.discordButton2Url),
                 basicBtn1Label = getString(R.string.discord_button1_text_default),
                 basicBtn2Label = getString(R.string.discord_button2_text_default),
                 unknownAlbum = getString(R.string.discord_unknown_album),

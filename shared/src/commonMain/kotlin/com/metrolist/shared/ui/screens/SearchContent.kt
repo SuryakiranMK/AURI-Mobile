@@ -53,7 +53,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -96,7 +95,6 @@ import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.search_load_more_failed
 import com.metrolist.shared.generated.resources.search_online_failed
 import com.metrolist.shared.generated.resources.song_type
@@ -137,7 +135,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.squareArtworkSlot
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.acceptsInput
@@ -504,7 +502,7 @@ private fun SearchEmptyState(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 ) {
                                     Icon(
-                                        MetrolistIcons.Outlined.History,
+                                        AuriIcons.Outlined.History,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(24.dp),
@@ -522,7 +520,7 @@ private fun SearchEmptyState(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                            imageVector = AuriIcons.AutoMirrored.Filled.ArrowBack,
                                             contentDescription = text.useSearchText,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(22.dp).rotate(45f),
@@ -577,7 +575,7 @@ private fun RecentSectionTitle(
         } else {
             IconButton(onClick = onClearClick, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = MetrolistIcons.Default.Close,
+                    imageVector = AuriIcons.Default.Close,
                     contentDescription = text.clearSection(title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -816,7 +814,7 @@ private fun SearchSuggestionRow(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        MetrolistIcons.Outlined.Search,
+                        AuriIcons.Outlined.Search,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(18.dp),
@@ -836,7 +834,7 @@ private fun SearchSuggestionRow(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = AuriIcons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = text.useSuggestion,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp).rotate(45f),
@@ -1029,7 +1027,6 @@ private fun SearchResultsList(
                         options =
                             SearchFilter.entries.toList().filterAvailableSearchFilters(
                                 hideVideoSongs = Settings.shared.hideVideoSongs,
-                                hidePodcasts = Settings.shared.hidePodcasts,
                             ),
                         selectedOption = selectedFilter,
                         onSelectionChange = onFilterSelected,
@@ -1200,18 +1197,16 @@ private fun TopResultCard(
     isWide: Boolean = false,
     onAlbumPlay: (() -> Unit)? = null,
 ) {
-    val podcastActions = if (mainItem is PodcastItem) rememberPodcastSearchActions(mainItem) else null
-    val onPlay = podcastActions?.play ?: onAlbumPlay?.takeIf { mainItem is AlbumItem } ?: { onItemClick(mainItem) }
+    val onPlay = onAlbumPlay?.takeIf { mainItem is AlbumItem } ?: { onItemClick(mainItem) }
     val onSave =
-        podcastActions?.save ?: {
+        {
             if (mainItem is SongItem) {
                 onSongSave(mainItem)
             } else {
                 onItemLongClick(mainItem)
             }
         }
-    val saveLabel = if (podcastActions?.isSaved == true) stringResource(Res.string.saved) else text.save
-    val canSave = podcastActions?.let { !it.isSaving && !it.isSaved } ?: true
+    val saveLabel = text.save
 
     Surface(
         modifier =
@@ -1328,7 +1323,7 @@ private fun TopResultCard(
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
                                             Icon(
-                                                MetrolistIcons.Rounded.Shuffle,
+                                                AuriIcons.Rounded.Shuffle,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp),
                                             )
@@ -1361,7 +1356,7 @@ private fun TopResultCard(
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
                                             Icon(
-                                                MetrolistIcons.Outlined.Sensors,
+                                                AuriIcons.Outlined.Sensors,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(20.dp),
                                             )
@@ -1467,7 +1462,7 @@ private fun TopResultCard(
                                     onClick = { onItemLongClick(mainItem) },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
-                                    Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                    Icon(AuriIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
                                 }
                             }
                             if (relatedItems.isNotEmpty()) {
@@ -1615,7 +1610,6 @@ private fun TopResultCard(
                                         ) {
                                             Surface(
                                                 onClick = onPlay,
-                                                enabled = podcastActions?.isLoading != true,
                                                 modifier = Modifier.height(40.dp),
                                                 shape = RoundedCornerShape(100.dp),
                                                 color = MaterialTheme.colorScheme.primary,
@@ -1626,7 +1620,7 @@ private fun TopResultCard(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
-                                                    Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
+                                                    Icon(AuriIcons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
                                                     Spacer(Modifier.width(8.dp))
                                                     Text(
                                                         text.play,
@@ -1638,7 +1632,6 @@ private fun TopResultCard(
 
                                             Surface(
                                                 onClick = onSave,
-                                                enabled = canSave,
                                                 modifier = Modifier.height(40.dp),
                                                 shape = RoundedCornerShape(100.dp),
                                                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -1655,7 +1648,7 @@ private fun TopResultCard(
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
                                                     Icon(
-                                                        MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                                        AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                                                         null,
                                                         modifier = Modifier.size(20.dp),
                                                     )
@@ -1675,7 +1668,7 @@ private fun TopResultCard(
                                         onClick = { onItemLongClick(mainItem) },
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
-                                        Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                        Icon(AuriIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
                                     }
                                 }
                             }
@@ -1688,7 +1681,6 @@ private fun TopResultCard(
                                 ) {
                                     Surface(
                                         onClick = onPlay,
-                                        enabled = podcastActions?.isLoading != true,
                                         modifier = Modifier.height(36.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
                                         color = MaterialTheme.colorScheme.primary,
@@ -1699,14 +1691,13 @@ private fun TopResultCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
+                                            Icon(AuriIcons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(text.play, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                     Surface(
                                         onClick = onSave,
-                                        enabled = canSave,
                                         modifier = Modifier.height(36.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
                                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -1722,7 +1713,7 @@ private fun TopResultCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
+                                            Icon(AuriIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
@@ -1733,7 +1724,6 @@ private fun TopResultCard(
                     }
                 }
             }
-            podcastActions?.let { SnackbarHost(it.snackbar, Modifier.align(Alignment.BottomCenter)) }
         }
     }
 }
@@ -1858,7 +1848,7 @@ private fun TopResultItem(
 
         IconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick, shapes = IconButtonDefaults.shapes()) {
             Icon(
-                imageVector = MetrolistIcons.Default.MoreVert,
+                imageVector = AuriIcons.Default.MoreVert,
                 contentDescription = stringResource(Res.string.more_options),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2222,7 +2212,7 @@ private fun NoResultsFound(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.Search,
+                        AuriIcons.Outlined.Search,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).rotate(45f),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

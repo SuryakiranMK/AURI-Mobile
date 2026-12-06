@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 
 @Composable
 fun ExpressiveSwitch(
@@ -37,13 +37,13 @@ fun ExpressiveSwitch(
         thumbContent = {
             if (checked) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
+                    imageVector = AuriIcons.Filled.Check,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
                 )
             } else {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Close,
+                    imageVector = AuriIcons.Filled.Close,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
                 )

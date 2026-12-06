@@ -42,7 +42,7 @@ import com.metrolist.shared.generated.resources.subtitles
 import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.stringResource
 
@@ -85,14 +85,14 @@ actual fun PlayerConnectedButtonGroup(
     val actions =
         listOfNotNull(
             PlayerControlAction(
-                icon = MetrolistIcons.AutoMirrored.Rounded.QueueMusic,
+                icon = AuriIcons.AutoMirrored.Rounded.QueueMusic,
                 contentDescription = stringResource(Res.string.queue),
                 onClick = onQueueClick,
                 checked = isQueueActive,
             ),
             onSleepTimerClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.Bedtime,
+                    icon = AuriIcons.Default.Bedtime,
                     contentDescription = sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
                     onClick = it,
                     checked = isSleepTimerActive,
@@ -101,7 +101,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onShuffleClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Rounded.Shuffle,
+                    icon = AuriIcons.Rounded.Shuffle,
                     contentDescription = stringResource(Res.string.shuffle),
                     onClick = it,
                     checked = isShuffled,
@@ -109,7 +109,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onLyricsClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.Lyrics,
+                    icon = AuriIcons.Default.Lyrics,
                     contentDescription = stringResource(Res.string.lyrics),
                     onClick = it,
                     checked = isLyricsActive,
@@ -117,7 +117,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onRepeatClick?.let {
                 PlayerControlAction(
-                    icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    icon = if (repeatMode == RepeatMode.ONE) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                     contentDescription = repeatContentDescription(repeatMode),
                     onClick = it,
                     checked = repeatMode != RepeatMode.OFF,
@@ -125,7 +125,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onSubtitleClick?.let {
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.ClosedCaption,
+                    icon = AuriIcons.Default.ClosedCaption,
                     contentDescription = stringResource(Res.string.subtitles),
                     onClick = it,
                     checked = isSubtitleActive,
@@ -133,7 +133,7 @@ actual fun PlayerConnectedButtonGroup(
             },
             onFullscreenClick?.let {
                 PlayerControlAction(
-                    icon = if (isFullscreen) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                    icon = if (isFullscreen) AuriIcons.Default.FullscreenExit else AuriIcons.Default.Fullscreen,
                     contentDescription = stringResource(Res.string.fullscreen),
                     onClick = it,
                     checked = isFullscreen,
@@ -248,7 +248,7 @@ actual fun PlayerConnectedButtonGroup(
                                         }
                                         if (isChecked) {
                                             Icon(
-                                                MetrolistIcons.Default.Check,
+                                                AuriIcons.Default.Check,
                                                 contentDescription = stringResource(Res.string.active),
                                                 tint = activeColor,
                                                 modifier = Modifier.size(18.dp),

@@ -11,7 +11,7 @@ import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.ExoPlaybackBenchmarkPlayer
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.widget.MetrolistWidgetManager
+import com.metrolist.android.widget.AuriWidgetManager
 import com.metrolist.android.widget.PlaylistWidgetManager
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.cipher.RemotePlayerConfigStore
@@ -28,7 +28,7 @@ import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkEnvironment
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkRunner
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.playback.DefaultStreamResolver
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
@@ -95,8 +95,8 @@ val appModule =
             )
         }
 
-        single<MetrolistWidgetManager> {
-            MetrolistWidgetManager(
+        single<AuriWidgetManager> {
+            AuriWidgetManager(
                 context = androidContext(),
                 playlistWidgetManager = get(),
                 imageLoader = get(),
@@ -119,7 +119,7 @@ val appModule =
                                     innerTube.httpClient,
                                     benchmarkInnerTube,
                                     get<RemotePlayerConfigStore>(),
-                                    MetrolistInnerTubeLogger,
+                                    AuriInnerTubeLogger,
                                     cipherService = cipherService,
                                 ),
                             cipherService = cipherService,
@@ -127,7 +127,7 @@ val appModule =
                             fallbackStrategy = ContentAwareFallbackStrategy(benchmarkHealthTracker),
                             tokenProvider = tokenProvider,
                             clientHealthMonitor = benchmarkHealthTracker,
-                            logger = MetrolistInnerTubeLogger,
+                            logger = AuriInnerTubeLogger,
                         )
                     PlaybackBenchmarkEnvironment(
                         httpClient = benchmarkInnerTube.httpClient,

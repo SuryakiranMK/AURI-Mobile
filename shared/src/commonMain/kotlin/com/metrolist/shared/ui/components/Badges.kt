@@ -44,7 +44,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import org.jetbrains.compose.resources.stringResource
 
@@ -231,7 +231,7 @@ fun SpeedDialPinBadge(modifier: Modifier = Modifier) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                MetrolistIcons.Filled.PushPin,
+                AuriIcons.Filled.PushPin,
                 contentDescription = stringResource(Res.string.pinned),
                 modifier = Modifier.size(14.dp),
             )

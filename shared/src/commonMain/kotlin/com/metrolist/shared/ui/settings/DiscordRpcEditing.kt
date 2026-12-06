@@ -103,9 +103,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.singleLineMarquee
-import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.icons.MetrolistIconsBrand
-import com.metrolist.shared.utils.MetrolistClock
+import com.metrolist.shared.ui.icons.AuriIcons
+import com.metrolist.shared.ui.icons.AuriIconsBrand
+import com.metrolist.shared.utils.AuriClock
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 
@@ -317,7 +317,7 @@ internal fun DiscordAccountRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    MetrolistIconsBrand.Discord,
+                    AuriIconsBrand.Discord,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
@@ -396,7 +396,7 @@ internal fun DiscordPresenceCard(
                 if (editMode) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        AuriIcons.Outlined.Edit,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
@@ -429,7 +429,7 @@ internal fun DiscordPresenceCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        AuriIcons.Outlined.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
@@ -446,7 +446,7 @@ internal fun DiscordPresenceCard(
                     modifier = Modifier.size(96.dp),
                 )
                 Icon(
-                    MetrolistIconsBrand.Discord,
+                    AuriIconsBrand.Discord,
                     contentDescription = null,
                     tint = Color.White,
                     modifier =
@@ -488,7 +488,7 @@ internal fun DiscordPresenceCard(
                         editMode = editMode,
                     ) { onEditField(DiscordEditTarget.ALBUM) }
                 }
-                val now = MetrolistClock.nowMs()
+                val now = AuriClock.nowMs()
                 val timeText =
                     when {
                         activity.endTimestamp != null && activity.endTimestamp > now -> {
@@ -544,7 +544,7 @@ internal fun DiscordPresenceCard(
                 if (editMode) {
                     Spacer(Modifier.width(8.dp))
                     Icon(
-                        MetrolistIcons.Outlined.Edit,
+                        AuriIcons.Outlined.Edit,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                     )
@@ -607,7 +607,7 @@ private fun DiscordEditableLine(
         )
         Spacer(Modifier.width(8.dp))
         Icon(
-            MetrolistIcons.Outlined.Edit,
+            AuriIcons.Outlined.Edit,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(14.dp),
@@ -663,7 +663,7 @@ internal fun DiscordTemplateEditorRow(
         }
         Spacer(Modifier.width(16.dp))
         Icon(
-            MetrolistIcons.Outlined.ChevronRight,
+            AuriIcons.Outlined.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

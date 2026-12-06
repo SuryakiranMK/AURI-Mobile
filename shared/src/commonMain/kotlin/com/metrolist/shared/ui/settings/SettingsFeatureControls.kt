@@ -83,7 +83,7 @@ import com.metrolist.shared.ui.components.singleLineMarquee
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -150,7 +150,7 @@ internal fun CanvasContentOrderSetting(
                     enabled = sourceEnabled && index > 0,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Outlined.KeyboardArrowUp, stringResource(Res.string.move_up))
+                    Icon(AuriIcons.Outlined.KeyboardArrowUp, stringResource(Res.string.move_up))
                 }
                 IconButton(
                     onClick = {
@@ -159,7 +159,7 @@ internal fun CanvasContentOrderSetting(
                     enabled = sourceEnabled && index < availableSources.lastIndex,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Outlined.KeyboardArrowDown, stringResource(Res.string.move_down))
+                    Icon(AuriIcons.Outlined.KeyboardArrowDown, stringResource(Res.string.move_down))
                 }
                 ExpressiveSwitch(
                     checked = source in enabledSources,
@@ -537,7 +537,7 @@ internal fun ThemeSeedColorSetting(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.Check,
+                            imageVector = AuriIcons.Filled.Check,
                             contentDescription = stringResource(Res.string.done),
                             tint = MaterialTheme.colorScheme.primary,
                         )

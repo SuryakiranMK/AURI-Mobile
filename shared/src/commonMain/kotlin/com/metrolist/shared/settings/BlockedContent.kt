@@ -123,7 +123,7 @@ object BlockedContent {
             }
 
             else -> {
-                (Settings.shared.hidePodcasts && item.isPodcast) || AiSlopBlocklist.matches(item)
+                item.isPodcast || AiSlopBlocklist.matches(item)
             }
         }
 
@@ -166,7 +166,7 @@ object BlockedContent {
     ): List<HomeSection> =
         sections
             .mapNotNull { section ->
-                if (Settings.shared.hidePodcasts && section.browseId.isPodcastBrowseId()) return@mapNotNull null
+                if (section.browseId.isPodcastBrowseId()) return@mapNotNull null
                 val items = filterItems(section.items, snapshot)
                 if (items.isEmpty() && section.continuation == null) null else section.copy(items = items)
             }
@@ -252,7 +252,6 @@ object BlockedContent {
             hideExplicit = Settings.shared.hideExplicit,
             hideVideoSongs = Settings.shared.hideVideoSongs,
             hideNonMusicalVideos = Settings.shared.hideNonMusicalVideos,
-            hidePodcasts = Settings.shared.hidePodcasts,
             hideShortSongs = Settings.shared.hideShortSongs,
             minimumSongDurationSeconds = Settings.shared.minimumSongDurationSeconds.toLong(),
             aiSlopBlocklist = AiSlopBlocklist.snapshot(),
@@ -269,7 +268,6 @@ data class SongBlockSnapshot internal constructor(
     private val hideExplicit: Boolean,
     private val hideVideoSongs: Boolean,
     private val hideNonMusicalVideos: Boolean,
-    private val hidePodcasts: Boolean,
     private val hideShortSongs: Boolean,
     private val minimumSongDurationSeconds: Long,
     private val aiSlopBlocklist: AiSlopBlockSnapshot,
@@ -284,7 +282,7 @@ data class SongBlockSnapshot internal constructor(
             (explicitOnly && !song.isExplicit) ||
             (hideVideoSongs && song.isVideoSong) ||
             (hideNonMusicalVideos && song.isNonMusicalVideo) ||
-            (hidePodcasts && song.isPodcast) ||
+            song.isPodcast ||
             (
                 hideShortSongs &&
                     song.duration?.let { duration ->

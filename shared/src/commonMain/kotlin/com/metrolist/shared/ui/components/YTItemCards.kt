@@ -113,7 +113,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
@@ -311,7 +311,7 @@ fun SongListItem(
             ) {
                 if (isCurrent && !hasArtwork) {
                     Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.PlayArrow else MetrolistIcons.Default.Pause,
+                        imageVector = if (isPlaying) AuriIcons.Rounded.PlayArrow else AuriIcons.Default.Pause,
                         contentDescription = null,
                         tint = contentColor,
                         modifier = Modifier.size(20.dp),
@@ -412,7 +412,7 @@ fun SongListItem(
         } else {
             IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    AuriIcons.Default.MoreVert,
                     contentDescription = stringResource(Res.string.more_options),
                     tint = if (isCurrent) contentColor else LocalContentColor.current,
                 )
@@ -569,24 +569,24 @@ fun YTGridItem(
                         imageVector =
                             when (item) {
                                 is ArtistItem -> {
-                                    MetrolistIcons.Outlined.AccountCircle
+                                    AuriIcons.Outlined.AccountCircle
                                 }
 
                                 is PlaylistItem -> {
-                                    MetrolistIcons.Outlined.LibraryMusic
+                                    AuriIcons.Outlined.LibraryMusic
                                 }
 
                                 is BrowseItem -> {
                                     when {
-                                        item.id.startsWith("FEmusic_new_releases") -> MetrolistIcons.Outlined.NewReleases
-                                        item.id.startsWith("FEmusic_charts") -> MetrolistIcons.Outlined.BarChart4Bars
-                                        item.id.startsWith("FEmusic_moods_and_genres") -> MetrolistIcons.Outlined.Palette
-                                        else -> MetrolistIcons.Outlined.MusicNote
+                                        item.id.startsWith("FEmusic_new_releases") -> AuriIcons.Outlined.NewReleases
+                                        item.id.startsWith("FEmusic_charts") -> AuriIcons.Outlined.BarChart4Bars
+                                        item.id.startsWith("FEmusic_moods_and_genres") -> AuriIcons.Outlined.Palette
+                                        else -> AuriIcons.Outlined.MusicNote
                                     }
                                 }
 
                                 else -> {
-                                    MetrolistIcons.Outlined.MusicNote
+                                    AuriIcons.Outlined.MusicNote
                                 }
                             },
                         contentDescription = null,
@@ -961,7 +961,7 @@ fun YTListItem(
         } else if (onShowMenu != null) {
             IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    AuriIcons.Default.MoreVert,
                     contentDescription = stringResource(Res.string.more_options),
                     tint = if (currentSong) contentColor else LocalContentColor.current,
                 )

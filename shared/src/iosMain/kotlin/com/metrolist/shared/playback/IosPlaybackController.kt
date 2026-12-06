@@ -29,7 +29,7 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.state.PodcastLibrary
+import com.metrolist.shared.state.LegacyEpisodeProgress
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -171,7 +171,7 @@ internal class IosPlaybackController(
         PodcastPlaybackProgress(
             CoroutineScope(scope.coroutineContext + persistenceDispatcher),
             save = { song, position, duration, metadata ->
-                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata)
+                LegacyEpisodeProgress.updatePlaybackPosition(database, song, position, duration, metadata)
             },
             onError = { Logger.e("IosPlaybackController", "Failed to persist podcast progress", it) },
         )
@@ -753,7 +753,7 @@ internal class IosPlaybackController(
                                     val resource = resolveAudioResource(nextSong)
                                     currentCoroutineContext().ensureActive()
                                     if (nextQueuedSong == null) return@launch
-                                    if (nextSong.isPodcast && PodcastLibrary.resumePosition(
+                                    if (nextSong.isPodcast && LegacyEpisodeProgress.resumePosition(
                                             database,
                                             nextSong,
                                             durationMs = resource.durationSeconds?.times(1000L) ?: 0L,
@@ -1860,7 +1860,7 @@ internal class IosPlaybackController(
                             }
                         }
                     podcastWrite?.join()
-                    val resumePosition = PodcastLibrary.resumePosition(database, song, startPositionMs ?: 0L.takeIf { guestLocked })
+                    val resumePosition = LegacyEpisodeProgress.resumePosition(database, song, startPositionMs ?: 0L.takeIf { guestLocked })
                     currentCoroutineContext().ensureActive()
                     if (generation != requestGeneration) return@launch
                     pendingPlayback.value =
@@ -1914,7 +1914,7 @@ internal class IosPlaybackController(
                         startPositionMs == null && !guestLocked
                     ) {
                         val position =
-                            PodcastLibrary.resumePosition(
+                            LegacyEpisodeProgress.resumePosition(
                                 database,
                                 song,
                                 durationMs =

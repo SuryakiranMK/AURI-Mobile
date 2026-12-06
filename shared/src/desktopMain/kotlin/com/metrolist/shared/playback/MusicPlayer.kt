@@ -21,14 +21,11 @@ import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
-import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
-import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
-import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackErrorMessages
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -50,7 +47,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -94,7 +90,6 @@ class MusicPlayer(
     private var progressUiVisible = false
     private var transitionSampling: Triple<Long, Long?, Long?>? = null
     private var crossfadeSampling: Pair<Long, Long?>? = null
-    private var sponsorBlockSampling: Pair<String?, List<SponsorBlockSegment>> = null to emptyList()
 
     fun setProgressUiVisible(visible: Boolean) {
         synchronized(playerLock) {
@@ -268,21 +263,6 @@ class MusicPlayer(
         }
 
         scope.launch {
-            combine(currentSong, snapshotFlow { settings.sponsorBlockEnabled }) { song, enabled -> song to enabled }
-                .collectLatest { (song, enabled) ->
-                    val segments =
-                        if (canSkipPodcastSegments(song, enabled)) {
-                            SponsorBlockClient.shared.segments(song, enabled)
-                        } else {
-                            emptyList()
-                        }
-                    synchronized(playerLock) {
-                        sponsorBlockSampling = song?.id to segments
-                        sampleChanges.trySend(Unit)
-                    }
-                }
-        }
-        scope.launch {
             var lastPlaying = false
             var healthyPlaybackInstanceId = 0L
             val progressWatchdog = PlaybackProgressWatchdog()
@@ -440,10 +420,6 @@ class MusicPlayer(
                                         crossfadeSampling?.takeIf { it.first == sampledInstanceId }?.second,
                                     ).maxOrNull(),
                                 preparationRemainingMs = transitionSampling?.takeIf { it.first == sampledInstanceId }?.third,
-                                segment =
-                                    sponsorBlockSampling.takeIf { it.first == sampledSong?.id }?.second?.firstOrNull {
-                                        it.endMs > position && (duration <= 0L || it.endMs <= duration)
-                                    },
                             )
                         }
                     }
@@ -1897,7 +1873,7 @@ class MusicPlayer(
                     onAttestationPending = onSabrAttestationPending,
                     playbackPositionMs = playbackPositionMs,
                     initialPlayerTimeMs = initialPlayerTimeMs,
-                    logger = MetrolistInnerTubeLogger,
+                    logger = AuriInnerTubeLogger,
                 )
             },
         )
@@ -1914,7 +1890,7 @@ class MusicPlayer(
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
                     initialPlayerTimeMs = initialPlayerTimeMs,
-                    logger = MetrolistInnerTubeLogger,
+                    logger = AuriInnerTubeLogger,
                 ).chunks()
             },
         )

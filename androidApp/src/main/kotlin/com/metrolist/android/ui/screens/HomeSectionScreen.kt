@@ -48,7 +48,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.BlockedContent
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.screens.BrowseContent
 import com.metrolist.shared.ui.screens.HomeShelfBuilder
 import com.metrolist.shared.ui.screens.homeContentText
@@ -178,7 +178,6 @@ fun HomeSectionScreen(
         onDismiss = { selectedMenuItem = null },
         onNavigateToAlbum = onNavigateToAlbum,
         onNavigateToArtist = onNavigateToArtist,
-        onNavigateToPodcast = onNavigateToPodcast,
         onSongMetadataUpdated = { song ->
             homeViewModel.shared.updateSongMetadata(song)
             pageViewModel.updateSongMetadata(song)
@@ -201,7 +200,7 @@ internal fun HomeSectionActions(
                 modifier = Modifier.weight(1f).tvFocusHighlight(),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null)
+                Icon(AuriIcons.Default.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.play))
             }
@@ -210,7 +209,7 @@ internal fun HomeSectionActions(
                 modifier = Modifier.weight(1f).tvFocusHighlight(),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
+                Icon(AuriIcons.Rounded.Shuffle, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.shuffle))
             }

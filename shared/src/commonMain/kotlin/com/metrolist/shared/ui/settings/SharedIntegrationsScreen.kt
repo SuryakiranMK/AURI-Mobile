@@ -66,6 +66,7 @@ import com.metrolist.shared.discord.DiscordUser
 import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.discordSettingsVisible
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
+import com.metrolist.shared.discord.resolveDiscordButtonUrl
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.model.SongItem
@@ -75,12 +76,12 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.icons.MetrolistIconsBrand
+import com.metrolist.shared.ui.icons.AuriIcons
+import com.metrolist.shared.ui.icons.AuriIconsBrand
 import com.metrolist.shared.ui.mobile.MobileListenTogetherScreen
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.wholeSecondPosition
-import com.metrolist.shared.utils.MetrolistClock
+import com.metrolist.shared.utils.AuriClock
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
@@ -295,7 +296,7 @@ private fun buildIntegrationsRegistry(
                     requiresAccount = true,
                 ),
             ),
-        icon = MetrolistIconsBrand.Discord,
+        icon = AuriIconsBrand.Discord,
         tone = SettingsTone.ORANGE,
     ) {
         group("discordMaster", "") {
@@ -559,7 +560,7 @@ private fun buildIntegrationsRegistry(
                 stringResource(Res.string.settings_lastfm_overview),
                 integrationStatus(settings.lastFmEnabled, lastFmAccount?.account, requiresAccount = true),
             ),
-        icon = MetrolistIconsBrand.LastFm,
+        icon = AuriIconsBrand.LastFm,
         tone = SettingsTone.ROSE,
     ) {
         group("lastFmMaster", "") {
@@ -668,7 +669,7 @@ private fun buildIntegrationsRegistry(
                 stringResource(Res.string.settings_listenbrainz_overview),
                 integrationStatus(settings.listenBrainzEnabled, listenBrainzAccount?.account, requiresAccount = true),
             ),
-        icon = MetrolistIcons.Outlined.MusicNote,
+        icon = AuriIcons.Outlined.MusicNote,
         tone = SettingsTone.PURPLE,
     ) {
         group("listenBrainzMaster", "") {
@@ -720,7 +721,7 @@ private fun buildIntegrationsRegistry(
                 stringResource(Res.string.settings_listen_together_overview),
                 integrationStatus(settings.listenTogetherEnabled, settings.listenTogetherUsername, requiresAccount = true),
             ),
-            MetrolistIcons.Outlined.Headphones,
+            AuriIcons.Outlined.Headphones,
             SettingsTone.BLUE,
             searchTerms =
                 listOf(
@@ -769,7 +770,7 @@ internal fun buildMobileDiscordPlaybackUpdate(
     unknownAlbum: String,
     button1Default: String,
     button2Default: String,
-    now: Long = MetrolistClock.nowMs(),
+    now: Long = AuriClock.nowMs(),
     settingsVisible: Boolean = false,
 ): DiscordPlaybackUpdate =
     DiscordPlaybackUpdate(
@@ -791,7 +792,7 @@ internal fun buildDiscordActivity(
     unknownAlbum: String = "",
     button1Default: String,
     button2Default: String,
-    now: Long = MetrolistClock.nowMs(),
+    now: Long = AuriClock.nowMs(),
 ): DiscordActivity {
     val song = playback.song
     val artist = song.artists.joinToString { it.name }.ifBlank { unknownArtist }
@@ -821,7 +822,7 @@ internal fun buildDiscordActivity(
         btn1Url = settings.discordButton1Url,
         btn2Enabled = settings.discordButton2Enabled,
         btn2Label = resolveDiscordButtonLabel(settings.discordButton2Text, DiscordDefaults.BUTTON2_LABEL, button2Default),
-        btn2Url = settings.discordButton2Url,
+        btn2Url = resolveDiscordButtonUrl(settings.discordButton2Url),
         basicBtn1Label = button1Default,
         basicBtn2Label = button2Default,
         unknownAlbum = unknownAlbum,
@@ -902,15 +903,15 @@ private fun DiscordErrorPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(MetrolistIcons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error)
+            Icon(AuriIcons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error)
             Spacer(Modifier.width(12.dp))
             Text(message, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
             IconButton(onClick = DiscordRpcManager::clearLastError, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Default.Close, stringResource(Res.string.dismiss))
+                Icon(AuriIcons.Default.Close, stringResource(Res.string.dismiss))
             }
         }
         TextButton(onClick = { host.onCopyText(errorTitle, message) }, enabled = enabled, shapes = ButtonDefaults.shapes()) {
-            Icon(MetrolistIcons.Outlined.ContentCopy, null)
+            Icon(AuriIcons.Outlined.ContentCopy, null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.copy))
         }
@@ -1006,7 +1007,7 @@ private fun ScrobbleLoginDialog(
                     TextButton(onClick = { onOpenUrl("https://listenbrainz.org/settings/") }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.listenbrainz_user_token))
                         Spacer(Modifier.width(8.dp))
-                        Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
+                        Icon(AuriIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
                     }
                 }
                 TextButton(
@@ -1023,7 +1024,7 @@ private fun ScrobbleLoginDialog(
                 ) {
                     Text(stringResource(Res.string.scrobble_create_account))
                     Spacer(Modifier.width(8.dp))
-                    Icon(MetrolistIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
+                    Icon(AuriIcons.AutoMirrored.Filled.OpenInNew, stringResource(Res.string.open_website))
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }

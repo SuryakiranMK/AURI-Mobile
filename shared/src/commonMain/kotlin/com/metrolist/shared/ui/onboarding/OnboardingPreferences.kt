@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.settings.SettingsItemGroup
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SharedSettingsHost
-import com.metrolist.shared.ui.settings.rememberMetrolistSettingsRegistry
+import com.metrolist.shared.ui.settings.rememberAuriSettingsRegistry
 
 @Composable
 fun OnboardingPreferences(
@@ -22,7 +22,7 @@ fun OnboardingPreferences(
     host: SharedSettingsHost,
 ) {
     var settingsRevision by remember { mutableIntStateOf(0) }
-    val registry = rememberMetrolistSettingsRegistry(host, settingsRevision)
+    val registry = rememberAuriSettingsRegistry(host, settingsRevision)
     val entries =
         when (page) {
             OnboardingPage.LANGUAGE_LYRICS -> {

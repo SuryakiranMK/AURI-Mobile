@@ -5,7 +5,6 @@ import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
-import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerConfiguration
 import com.metrolist.shared.equalizer.EqualizerProfile
 import com.metrolist.shared.equalizer.EqualizerProfiles
@@ -76,13 +75,6 @@ internal class EqualizerAudioProcessor(
             eq.processPcm16(samples, count, boostDb)
         }
         gainReductionDb = eq?.gainReductionDb?.toFloat() ?: 0f
-        AudioSpectrumMeter.accept(
-            samples,
-            count,
-            inputAudioFormat.channelCount,
-            inputAudioFormat.sampleRate,
-            eq?.gainReductionDb?.toFloat() ?: 0f,
-        )
         output.asShortBuffer().put(samples, 0, count)
         output.position(count * 2)
         output.flip()

@@ -21,11 +21,11 @@ import com.metrolist.shared.api.lyrics.YouTubeLyricsApi
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.state.GlobalYouTube
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.lyrics.InnerTubeLyricsApi
+import com.metrolist.shared.youtube.playback.AuriPlayerConfigRepository
 import com.metrolist.shared.youtube.playback.DefaultStreamResolver
 import com.metrolist.shared.youtube.playback.LocalAudioSource
-import com.metrolist.shared.youtube.playback.MetrolistPlayerConfigRepository
 import com.metrolist.shared.youtube.playback.PlatformTokenProvider
 import com.metrolist.shared.youtube.playback.StreamResolver
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
@@ -40,13 +40,13 @@ val sharedModule =
                 encodeDefaults = true
             }
         }
-        single { RemotePlayerConfigStore(get(), MetrolistPlayerConfigRepository, MetrolistInnerTubeLogger) }
+        single { RemotePlayerConfigStore(get(), AuriPlayerConfigRepository, AuriInnerTubeLogger) }
         single<YtConfigParser> {
             YtConfigParserImpl(
                 get(),
                 get(),
                 get(),
-                MetrolistInnerTubeLogger,
+                AuriInnerTubeLogger,
                 cipherService = get<YouTubeCipherService>(),
             )
         }
@@ -55,7 +55,7 @@ val sharedModule =
         single<ClientHealthMonitor> { get<ClientHealthTracker>() }
         single<ClientFallbackStrategy> { ContentAwareFallbackStrategy(get()) }
 
-        single { YouTubeCipherService(get(), get(), MetrolistInnerTubeLogger) }
+        single { YouTubeCipherService(get(), get(), AuriInnerTubeLogger) }
 
         single<TokenProvider> { PlatformTokenProvider() }
 
@@ -67,7 +67,7 @@ val sharedModule =
                 fallbackStrategy = get(),
                 tokenProvider = get<TokenProvider>(),
                 clientHealthMonitor = get(),
-                logger = MetrolistInnerTubeLogger,
+                logger = AuriInnerTubeLogger,
             )
         }
 

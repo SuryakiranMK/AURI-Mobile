@@ -5,8 +5,8 @@ package com.metrolist.shared.discord
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.AuriClock
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.MetrolistClock
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -499,7 +499,7 @@ object DiscordRpcManager {
                 refreshRetryJob?.cancel()
                 refreshRetryJob = null
                 val expiresAt = DiscordTokenStore.getExpiresAt()
-                val nowSec = MetrolistClock.nowMs() / 1000
+                val nowSec = AuriClock.nowMs() / 1000
                 if (rejectedToken != null || (expiresAt > 0 && (expiresAt - nowSec) < 3600)) {
                     try {
                         val refreshToken = DiscordTokenStore.getRefreshToken()

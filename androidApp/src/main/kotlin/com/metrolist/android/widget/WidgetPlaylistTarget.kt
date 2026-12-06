@@ -84,22 +84,6 @@ internal suspend fun MusicDatabase.widgetBuiltinSongs(builtin: BuiltinPlaylist):
             }
         }
 
-        BuiltinPlaylist.NEW_EPISODES, BuiltinPlaylist.SAVED_EPISODES -> {
-            val remote =
-                try {
-                    if (builtin == BuiltinPlaylist.NEW_EPISODES) {
-                        GlobalYouTubeRepository.instance.getNewPodcastEpisodes()
-                    } else {
-                        GlobalYouTubeRepository.instance.getSavedEpisodes(limit = null).map { it.toSongItem() }
-                    }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-            remote.ifEmpty { dao.savedPodcastEpisodesByCreateDateAsc().first().map { it.toSongItem() } }
-        }
-
         BuiltinPlaylist.HISTORY -> {
             recentVisibleHistory(Int.MAX_VALUE).mapNotNull { historySong(it.id) }
         }

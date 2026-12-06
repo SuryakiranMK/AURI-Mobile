@@ -108,7 +108,7 @@ import com.metrolist.shared.storage.imageCacheLimitOptions
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
 import com.metrolist.shared.ui.settings.StorageSliderRow
 import com.metrolist.shared.ui.settings.StorageSummary
@@ -592,7 +592,7 @@ fun StorageSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Download,
+                    icon = AuriIcons.Outlined.Download,
                     label = stringResource(Res.string.downloads),
                     sizeText = downloadSizeText,
                     progress = downloadProgress,
@@ -601,7 +601,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_all_downloads),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.MusicNote,
+                    icon = AuriIcons.Outlined.MusicNote,
                     label = stringResource(Res.string.song_cache),
                     sizeText = songCacheSizeText,
                     progress = songCacheProgress,
@@ -609,7 +609,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_song_cache),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Image,
+                    icon = AuriIcons.Outlined.Image,
                     label = stringResource(Res.string.image_cache),
                     sizeText = imageCacheSizeText,
                     progress = imageCacheProgress,
@@ -617,7 +617,7 @@ fun StorageSettingsScreen(
                     onClickLabel = stringResource(Res.string.clear_image_cache),
                 )
                 CacheInfoCard(
-                    icon = MetrolistIcons.Outlined.Equalizer,
+                    icon = AuriIcons.Outlined.Equalizer,
                     label = stringResource(Res.string.animated_artwork_cache),
                     sizeText = animatedCoverCacheSizeText,
                     progress = animatedCoverProgress,

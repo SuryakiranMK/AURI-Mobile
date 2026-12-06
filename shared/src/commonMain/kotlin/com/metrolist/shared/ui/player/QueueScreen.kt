@@ -168,7 +168,7 @@ import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -438,22 +438,22 @@ fun QueueScreen(
                     .firstOrNull { it.entryKey in state.selectedEntryKeys }
                     ?.takeIf { canControlPlayback }
                     ?.let { track ->
-                        PlayerMenuAction(MetrolistIcons.Rounded.PlayArrow, stringResource(Res.string.play)) {
+                        PlayerMenuAction(AuriIcons.Rounded.PlayArrow, stringResource(Res.string.play)) {
                             onEvent(QueueEvent.PlayTrack(track.entryKey))
                         }
                     },
-                PlayerMenuAction(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist)) {
+                PlayerMenuAction(AuriIcons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.add_to_playlist)) {
                     onEvent(QueueEvent.AddSelectedToPlaylist)
                 },
-                PlayerMenuAction(MetrolistIcons.Outlined.Download, stringResource(Res.string.action_download)) {
+                PlayerMenuAction(AuriIcons.Outlined.Download, stringResource(Res.string.action_download)) {
                     onEvent(QueueEvent.DownloadSelected)
                 },
                 PlayerMenuAction(
-                    MetrolistIcons.Outlined.Delete,
+                    AuriIcons.Outlined.Delete,
                     stringResource(Res.string.delete),
                     enabled = canControlPlayback && allTracks.any { it.canRemove && it.entryKey in state.selectedEntryKeys },
                 ) { onEvent(QueueEvent.DeleteSelected) },
-                PlayerMenuAction(MetrolistIcons.Rounded.FavoriteBorder, stringResource(Res.string.action_like)) {
+                PlayerMenuAction(AuriIcons.Rounded.FavoriteBorder, stringResource(Res.string.action_like)) {
                     onEvent(QueueEvent.LikeSelected)
                 },
             )
@@ -573,7 +573,7 @@ fun QueueScreen(
                                 modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(MetrolistIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
+                                Icon(AuriIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
                             }
                         }
                     },
@@ -922,7 +922,7 @@ fun QueueScreen(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
                 collapseIcon =
-                    if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
+                    if (isDesktopPanel) AuriIcons.AutoMirrored.Filled.KeyboardArrowRight else AuriIcons.Rounded.KeyboardArrowDown,
                 selectionActions = queueSelectionActions.takeIf { hasSelection },
                 onEvent = onEvent,
                 modifier =
@@ -1007,7 +1007,7 @@ private fun QueueBottomToolbar(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.Bedtime,
+                            imageVector = AuriIcons.Outlined.Bedtime,
                             contentDescription = sleepTimerContentDescription(sleepTimerState),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
@@ -1021,7 +1021,7 @@ private fun QueueBottomToolbar(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.Shuffle,
+                            imageVector = AuriIcons.Rounded.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
                             tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -1035,7 +1035,7 @@ private fun QueueBottomToolbar(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                            imageVector = if (repeatMode == 1) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                             contentDescription =
                                 stringResource(
                                     when (repeatMode) {
@@ -1063,7 +1063,7 @@ private fun QueueBottomToolbar(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.MoreVert,
+                            imageVector = AuriIcons.Default.MoreVert,
                             contentDescription = stringResource(Res.string.more_options),
                             modifier = Modifier.size(24.dp),
                         )
@@ -1202,7 +1202,7 @@ private fun PlaylistHeader(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Filled.Close,
+                                imageVector = AuriIcons.Filled.Close,
                                 contentDescription = stringResource(Res.string.clear_selection),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(24.dp),
@@ -1220,7 +1220,7 @@ private fun PlaylistHeader(
                         shapes = IconButtonDefaults.toggleableShapes(),
                     ) {
                         Icon(
-                            imageVector = if (isUnlocked) MetrolistIcons.Rounded.LockOpen else MetrolistIcons.Rounded.Lock,
+                            imageVector = if (isUnlocked) AuriIcons.Rounded.LockOpen else AuriIcons.Rounded.Lock,
                             contentDescription = stringResource(if (isUnlocked) Res.string.lock_queue else Res.string.unlock_queue),
                             modifier = Modifier.size(22.dp),
                         )
@@ -1305,7 +1305,7 @@ private fun QueueTrackSwipeToDismissBox(
             ) {
                 if (direction != SwipeToDismissBoxValue.Settled) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Delete,
+                        imageVector = AuriIcons.Outlined.Delete,
                         contentDescription = stringResource(Res.string.delete),
                         tint = iconColor,
                         modifier =
@@ -1496,7 +1496,7 @@ private fun TrackItem(
                         )
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.MusicNote,
+                            imageVector = AuriIcons.Rounded.MusicNote,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp),
@@ -1584,7 +1584,7 @@ private fun TrackItem(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.MoreVert,
+                        imageVector = AuriIcons.Rounded.MoreVert,
                         contentDescription = stringResource(Res.string.more_options),
                         tint = if (isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
