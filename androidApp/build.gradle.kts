@@ -21,6 +21,8 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.testing.Test
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
@@ -591,6 +593,13 @@ tasks.matching { it.name.endsWith("UnitTestJavaRes") }.configureEach {
     dependsOn(":shared:copyAndroidMainComposeResourcesToAndroidAssets")
 }
 
+val javaToolchainService = extensions.getByType<JavaToolchainService>()
+
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
+    javaLauncher.set(
+        javaToolchainService.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(25))
+        },
+    )
 }
