@@ -1,3 +1,8 @@
+---v2.5.0
+# AURI Mobile sound and interface foundations
+
+Moved the AURI equalizer, loudness, and limiter implementation into a versioned Rust crate shared with AURI PC. Reworked the mobile settings and statistics screens, carried AURI artwork and loading treatments through Home, Search, and Library, and added Recently played to Library. Preserved the existing player and saved listening data.
+
 ---v2.4.4
 # AURI Mobile Rust audio and loading parity
 

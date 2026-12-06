@@ -1,0 +1,2 @@
+AURI Mobile v2.5.0 shares its Rust equalizer, loudness, and limiter implementation with AURI PC.
+Settings, Statistics, Home, Search, and Library have updated AURI visuals and loading states. Recently played is available in Library.
