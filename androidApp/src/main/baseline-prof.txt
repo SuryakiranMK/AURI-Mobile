@@ -9,7 +9,7 @@ HSPLcom/metrolist/android/locale/**->**(**)**
 HSPLcom/metrolist/android/ui/theme/**->**(**)**
 HSPLcom/metrolist/shared/settings/**->**(**)**
 HSPLcom/metrolist/shared/ui/theme/**->**(**)**
-HSPLcom/metrolist/android/ui/MetrolistAppKt**->**(**)**
+HSPLcom/metrolist/android/ui/AuriAppKt**->**(**)**
 HSPLcom/metrolist/android/ui/screens/HomeScreenKt**->**(**)**
 HSPLcom/metrolist/shared/ui/screens/HomeContentKt**->**(**)**
 HSPLcom/metrolist/shared/ui/components/SpeedDialGridKt**->**(**)**

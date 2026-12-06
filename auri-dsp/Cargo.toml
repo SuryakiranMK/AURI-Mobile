@@ -1,0 +1,11 @@
+[package]
+name = "auri-dsp"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+description = "Shared AURI PC and Mobile audio DSP"
+repository = "https://github.com/SuryakiranMK/AURI-Mobile"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

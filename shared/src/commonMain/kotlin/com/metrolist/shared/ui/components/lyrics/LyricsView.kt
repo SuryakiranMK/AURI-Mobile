@@ -132,7 +132,7 @@ import com.metrolist.shared.ui.components.expressiveEntrance
 import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.metrolist.shared.ui.components.lyrics.words.LocalLyricsAnimationVisible
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.artworkVerticalProgressiveBlur
@@ -1718,7 +1718,7 @@ fun LyricsView(
                 shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(24.dp)),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Default.Sync,
+                    imageVector = AuriIcons.Default.Sync,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )

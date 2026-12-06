@@ -48,7 +48,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.AdaptiveLayout
 import com.metrolist.shared.ui.navigation.AdaptiveNavigationItem
 import com.metrolist.shared.ui.navigation.AdaptiveNavigationScaffold
@@ -82,27 +82,27 @@ val Screen.labelRes: StringResource?
 val Screen.icon: ImageVector?
     get() =
         when (this) {
-            Screen.Home -> MetrolistIcons.Outlined.Home
-            Screen.Library -> MetrolistIcons.Outlined.LibraryMusic
-            Screen.Search -> MetrolistIcons.Outlined.Search
-            Screen.Settings -> MetrolistIcons.Outlined.Settings
-            Screen.History -> MetrolistIcons.Outlined.History
-            Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
+            Screen.Home -> AuriIcons.Outlined.Home
+            Screen.Library -> AuriIcons.Outlined.LibraryMusic
+            Screen.Search -> AuriIcons.Outlined.Search
+            Screen.Settings -> AuriIcons.Outlined.Settings
+            Screen.History -> AuriIcons.Outlined.History
+            Screen.Statistics -> AuriIcons.Outlined.SsidChart
+            Screen.ListenTogether -> AuriIcons.Outlined.Group
             else -> null
         }
 
 val Screen.iconFilled: ImageVector?
     get() =
         when (this) {
-            Screen.Home -> MetrolistIcons.Filled.Home
-            Screen.Library -> MetrolistIcons.Filled.LibraryMusic
-            Screen.Search -> MetrolistIcons.Filled.Search
-            Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
-            Screen.Settings -> MetrolistIcons.Filled.Settings
-            Screen.History -> MetrolistIcons.Filled.History
-            Screen.Statistics -> MetrolistIcons.Filled.SsidChart
-            Screen.ListenTogether -> MetrolistIcons.Outlined.Group
+            Screen.Home -> AuriIcons.Filled.Home
+            Screen.Library -> AuriIcons.Filled.LibraryMusic
+            Screen.Search -> AuriIcons.Filled.Search
+            Screen.EasterEgg -> AuriIcons.Filled.QuestionMark
+            Screen.Settings -> AuriIcons.Filled.Settings
+            Screen.History -> AuriIcons.Filled.History
+            Screen.Statistics -> AuriIcons.Filled.SsidChart
+            Screen.ListenTogether -> AuriIcons.Outlined.Group
             else -> null
         }
 

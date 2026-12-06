@@ -89,7 +89,7 @@ import com.metrolist.shared.generated.resources.onboarding_step_of
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.ui.components.GroupedListItem
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -211,7 +211,7 @@ private fun OnboardingPageLayout(
                                 Spacer(Modifier.weight(1f))
                                 IconButton(onClick = { onPausedChange(!paused) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(
-                                        if (paused) MetrolistIcons.Filled.PlayArrow else MetrolistIcons.Filled.Pause,
+                                        if (paused) AuriIcons.Filled.PlayArrow else AuriIcons.Filled.Pause,
                                         contentDescription = stringResource(if (paused) Res.string.play else Res.string.pause),
                                     )
                                 }
@@ -260,17 +260,17 @@ private fun OnboardingPageLayout(
                                     when (pageContent.page) {
                                         OnboardingPage.CRASH_REPORTS -> {
                                             listOf(
-                                                MetrolistIcons.Outlined.Tune to stringResource(Res.string.onboarding_sentry_opt_in),
-                                                MetrolistIcons.Outlined.Info to stringResource(Res.string.onboarding_sentry_diagnostics),
-                                                MetrolistIcons.Rounded.Lock to stringResource(Res.string.onboarding_sentry_private),
+                                                AuriIcons.Outlined.Tune to stringResource(Res.string.onboarding_sentry_opt_in),
+                                                AuriIcons.Outlined.Info to stringResource(Res.string.onboarding_sentry_diagnostics),
+                                                AuriIcons.Rounded.Lock to stringResource(Res.string.onboarding_sentry_private),
                                             )
                                         }
 
                                         OnboardingPage.NOTIFICATIONS -> {
                                             listOf(
-                                                MetrolistIcons.Outlined.PlayArrow to
+                                                AuriIcons.Outlined.PlayArrow to
                                                     stringResource(Res.string.onboarding_notification_playback),
-                                                MetrolistIcons.Outlined.Download to
+                                                AuriIcons.Outlined.Download to
                                                     stringResource(Res.string.onboarding_notification_downloads),
                                             )
                                         }
@@ -362,7 +362,7 @@ private fun OnboardingBottomActions(
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         content.onBack?.let { back ->
             IconButton(onClick = back, enabled = !content.isWorking, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = content.backLabel)
+                Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, contentDescription = content.backLabel)
             }
         }
         if (content.page != OnboardingPage.WELCOME) {
@@ -389,7 +389,7 @@ private fun OnboardingBottomActions(
             Text(content.primaryLabel)
             if (content.page == OnboardingPage.WELCOME) {
                 Spacer(Modifier.width(8.dp))
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+                Icon(AuriIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
             }
         }
     }

@@ -123,7 +123,7 @@ import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.rememberSheetBackProgress
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -476,7 +476,7 @@ private fun FullscreenControlsOverlay(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.KeyboardArrowDown,
+                            imageVector = AuriIcons.Rounded.KeyboardArrowDown,
                             contentDescription = stringResource(Res.string.close),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp),
@@ -553,7 +553,7 @@ private fun FullscreenControlsOverlay(
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Filled.PictureInPicture,
+                                        imageVector = AuriIcons.Filled.PictureInPicture,
                                         contentDescription = stringResource(Res.string.enter_pip),
                                         tint = Color.White,
                                         modifier = Modifier.size(18.dp),
@@ -567,7 +567,7 @@ private fun FullscreenControlsOverlay(
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.FullscreenExit,
+                                    imageVector = AuriIcons.Default.FullscreenExit,
                                     contentDescription = stringResource(Res.string.exit_fullscreen),
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -644,7 +644,7 @@ private fun FullscreenControlsOverlay(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                MetrolistIcons.Default.MoreVert,
+                                AuriIcons.Default.MoreVert,
                                 contentDescription = stringResource(Res.string.more_options),
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),

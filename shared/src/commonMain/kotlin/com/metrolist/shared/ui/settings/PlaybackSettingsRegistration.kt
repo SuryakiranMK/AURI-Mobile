@@ -18,7 +18,7 @@ import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.formatPlaybackPitch
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.utils.playbackPitchToSemitones
@@ -54,7 +54,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
         subtitle = stringResource(Res.string.settings_player_audio_description),
-        icon = MetrolistIcons.Outlined.PlayArrow,
+        icon = AuriIcons.Outlined.PlayArrow,
         tone = SettingsTone.ROSE,
     ) {
         group("audio", stringResource(Res.string.general)) {
@@ -68,14 +68,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "sponsorBlockEnabled",
-                    title = stringResource(Res.string.sponsorblock_podcasts),
-                    description = stringResource(Res.string.sponsorblock_podcasts_description),
-                    checked = settings.sponsorBlockEnabled,
-                ) { settings.sponsorBlockEnabled = it }
             }
             switch(
                 id = "skipSilence",
@@ -224,7 +216,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             if (SettingsPageId.EQUALIZER in host.availablePages) {
                 navigation(
                     "equalizer",
-                    stringResource(Res.string.metroeq),
+                    stringResource(Res.string.auri_eq_settings_title),
                     SettingsPageId.EQUALIZER,
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )

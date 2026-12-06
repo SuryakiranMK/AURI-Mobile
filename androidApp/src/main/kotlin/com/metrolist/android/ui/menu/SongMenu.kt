@@ -41,7 +41,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.EditSongDialog
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
 import com.metrolist.shared.ui.menu.MediaDownloadState
@@ -168,7 +168,7 @@ fun SongMenu(
             onAltShare =
                 onAltShare ?: {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", ShareUrls.song(song.id)))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("AURI", ShareUrls.song(song.id)))
                     Unit
                 },
             onSuggestToHost = {
@@ -204,7 +204,7 @@ fun SongMenu(
                 listOfNotNull(
                     onRefetch?.let {
                         PlayerMenuAction(
-                            MetrolistIcons.Outlined.Refresh,
+                            AuriIcons.Outlined.Refresh,
                             stringResource(Res.string.refetch),
                             stringResource(Res.string.refetch_desc),
                         ) {

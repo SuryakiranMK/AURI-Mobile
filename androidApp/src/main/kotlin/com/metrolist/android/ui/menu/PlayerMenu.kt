@@ -8,8 +8,6 @@
 package com.metrolist.android.ui.menu
 
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.clickable
@@ -72,8 +70,7 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.playback.launchSystemEqualizer
-import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
+import com.metrolist.android.ui.component.rememberAuriEqualizerProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -106,7 +103,6 @@ import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.start_radio
 import com.metrolist.shared.generated.resources.suggested_to_host
-import com.metrolist.shared.generated.resources.system_equalizer_unavailable
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
@@ -126,9 +122,9 @@ import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.equalizer.EqualizerDialog
-import com.metrolist.shared.ui.equalizer.MetroEqSheet
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.equalizer.AuriEqualizerDialog
+import com.metrolist.shared.ui.equalizer.AuriEqualizerSheet
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
@@ -199,8 +195,6 @@ fun PlayerMenu(
 
     val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
 
-    val systemEqualizerUnavailable = stringResource(Res.string.system_equalizer_unavailable)
-    val systemEqualizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     val playerConnection = LocalPlayerConnection.current
     val currentPlaybackResource by playerConnection?.currentPlaybackResource?.collectAsState() ?: remember { mutableStateOf(null) }
 
@@ -210,41 +204,28 @@ fun PlayerMenu(
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
     if (showEqualizer) {
-        EqualizerDialog(
-            onDismiss = { if (isTv) showEqualizer = false else onDismiss() },
-            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-            onOpenSystemEqualizer = {
-                if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
-                        systemEqualizerLauncher.launch(it)
-                    }
-                ) {
-                    Toast.makeText(context, systemEqualizerUnavailable, Toast.LENGTH_SHORT).show()
-                }
-            },
-            metroEqContent =
-                if (isTv) {
-                    null
-                } else {
-                    { close, searchAutoEq ->
-                        MetroEqSheet(
-                            onDismiss = close,
-                            varispeed = Settings.shared.varispeed,
-                            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                            initialAutoEqSearch = searchAutoEq,
-                        ) { onBack ->
-                            TempoPitchControls(
-                                speed = playbackSpeed,
-                                pitch = playbackPitch,
-                                onSpeedChange = onPlaybackSpeedChange,
-                                onPitchChange = onPlaybackPitchChange,
-                                speedEnabled = !isInListenTogetherRoom,
-                                varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
-                    }
-                },
-        )
+        if (isTv) {
+            AuriEqualizerDialog(
+                onDismiss = { showEqualizer = false },
+                rememberProfilePicker = { onPicked -> rememberAuriEqualizerProfilePicker(onPicked) },
+            )
+        } else {
+            AuriEqualizerSheet(
+                onDismiss = onDismiss,
+                varispeed = Settings.shared.varispeed,
+                rememberProfilePicker = { onPicked -> rememberAuriEqualizerProfilePicker(onPicked) },
+            ) { onBack ->
+                TempoPitchControls(
+                    speed = playbackSpeed,
+                    pitch = playbackPitch,
+                    onSpeedChange = onPlaybackSpeedChange,
+                    onPitchChange = onPlaybackPitchChange,
+                    speedEnabled = !isInListenTogetherRoom,
+                    varispeed = Settings.shared.varispeed,
+                    onDone = onBack,
+                )
+            }
+        }
         if (!isTv) return
     }
     var downloadRefreshKey by remember { mutableIntStateOf(0) }
@@ -331,7 +312,7 @@ fun PlayerMenu(
                                 modifier = Modifier.size(40.dp),
                             ) {
                                 Icon(
-                                    imageVector = if (isLiked) MetrolistIcons.Filled.ThumbUp else MetrolistIcons.Outlined.ThumbUp,
+                                    imageVector = if (isLiked) AuriIcons.Filled.ThumbUp else AuriIcons.Outlined.ThumbUp,
                                     contentDescription = stringResource(Res.string.action_like),
                                     tint = if (isLiked) MaterialTheme.colorScheme.primary else Color.White,
                                     modifier = Modifier.size(24.dp),
@@ -343,7 +324,7 @@ fun PlayerMenu(
                                 modifier = Modifier.size(40.dp),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Close,
+                                    imageVector = AuriIcons.Outlined.Close,
                                     contentDescription = stringResource(Res.string.close),
                                     tint = Color.White,
                                     modifier = Modifier.size(24.dp),
@@ -366,7 +347,7 @@ fun PlayerMenu(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             QuickActionCard(
-                                icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                icon = AuriIcons.AutoMirrored.Outlined.QueueMusic,
                                 label = stringResource(Res.string.play_next),
                                 onClick = {
                                     currentSong?.toSongItem()?.let { song ->
@@ -379,7 +360,7 @@ fun PlayerMenu(
                             )
 
                             QuickActionCard(
-                                icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                icon = AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                                 label = stringResource(Res.string.add_to_playlist),
                                 onClick = {
                                     currentSong?.toSongItem()?.let { song ->
@@ -391,7 +372,7 @@ fun PlayerMenu(
                             )
 
                             QuickActionCard(
-                                icon = MetrolistIcons.Outlined.Share,
+                                icon = AuriIcons.Outlined.Share,
                                 label = stringResource(Res.string.share),
                                 onClick = {
                                     playerViewModel.shareSong()
@@ -413,7 +394,7 @@ fun PlayerMenu(
                             // 1. Start mix
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Radio,
+                                    icon = AuriIcons.Outlined.Radio,
                                     title = stringResource(Res.string.start_radio),
                                     onClick = {
                                         currentSong?.toSongItem()?.let { playerViewModel.startRadio(it) }
@@ -425,7 +406,7 @@ fun PlayerMenu(
                             // 2. Add to queue
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                    icon = AuriIcons.AutoMirrored.Outlined.QueueMusic,
                                     title = stringResource(Res.string.add_to_queue),
                                     onClick = {
                                         currentSong?.toSongItem()?.let { song ->
@@ -441,7 +422,7 @@ fun PlayerMenu(
                             item {
                                 val inLibrary = currentSong?.toSongItem()?.let { SongLibraryState.isInLibrary(it) } ?: false
                                 MenuRowItem(
-                                    icon = if (inLibrary) MetrolistIcons.Outlined.LibraryMusic else MetrolistIcons.Outlined.Bookmark,
+                                    icon = if (inLibrary) AuriIcons.Outlined.LibraryMusic else AuriIcons.Outlined.Bookmark,
                                     title =
                                         stringResource(
                                             if (inLibrary) Res.string.remove_from_library else Res.string.add_to_library,
@@ -456,7 +437,7 @@ fun PlayerMenu(
                             // 4. Download
                             item {
                                 MenuRowItem(
-                                    icon = if (isDownloaded) MetrolistIcons.Outlined.OfflinePin else MetrolistIcons.Outlined.Download,
+                                    icon = if (isDownloaded) AuriIcons.Outlined.OfflinePin else AuriIcons.Outlined.Download,
                                     title =
                                         stringResource(
                                             if (isDownloaded) Res.string.remove_download else Res.string.action_download,
@@ -508,7 +489,7 @@ fun PlayerMenu(
                             // 5. Go to album
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Album,
+                                    icon = AuriIcons.Outlined.Album,
                                     title = stringResource(Res.string.view_album),
                                     enabled = currentSong?.albumId != null,
                                     onClick = {
@@ -521,7 +502,7 @@ fun PlayerMenu(
                             // 6. Go to artist
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Person,
+                                    icon = AuriIcons.Outlined.Person,
                                     title = stringResource(Res.string.view_artist),
                                     enabled = firstArtistId != null,
                                     onClick = {
@@ -534,7 +515,7 @@ fun PlayerMenu(
                             // 7. View song credits
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Info,
+                                    icon = AuriIcons.Outlined.Info,
                                     title = stringResource(Res.string.song_details),
                                     onClick = onShowSongDetails,
                                 )
@@ -545,7 +526,7 @@ fun PlayerMenu(
                                 val speedDialToggle = currentSong?.toSongItem()?.let { rememberSpeedDialToggle(it) }
                                 val isPinned = speedDialToggle?.isPinned == true
                                 MenuRowItem(
-                                    icon = if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Outlined.PushPin,
+                                    icon = if (isPinned) AuriIcons.Outlined.KeepOff else AuriIcons.Outlined.PushPin,
                                     title =
                                         stringResource(
                                             if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial,
@@ -560,7 +541,7 @@ fun PlayerMenu(
                             // 9. Dismiss queue
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Close,
+                                    icon = AuriIcons.Outlined.Close,
                                     title = stringResource(Res.string.menu_dismiss_queue),
                                     onClick = {
                                         playerConnection?.stop()
@@ -573,7 +554,7 @@ fun PlayerMenu(
                             item {
                                 val reportText = stringResource(Res.string.menu_report)
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Flag,
+                                    icon = AuriIcons.Outlined.Flag,
                                     title = reportText,
                                     onClick = {
                                         Toast.makeText(context, reportText, Toast.LENGTH_SHORT).show()
@@ -585,7 +566,7 @@ fun PlayerMenu(
                             // 11. Sleep timer
                             item {
                                 MenuRowItem(
-                                    icon = MetrolistIcons.Outlined.Bedtime,
+                                    icon = AuriIcons.Outlined.Bedtime,
                                     title = stringResource(Res.string.sleep_timer),
                                     onClick = {
                                         onDismiss()

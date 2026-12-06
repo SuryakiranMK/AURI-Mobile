@@ -53,7 +53,7 @@ import com.metrolist.shared.generated.resources.more_actions
 import com.metrolist.shared.generated.resources.n_selected
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.ui.components.PlayerMenuAction
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -113,7 +113,7 @@ fun SelectionToolbar(
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Close, stringResource(Res.string.close))
+                    Icon(AuriIcons.Filled.Close, stringResource(Res.string.close))
                 }
                 Text(
                     pluralStringResource(Res.plurals.n_selected, count, count),
@@ -151,7 +151,7 @@ fun SelectionToolbar(
                                 enabled = count > 0,
                                 modifier = Modifier.size(48.dp).navigationPopupSource(),
                                 shapes = IconButtonDefaults.shapes(),
-                            ) { Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions)) }
+                            ) { Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_actions)) }
                             ExpressiveSelectionMenu(
                                 expanded = menuOpen,
                                 onDismissRequest = { menuOpen = false },

@@ -124,7 +124,7 @@ import com.metrolist.shared.playback.sleepTimerDurationMs
 import com.metrolist.shared.playback.sleepTimerFieldValue
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -166,7 +166,7 @@ fun SleepTimerDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
+                Icon(AuriIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
                 Text(stringResource(Res.string.sleep_timer), style = MaterialTheme.typography.headlineSmall)
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -247,7 +247,7 @@ fun SleepTimerDialog(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            MetrolistIcons.Outlined.KeyboardArrowDown,
+                                            AuriIcons.Outlined.KeyboardArrowDown,
                                             stringResource(if (expanded) Res.string.collapse else Res.string.expand),
                                             Modifier.rotate(rotation),
                                         )

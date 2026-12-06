@@ -50,7 +50,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
-import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
+import com.metrolist.android.ui.component.rememberAuriEqualizerProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -70,6 +70,8 @@ import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.android.viewmodels.SearchViewModel
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.resetLocalListeningStatistics
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
 import com.metrolist.shared.generated.resources.app_font_applied
@@ -88,6 +90,7 @@ import com.metrolist.shared.generated.resources.app_language_system
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.search_history_removal_failed
+import com.metrolist.shared.generated.resources.settings_reset_statistics_failed
 import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_updates_available_description
 import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
@@ -126,6 +129,8 @@ import com.metrolist.shared.settings.Settings as SharedPreferences
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToDownloads: () -> Unit,
+    onNavigateToStatistics: () -> Unit = {},
+    onNavigateToIntegrations: () -> Unit = {},
     onNavigateToArtist: (String) -> Unit = {},
     initialPage: SettingsPageId? = null,
 ) {
@@ -136,11 +141,13 @@ fun SettingsScreen(
     val uriHandler = LocalUriHandler.current
     val playerConnection = LocalPlayerConnection.current
     val audioCacheManager: AudioCacheManager = koinInject()
+    val database: MusicDatabase = koinInject()
     val homeViewModel: HomeViewModel = koinViewModel()
     val homeState by homeViewModel.shared.uiState.collectAsState()
     val searchViewModel: SearchViewModel = koinViewModel()
     val searchState by searchViewModel.shared.uiState.collectAsState()
     val historyRemovalFailed = stringResource(Res.string.search_history_removal_failed)
+    val statisticsRemovalFailed = stringResource(Res.string.settings_reset_statistics_failed)
     LaunchedEffect(searchState.historyMutationFailures) {
         if (searchState.historyMutationFailures > 0) Toast.makeText(context, historyRemovalFailed, Toast.LENGTH_LONG).show()
     }
@@ -357,6 +364,8 @@ fun SettingsScreen(
                 add(SettingsPageId.PLAYBACK_BENCHMARK)
             }
             add(SettingsPageId.ANDROID_AUTO)
+            add(SettingsPageId.STATISTICS)
+            add(SettingsPageId.INTEGRATIONS)
         }
 
     fun openSupportedLinks() {
@@ -392,7 +401,7 @@ fun SettingsScreen(
                             isBuffering = castState?.isBuffering == true,
                         )
                     },
-                    rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+                    rememberAuriEqualizerProfilePicker = { onPicked -> rememberAuriEqualizerProfilePicker(onPicked) },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
                     homeSections = settingsHomeSections(homeState),
@@ -421,7 +430,7 @@ fun SettingsScreen(
                         },
                     availablePages = availablePages,
                     initialPage = initialPage,
-                    externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+                    externalPages = setOf(SettingsPageId.SUPPORTED_LINKS, SettingsPageId.STATISTICS, SettingsPageId.INTEGRATIONS),
                     onPageChanged = { page ->
                         if (page != currentPage) {
                             currentPage?.let(pageViewModels::clearKey)
@@ -492,8 +501,26 @@ fun SettingsScreen(
                     fontPrimaryActions = fontPrimaryActions,
                     fontDownloadActions = fontDownloadActions,
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
+                    onResetListeningStatistics = {
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    database.resetLocalListeningStatistics()
+                                }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                Toast.makeText(context, statisticsRemovalFailed, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
                     onOpenPage = { page ->
-                        if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()
+                        when (page) {
+                            SettingsPageId.SUPPORTED_LINKS -> openSupportedLinks()
+                            SettingsPageId.STATISTICS -> onNavigateToStatistics()
+                            SettingsPageId.INTEGRATIONS -> onNavigateToIntegrations()
+                            else -> Unit
+                        }
                     },
                     pageContent = { page, onBack, onNavigate ->
                         CompositionLocalProvider(

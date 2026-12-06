@@ -4,7 +4,6 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -34,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -131,13 +129,8 @@ private fun <T> CompactBottomNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val animatedIconScale by animateFloatAsState(
-        targetValue = if (selected) 1.08f else 1.0f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 450f),
-        label = "tabIconScale",
-    )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) Color.White else Color(0xFF8E8E93),
+        targetValue = if (selected) Color.White else Color(0xFFB8B8BE),
         animationSpec = tween(durationMillis = 200),
         label = "tabColor",
     )
@@ -151,32 +144,26 @@ private fun <T> CompactBottomNavigationItem(
                     onClick = onClick,
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = false, radius = 24.dp),
+                    indication = ripple(bounded = true),
                 ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = if (selected) item.selectedIcon else item.icon,
-            contentDescription = item.label,
+            contentDescription = null,
             tint = contentColor,
-            modifier =
-                Modifier
-                    .size(22.dp)
-                    .graphicsLayer {
-                        scaleX = animatedIconScale
-                        scaleY = animatedIconScale
-                    },
+            modifier = Modifier.size(24.dp),
         )
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             text = item.label,
             color = contentColor,
             style =
                 MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    lineHeight = 12.sp,
+                    lineHeight = 11.sp,
                 ),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

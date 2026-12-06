@@ -47,7 +47,7 @@ import com.metrolist.shared.generated.resources.sort_options
 import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -129,7 +129,7 @@ fun PlaylistPickerOrderControls(modifier: Modifier = Modifier) {
                             label = "Playlist picker sort direction icon rotation",
                         )
                         Icon(
-                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                            imageVector = AuriIcons.Outlined.KeyboardArrowDown,
                             contentDescription =
                                 stringResource(
                                     if (sortDirection ==

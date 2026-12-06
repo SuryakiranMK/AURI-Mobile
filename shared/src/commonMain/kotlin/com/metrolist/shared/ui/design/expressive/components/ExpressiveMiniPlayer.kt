@@ -95,7 +95,7 @@ import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.launch
@@ -271,7 +271,7 @@ fun ExpressiveMiniPlayer(
                             when (button) {
                                 ExpressiveMiniPlayerButton.PREVIOUS -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipPrevious,
+                                        icon = AuriIcons.Rounded.SkipPrevious,
                                         description = stringResource(Res.string.previous),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -284,7 +284,7 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon =
                                             playbackActionIcon
-                                                ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                                ?: if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                                         description = playLabel,
                                         background = scheme.primary,
                                         tint = scheme.onPrimary,
@@ -295,7 +295,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.NEXT -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipNext,
+                                        icon = AuriIcons.Rounded.SkipNext,
                                         description = stringResource(Res.string.next),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -306,7 +306,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.PLAYLIST -> {
                                     ExpressiveMiniButton(
-                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                        icon = AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                                         description = stringResource(Res.string.add_to_playlist),
                                         background = scheme.onPrimary,
                                         tint = scheme.primary,
@@ -322,9 +322,9 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon =
                                             if (isArtistSubscribed) {
-                                                MetrolistIcons.Filled.PersonRemove
+                                                AuriIcons.Filled.PersonRemove
                                             } else {
-                                                MetrolistIcons.Filled.PersonAdd
+                                                AuriIcons.Filled.PersonAdd
                                             },
                                         description =
                                             stringResource(
@@ -346,7 +346,7 @@ fun ExpressiveMiniPlayer(
 
                                 ExpressiveMiniPlayerButton.LIKE -> {
                                     ExpressiveMiniButton(
-                                        icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                        icon = if (isLiked) AuriIcons.Filled.Favorite else AuriIcons.Outlined.FavoriteBorder,
                                         description =
                                             stringResource(
                                                 if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,

@@ -77,7 +77,7 @@ import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.utils.Logger
@@ -245,9 +245,9 @@ internal fun PlayerBottomControls(
                         Icon(
                             imageVector =
                                 if (volume > 0.01f) {
-                                    MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                    AuriIcons.AutoMirrored.Filled.VolumeOff
                                 } else {
-                                    MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                    AuriIcons.AutoMirrored.Filled.VolumeUp
                                 },
                             contentDescription = stringResource(if (volume > 0.01f) Res.string.mute else Res.string.unmute),
                             modifier = Modifier.size(22.dp),
@@ -275,7 +275,7 @@ internal fun PlayerBottomControls(
                         ),
                 ) {
                     Icon(
-                        MetrolistIcons.Default.MoreVert,
+                        AuriIcons.Default.MoreVert,
                         contentDescription = stringResource(Res.string.more_options),
                         modifier = Modifier.size(24.dp),
                     )
@@ -298,7 +298,7 @@ internal fun PlayerVolumeControl() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(MetrolistIcons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
+        Icon(AuriIcons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
         Slider(
             state = sliderState,
             onValueChange = playerConnection::setVolume,

@@ -52,7 +52,7 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -154,7 +154,7 @@ fun VintagePlayerControls(
                     shapes = IconButtonDefaults.toggleableShapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        imageVector = AuriIcons.Rounded.Shuffle,
                         contentDescription = stringResource(Res.string.shuffle),
                         modifier = Modifier.size(24.dp),
                     )
@@ -169,7 +169,7 @@ fun VintagePlayerControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = AuriIcons.Rounded.SkipPrevious,
                     contentDescription = text.previous,
                     modifier = Modifier.size(iconSize),
                 )
@@ -204,7 +204,7 @@ fun VintagePlayerControls(
                     )
                 } else {
                     Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        imageVector = if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) text.pause else text.play,
                         modifier = Modifier.size((playIconSize + 8.dp).coerceAtMost(playButtonSize)),
                         tint = sideButtonColor,
@@ -220,7 +220,7 @@ fun VintagePlayerControls(
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = AuriIcons.Rounded.SkipNext,
                     contentDescription = text.next,
                     modifier = Modifier.size(iconSize),
                 )
@@ -245,7 +245,7 @@ fun VintagePlayerControls(
                 ) {
                     Icon(
                         imageVector =
-                            if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                            if (repeatMode == RepeatMode.ONE) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                         contentDescription = stringResource(Res.string.repeat),
                         modifier = Modifier.size(24.dp),
                     )

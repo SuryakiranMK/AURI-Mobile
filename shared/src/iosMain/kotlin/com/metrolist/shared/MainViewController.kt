@@ -324,7 +324,7 @@ fun MetrolistIOSApp() {
     }
 
     suspend fun reopenDatabaseAfterRestore() {
-        MetrolistPlatform.reopenDatabaseAfterRestore()
+        AuriPlatform.reopenDatabaseAfterRestore()
         if (defaultOpenTabRoot(Settings.shared.defaultOpenTab) == "LIBRARY") {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
         }
@@ -400,7 +400,7 @@ fun MetrolistIOSApp() {
                         )
                     if (sessionClosed) reopenDatabaseAfterRestore()
                     if (databaseGeneration == generationBeforeRestore && result.isSuccess) {
-                        MetrolistPlatform.refreshRestoredSettings()
+                        AuriPlatform.refreshRestoredSettings()
                         if (defaultOpenTabRoot(Settings.shared.defaultOpenTab) == "LIBRARY") {
                             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
                         }
@@ -660,7 +660,7 @@ fun MainViewController(): UIViewController {
                 MaterialTheme {
                     CrashLogsScreen(IosCrashRecovery, onClose = {
                         IosCrashRecovery.acknowledge()
-                        MetrolistPlatform.initialize()
+                        AuriPlatform.initialize()
                         notifyIosAutomaticBackupSettingsChanged()
                         configureIosImageLoader()
                         showingReport = false

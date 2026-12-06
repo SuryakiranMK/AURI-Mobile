@@ -66,7 +66,7 @@ import com.metrolist.shared.generated.resources.song_title
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.withStaticCorners
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -103,7 +103,7 @@ fun LyricsSearchDialog(
         onDismissRequest = onDismiss,
         // The online actions share one row, so each button draws its own focus outline.
         outlineActions = onSearchOnline == null,
-        icon = { Icon(MetrolistIcons.Default.Search, contentDescription = null) },
+        icon = { Icon(AuriIcons.Default.Search, contentDescription = null) },
         title = { Text(stringResource(Res.string.search_lyrics)) },
         text = {
             Column(
@@ -223,7 +223,7 @@ private fun LyricsSearchOnlineActions(
                     shapes = IconButtonDefaults.shapes(),
                     modifier = Modifier.size(ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
                 ) {
-                    Icon(MetrolistIcons.Outlined.Close, contentDescription = cancelLabel)
+                    Icon(AuriIcons.Outlined.Close, contentDescription = cancelLabel)
                 }
             } else {
                 OutlinedButton(
@@ -288,7 +288,7 @@ private fun LyricsSearchTextField(
         label = { Text(label) },
         trailingIcon = {
             IconButton(onClick = state::clearText, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Default.Clear, stringResource(Res.string.clear))
+                Icon(AuriIcons.Default.Clear, stringResource(Res.string.clear))
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,

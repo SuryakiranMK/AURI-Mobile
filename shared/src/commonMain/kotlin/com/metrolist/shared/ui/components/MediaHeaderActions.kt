@@ -78,7 +78,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -135,7 +135,7 @@ fun InlineSearchRow(
                             modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(CircleShape),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Default.Search, stringResource(Res.string.search_songs))
+                            Icon(AuriIcons.Default.Search, stringResource(Res.string.search_songs))
                         }
                     }
                 }
@@ -283,7 +283,7 @@ fun CompactSearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = MetrolistIcons.Default.Search,
+                imageVector = AuriIcons.Default.Search,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -331,7 +331,7 @@ fun CompactSearchBar(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Default.Clear,
+                        imageVector = AuriIcons.Default.Clear,
                         contentDescription = stringResource(Res.string.clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
@@ -344,7 +344,7 @@ fun CompactSearchBar(
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Default.Close,
+                        imageVector = AuriIcons.Default.Close,
                         contentDescription = stringResource(Res.string.clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),

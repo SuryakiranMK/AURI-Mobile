@@ -54,7 +54,6 @@ import com.metrolist.innertubex.sabr.SabrVideoStream
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.deviceconnect.DeviceConnectControllerClock
-import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -87,7 +86,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkPlayer
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackBandwidthMeter
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -978,8 +977,7 @@ class ExoPlaybackPlayer(
                     Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
-            }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
-                .combine(_currentPlaybackResource) { _, _ -> Unit }
+            }.combine(_currentPlaybackResource) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
         }
         attachPlayerListeners(exo)
@@ -1261,6 +1259,7 @@ class ExoPlaybackPlayer(
                 autoHeadroom = false,
                 loudnessGainDb = normGainDb,
                 normalizerEnabled = Settings.shared.audioNormalization,
+                eqEnabled = nativeEq && EqualizerProfiles.isEnabled,
             )
         }
         applyPlaybackGains()
@@ -2130,7 +2129,6 @@ class ExoPlaybackPlayer(
                     speed = parameters.speed,
                     pitch = parameters.pitch,
                     crossfade = Settings.shared.crossfadeEnabled,
-                    meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
                 ).canOffload
@@ -2575,7 +2573,7 @@ class ExoPlaybackPlayer(
                         bootstrap = bootstrap,
                         playbackPositionMs = position,
                         initialPlayerTimeMs = initial,
-                        logger = MetrolistInnerTubeLogger,
+                        logger = AuriInnerTubeLogger,
                     ).chunks()
                 },
                 tempDirectory = context.cacheDir,
@@ -3643,9 +3641,9 @@ class ExoPlaybackPlayer(
                 },
             )
             val equalizer = EqualizerProfiles.configuration
-            put("metroEqEnabled", (equalizer.profile != null).toString())
-            put("metroEqPreampDb", equalizer.preampDb.toString())
-            put("appSessionEffects", "none; MetroEQ and normalization process PCM")
+            put("auriEqEnabled", (equalizer.profile != null).toString())
+            put("auriEqPreampDb", equalizer.preampDb.toString())
+            put("appSessionEffects", "none; AURI EQ and normalization process PCM")
             put("externalSessionEffects", "requires AudioFlinger dump")
             try {
                 val manager = context.getSystemService(AudioManager::class.java)
@@ -3886,7 +3884,7 @@ private fun buildAudioMediaSource(
                                 diagnostics.httpStatus?.let(onResponseStatus)
                                 PlaybackBandwidthMeter.recordSample(diagnostics.responseBytes, diagnostics.networkReadMs)
                             },
-                            logger = MetrolistInnerTubeLogger,
+                            logger = AuriInnerTubeLogger,
                         )
                     },
                     tempDirectory = context.cacheDir,
@@ -3955,7 +3953,7 @@ internal fun buildVideoDataSourceFactory(
                             PlaybackBandwidthMeter.recordSample(diagnostics.responseBytes, diagnostics.networkReadMs)
                         },
                         initialPlayerTimeMs = initial,
-                        logger = MetrolistInnerTubeLogger,
+                        logger = AuriInnerTubeLogger,
                     ).chunks()
                 },
                 tempDirectory = context.cacheDir,

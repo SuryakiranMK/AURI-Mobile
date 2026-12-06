@@ -72,7 +72,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.lyrics.LyricsEditorScreen
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.LyricsProviderDialog
 import com.metrolist.shared.ui.menu.LyricsSearchDialog
@@ -205,7 +205,7 @@ fun LyricsMenu(
                         listOfNotNull(
                             onLyricsChanged?.let {
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Edit,
+                                    icon = AuriIcons.Outlined.Edit,
                                     title = stringResource(Res.string.edit),
                                     onClick = {
                                         editText = TextFieldValue(LyricsUtils.lyricsForEditing(rawLyrics, lyrics))
@@ -216,7 +216,7 @@ fun LyricsMenu(
                             },
                             onRefetchLyrics?.let { refetch ->
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Cached,
+                                    icon = AuriIcons.Outlined.Cached,
                                     title = stringResource(Res.string.refetch),
                                     onClick = {
                                         refetch(searchTitle, searchArtist)
@@ -226,7 +226,7 @@ fun LyricsMenu(
                             },
                             onLoadProviderResults?.let {
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Search,
+                                    icon = AuriIcons.Outlined.Search,
                                     title = stringResource(Res.string.sources),
                                     onClick = {
                                         showSearchDialog = true
@@ -234,7 +234,7 @@ fun LyricsMenu(
                                 )
                             },
                             PlayerMenuAction(
-                                icon = MetrolistIcons.Outlined.ContentCopy,
+                                icon = AuriIcons.Outlined.ContentCopy,
                                 title = stringResource(Res.string.copy),
                                 onClick = {
                                     scope.launch {
@@ -256,7 +256,7 @@ fun LyricsMenu(
                                 cardColors = menuCardColors,
                                 icon = {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
+                                        imageVector = AuriIcons.Outlined.Translate,
                                         contentDescription = null,
                                     )
                                 },
@@ -284,7 +284,7 @@ fun LyricsMenu(
                                     cardColors = menuCardColors,
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.Outlined.Cached,
+                                            imageVector = AuriIcons.Outlined.Cached,
                                             contentDescription = null,
                                         )
                                     },
@@ -301,7 +301,7 @@ fun LyricsMenu(
                                     cardColors = menuCardColors,
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.Outlined.Translate,
+                                            imageVector = AuriIcons.Outlined.Translate,
                                             contentDescription = null,
                                         )
                                     },
@@ -333,7 +333,7 @@ fun LyricsMenu(
                                 cardColors = menuCardColors,
                                 icon = {
                                     Icon(
-                                        imageVector = MetrolistIcons.Outlined.Translate,
+                                        imageVector = AuriIcons.Outlined.Translate,
                                         contentDescription = null,
                                     )
                                 },
@@ -364,7 +364,7 @@ fun LyricsMenu(
                                     cardColors = menuCardColors,
                                     icon = {
                                         Icon(
-                                            imageVector = MetrolistIcons.Outlined.FastForward,
+                                            imageVector = AuriIcons.Outlined.FastForward,
                                             contentDescription = null,
                                         )
                                     },

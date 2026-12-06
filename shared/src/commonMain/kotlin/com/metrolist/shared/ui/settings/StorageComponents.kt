@@ -59,7 +59,7 @@ import com.metrolist.shared.generated.resources.storage_in_total
 import com.metrolist.shared.storage.storageUsageFraction
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import org.jetbrains.compose.resources.stringResource
@@ -236,7 +236,7 @@ fun StorageUsageRow(
             if (onClick != null && onClickLabel != null) {
                 IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        MetrolistIcons.Outlined.Delete,
+                        AuriIcons.Outlined.Delete,
                         contentDescription = onClickLabel,
                         modifier = Modifier.size(20.dp),
                     )

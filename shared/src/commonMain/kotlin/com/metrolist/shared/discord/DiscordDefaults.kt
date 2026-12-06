@@ -4,7 +4,11 @@ fun resolveDiscordButtonLabel(
     configured: String,
     default: String,
     localized: String,
-): String = if (configured.isEmpty() || configured == default) localized else configured
+): String =
+    if (configured.isEmpty() || configured == default || configured == DiscordDefaults.LEGACY_BUTTON2_LABEL) localized else configured
+
+fun resolveDiscordButtonUrl(configured: String): String =
+    if (configured.isEmpty() || configured == DiscordDefaults.LEGACY_BUTTON2_URL) DiscordDefaults.BUTTON2_URL else configured
 
 object DiscordDefaults {
     const val YOUTUBE_WATCH_URL = "https://music.youtube.com/watch?v="
@@ -12,8 +16,10 @@ object DiscordDefaults {
     const val BUTTON1_LABEL = "Listen on YouTube Music"
     const val BUTTON1_URL_TEMPLATE = "{song.url}"
 
-    const val BUTTON2_LABEL = "Visit Metrolist"
-    const val BUTTON2_URL = "https://github.com/MetrolistGroup/Metrolist"
+    const val BUTTON2_LABEL = "Visit AURI"
+    const val BUTTON2_URL = "https://github.com/SuryakiranMK/AURI-Mobile"
+    const val LEGACY_BUTTON2_LABEL = "Visit Metrolist"
+    const val LEGACY_BUTTON2_URL = "https://github.com/MetrolistGroup/Metrolist"
 
     const val STATE_TEMPLATE = "{artist.name}"
     const val DETAILS_TEMPLATE = "{song.name}"

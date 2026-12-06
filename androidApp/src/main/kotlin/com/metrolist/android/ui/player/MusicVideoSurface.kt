@@ -56,7 +56,7 @@ import com.metrolist.shared.generated.resources.enter_fullscreen
 import com.metrolist.shared.generated.resources.enter_pip
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
 
@@ -330,7 +330,7 @@ fun MusicVideoSurface(
                         shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Filled.PictureInPicture,
+                            imageVector = AuriIcons.Filled.PictureInPicture,
                             contentDescription = stringResource(Res.string.enter_pip),
                             modifier = Modifier.size(18.dp),
                         )
@@ -349,7 +349,7 @@ fun MusicVideoSurface(
                         shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(16.dp)),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Fullscreen,
+                            imageVector = AuriIcons.Default.Fullscreen,
                             contentDescription = stringResource(Res.string.enter_fullscreen),
                             modifier = Modifier.size(20.dp),
                         )

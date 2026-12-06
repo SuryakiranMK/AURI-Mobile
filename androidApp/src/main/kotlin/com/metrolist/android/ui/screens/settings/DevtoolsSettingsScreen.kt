@@ -65,7 +65,7 @@ import com.metrolist.shared.generated.resources.settings_crash_reports_summary
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.settings.CapabilityStatusKey
 import com.metrolist.shared.ui.settings.ClientAccessKey
 import com.metrolist.shared.ui.settings.ClientAccessLabel
@@ -201,7 +201,7 @@ private fun DevtoolsMasterCard(onTurnOff: () -> Unit) {
                 Material3SettingsItem(
                     title = { Text(stringResource(Res.string.cd_devtools)) },
                     description = { Text(stringResource(Res.string.devtools_switch_description)) },
-                    icon = MetrolistIcons.Default.Settings,
+                    icon = AuriIcons.Default.Settings,
                     checked = true,
                     trailingContent = { ExpressiveSwitch(checked = true, onCheckedChange = null) },
                     onClick = onTurnOff,
@@ -219,8 +219,8 @@ private fun PlaybackBenchmarkEntry(onOpen: () -> Unit) {
                 Material3SettingsItem(
                     title = { Text(stringResource(Res.string.devtools_playback_benchmark_title)) },
                     description = { Text(stringResource(Res.string.devtools_playback_benchmark_description)) },
-                    icon = MetrolistIcons.Default.Speed,
-                    trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                    icon = AuriIcons.Default.Speed,
+                    trailingContent = { Icon(AuriIcons.Outlined.ChevronRight, contentDescription = null) },
                     onClick = onOpen,
                 ),
             ),

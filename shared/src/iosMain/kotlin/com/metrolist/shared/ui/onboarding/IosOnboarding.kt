@@ -52,7 +52,7 @@ import com.metrolist.shared.generated.resources.privacy_policy
 import com.metrolist.shared.generated.resources.restore_from_backup
 import com.metrolist.shared.generated.resources.side_menu_welcome
 import com.metrolist.shared.generated.resources.yes
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -92,9 +92,9 @@ internal fun IosOnboarding(onComplete: (sendCrashReports: Boolean, login: Boolea
                         ),
                     icon =
                         when (page) {
-                            OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
-                            OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
-                            else -> MetrolistIcons.Filled.Check
+                            OnboardingPage.WELCOME -> AuriIcons.Outlined.MusicNote
+                            OnboardingPage.CRASH_REPORTS -> AuriIcons.Outlined.Security
+                            else -> AuriIcons.Filled.Check
                         },
                     step = pageIndex + 1,
                     stepCount = pages.size,

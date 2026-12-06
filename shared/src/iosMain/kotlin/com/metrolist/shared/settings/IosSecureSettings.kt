@@ -7,7 +7,7 @@ import com.russhwolf.settings.Settings
 @OptIn(ExperimentalSettingsImplementation::class)
 internal class IosSecureSettings(
     private val delegate: Settings,
-    private val secure: Settings = KeychainSettings("com.metrolist.MetrolistApp.settings"),
+    private val secure: Settings = KeychainSettings("com.metrolist.AuriApp.settings"),
 ) : Settings by delegate {
     init {
         migratePlaintextSecrets()

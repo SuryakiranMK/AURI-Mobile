@@ -148,7 +148,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -354,7 +354,7 @@ internal fun SeekFeedbackOverlay(
             Box(modifier = Modifier.size(32.dp)) {
                 if (supportsBlur) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.FastForward,
+                        imageVector = AuriIcons.Outlined.FastForward,
                         contentDescription = null,
                         tint = Color.Black.copy(alpha = 0.45f),
                         modifier =
@@ -369,7 +369,7 @@ internal fun SeekFeedbackOverlay(
                     )
                 }
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.FastForward,
+                    imageVector = AuriIcons.Outlined.FastForward,
                     contentDescription = null,
                     tint = Color.White,
                     modifier =
@@ -571,7 +571,7 @@ fun PlayerScreen(
                             modifier = Modifier.size(44.dp),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                imageVector = AuriIcons.Outlined.KeyboardArrowDown,
                                 contentDescription = stringResource(Res.string.collapse),
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp),
@@ -605,7 +605,7 @@ fun PlayerScreen(
                             modifier = Modifier.size(44.dp),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.MoreVert,
+                                imageVector = AuriIcons.Outlined.MoreVert,
                                 contentDescription = stringResource(Res.string.more_options),
                                 tint = Color.White,
                                 modifier = Modifier.size(26.dp),
@@ -702,14 +702,14 @@ fun PlayerScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         PlayerAction(
-                            if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                            if (isLiked) AuriIcons.Filled.Favorite else AuriIcons.Outlined.FavoriteBorder,
                             stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
                             enabled = song != null && displaysPlayingSong,
                             selected = isLiked,
                             text = null,
                         ) { toggleDisplayedLike() }
                         PlayerAction(
-                            MetrolistIcons.Outlined.Block,
+                            AuriIcons.Outlined.Block,
                             stringResource(if (blocked) Res.string.player_unblock_track else Res.string.player_block_track),
                             enabled = song != null && displaysPlayingSong,
                             selected = blocked,
@@ -723,11 +723,11 @@ fun PlayerScreen(
                                 }
                             }
                         }
-                        PlayerAction(MetrolistIcons.Outlined.Lyrics, stringResource(Res.string.lyrics), enabled = song != null) {
+                        PlayerAction(AuriIcons.Outlined.Lyrics, stringResource(Res.string.lyrics), enabled = song != null) {
                             viewModel.setLyricsVisible(true)
                         }
                         PlayerAction(
-                            MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                            AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                             stringResource(Res.string.add_to_playlist),
                             enabled =
                                 song != null,
@@ -735,7 +735,7 @@ fun PlayerScreen(
                             song?.let { addToPlaylist(listOf(it.toSongItem())) }
                         }
                         PlayerAction(
-                            MetrolistIcons.Outlined.Info,
+                            AuriIcons.Outlined.Info,
                             stringResource(Res.string.player_info_label),
                             enabled =
                                 song != null && displaysPlayingSong,
@@ -781,7 +781,7 @@ fun PlayerScreen(
                                 modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Rounded.Shuffle,
+                                    imageVector = AuriIcons.Rounded.Shuffle,
                                     contentDescription = stringResource(Res.string.shuffle),
                                     tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else Color.White,
                                     modifier = Modifier.size(24.dp),
@@ -796,7 +796,7 @@ fun PlayerScreen(
                                 modifier = Modifier.size(56.dp),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                                    imageVector = AuriIcons.Rounded.SkipPrevious,
                                     contentDescription = stringResource(Res.string.previous),
                                     tint = Color.White,
                                     modifier = Modifier.size(38.dp),
@@ -823,7 +823,7 @@ fun PlayerScreen(
                                     )
                                 } else {
                                     Icon(
-                                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                        imageVector = if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                                         contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
                                         tint = Color.Black,
                                         modifier = Modifier.size(38.dp),
@@ -839,7 +839,7 @@ fun PlayerScreen(
                                 modifier = Modifier.size(56.dp),
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                                    imageVector = AuriIcons.Rounded.SkipNext,
                                     contentDescription = stringResource(Res.string.next),
                                     tint = Color.White,
                                     modifier = Modifier.size(38.dp),
@@ -855,7 +855,7 @@ fun PlayerScreen(
                             ) {
                                 val isRepeatActive = repeatMode != 0
                                 Icon(
-                                    imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                                    imageVector = if (repeatMode == 1) AuriIcons.Rounded.RepeatOne else AuriIcons.Rounded.Repeat,
                                     contentDescription = stringResource(Res.string.repeat),
                                     tint = if (isRepeatActive) MaterialTheme.colorScheme.primary else Color.White,
                                     modifier = Modifier.size(24.dp),
@@ -890,7 +890,7 @@ fun PlayerScreen(
                         }
                         IconButton(onClick = viewModel::previous) {
                             Icon(
-                                MetrolistIcons.Rounded.SkipPrevious,
+                                AuriIcons.Rounded.SkipPrevious,
                                 contentDescription = stringResource(Res.string.previous),
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp),
@@ -898,7 +898,7 @@ fun PlayerScreen(
                         }
                         IconButton(onClick = viewModel::togglePlayPause) {
                             Icon(
-                                if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                                 contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
                                 tint = Color.White,
                                 modifier = Modifier.size(32.dp),
@@ -906,7 +906,7 @@ fun PlayerScreen(
                         }
                         IconButton(onClick = viewModel::next) {
                             Icon(
-                                MetrolistIcons.Rounded.SkipNext,
+                                AuriIcons.Rounded.SkipNext,
                                 contentDescription = stringResource(Res.string.next),
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp),
@@ -954,7 +954,7 @@ fun PlayerScreen(
                         ) {
                             IconButton(onClick = { viewModel.setLyricsVisible(false) }) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    imageVector = AuriIcons.Outlined.KeyboardArrowDown,
                                     contentDescription = stringResource(Res.string.collapse),
                                     tint = Color.White,
                                 )
@@ -968,7 +968,7 @@ fun PlayerScreen(
                             Spacer(modifier = Modifier.weight(1f))
                             IconButton(onClick = { showLyricsOffsetEditor = !showLyricsOffsetEditor }) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Sync,
+                                    imageVector = AuriIcons.Outlined.Sync,
                                     contentDescription = stringResource(Res.string.edit_lyrics),
                                     tint = Color.White,
                                 )
@@ -980,7 +980,7 @@ fun PlayerScreen(
                                 }
                             }) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Share,
+                                    imageVector = AuriIcons.Outlined.Share,
                                     contentDescription = stringResource(Res.string.share),
                                     tint = Color.White,
                                 )

@@ -25,7 +25,7 @@ class PlaylistWidgetReceiver :
     AppWidgetProvider(),
     KoinComponent {
     private val playlistWidgetManager: PlaylistWidgetManager by inject()
-    private val widgetManager: MetrolistWidgetManager by inject()
+    private val widgetManager: AuriWidgetManager by inject()
 
     override fun onEnabled(context: Context) {
         CoroutineScope(Dispatchers.Main).launch {

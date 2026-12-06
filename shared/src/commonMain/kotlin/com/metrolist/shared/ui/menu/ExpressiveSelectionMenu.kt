@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.Scrollbar
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -108,7 +108,7 @@ fun <T> BoxScope.ExpressiveSelectionMenu(
                                 enabled = optionEnabled(option),
                                 selectedLeadingIcon = {
                                     Icon(
-                                        MetrolistIcons.Filled.Check,
+                                        AuriIcons.Filled.Check,
                                         contentDescription = null,
                                         modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                     )

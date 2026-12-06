@@ -8,7 +8,7 @@ import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.AuriInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +35,7 @@ suspend fun downloadSabrAudio(
                     checkNotNull(current.sabrBootstrap),
                     initialPlayerTimeMs = positionMs,
                     tokenSupplier = current.sabrTokenSupplier,
-                    logger = MetrolistInnerTubeLogger,
+                    logger = AuriInnerTubeLogger,
                 ).chunks()
             },
             renew = { current ->

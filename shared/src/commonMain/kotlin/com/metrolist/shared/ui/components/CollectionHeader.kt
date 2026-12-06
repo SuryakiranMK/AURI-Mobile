@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.go_back
 import com.metrolist.shared.generated.resources.more_options
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -115,7 +115,7 @@ fun DetailBackButton(
         shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(
-            MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+            AuriIcons.AutoMirrored.Filled.ArrowBack,
             contentDescription = stringResource(Res.string.go_back),
             tint = MaterialTheme.colorScheme.onSurface,
         )
@@ -156,7 +156,7 @@ fun CollectionHeaderNavigation(
                                 .navigationPopupSource(),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                        Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
                     }
                 }
             }

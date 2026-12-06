@@ -154,7 +154,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
@@ -651,7 +651,7 @@ fun PlaylistScreen(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                AuriIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
                             )
                         }
@@ -662,7 +662,7 @@ fun PlaylistScreen(
                             onClick = { showMenu = true },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more))
+                            Icon(AuriIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more))
                         }
                     },
                     colors =
@@ -913,7 +913,7 @@ fun PlaylistScreen(
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        MetrolistIcons.Default.MoreVert,
+                                        AuriIcons.Default.MoreVert,
                                         contentDescription = stringResource(Res.string.more),
                                     )
                                 }
@@ -1328,7 +1328,7 @@ private fun AddSongResultRow(
                 Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                 SongMetadataRow(song)
             }
-            Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.add))
+            Icon(AuriIcons.Default.Add, contentDescription = stringResource(Res.string.add))
         }
     }
 }

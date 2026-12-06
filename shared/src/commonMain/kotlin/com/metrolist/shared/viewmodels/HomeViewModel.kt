@@ -551,7 +551,7 @@ class HomeViewModel(
                     previousBlocks = blocks
                     val currentState = _uiState.value
                     val selectedChip = currentState.selectedChip
-                    val visibleSelectedChip = selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
+                    val visibleSelectedChip = selectedChip?.takeUnless { it.isPodcastChip }
                     if (selectedChip != visibleSelectedChip) {
                         contentLoadGeneration++
                         cancelPagination()
@@ -612,7 +612,7 @@ class HomeViewModel(
                             _uiState.value = HomeUiState(isLoading = true)
                         }
                         previousSession = session
-                        val selectedChip = _uiState.value.selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
+                        val selectedChip = _uiState.value.selectedChip?.takeUnless { it.isPodcastChip }
                         loadHomeData(
                             params = selectedChip?.params,
                             browseId = selectedChip?.browseId ?: "FEmusic_home",
@@ -628,7 +628,7 @@ class HomeViewModel(
                     .drop(1)
                     .collect { connected ->
                         if (connected) {
-                            val selectedChip = _uiState.value.selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
+                            val selectedChip = _uiState.value.selectedChip?.takeUnless { it.isPodcastChip }
                             loadHomeData(
                                 params = selectedChip?.params,
                                 browseId = selectedChip?.browseId ?: "FEmusic_home",
@@ -1656,7 +1656,7 @@ class HomeViewModel(
 
     fun refresh(onComplete: () -> Unit) {
         chipContentCache = emptyMap()
-        val selectedChip = _uiState.value.selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
+        val selectedChip = _uiState.value.selectedChip?.takeUnless { it.isPodcastChip }
         loadHomeData(
             params = selectedChip?.params,
             browseId = selectedChip?.browseId ?: "FEmusic_home",
@@ -1672,7 +1672,7 @@ class HomeViewModel(
         cachedSelectedChipContent = null
         chipContentCache = emptyMap()
         Settings.shared.lastHomePageJson = ""
-        val selectedChip = _uiState.value.selectedChip?.takeUnless { Settings.shared.hidePodcasts && it.isPodcastChip }
+        val selectedChip = _uiState.value.selectedChip?.takeUnless { it.isPodcastChip }
         loadHomeData(
             params = selectedChip?.params,
             browseId = selectedChip?.browseId ?: "FEmusic_home",
@@ -1737,7 +1737,7 @@ class HomeViewModel(
     }
 
     fun toggleChip(chip: Chip?) {
-        if (chip?.isPodcastChip == true && Settings.shared.hidePodcasts) return
+        if (chip?.isPodcastChip == true) return
         val currentState = _uiState.value
         val currentChip = currentState.selectedChip
         val pendingChip = publishedPrimaryChipContent.value?.takeIf { it.first == contentLoadGeneration }?.second
@@ -2383,7 +2383,7 @@ internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.Ho
     return copy(
         data = data?.let { BlockedContent.filterSections(it, snapshot) },
         discoverySections = BlockedContent.filterSections(discoverySections, snapshot),
-        chips = chips.filterPodcastChips(Settings.shared.hidePodcasts),
+        chips = chips.filterPodcastChips(),
         trending = BlockedContent.filterSongs(trending, snapshot),
         albumCharts = BlockedContent.filterItems(albumCharts, snapshot).filterIsInstance<AlbumItem>(),
         quickPicks = BlockedContent.filterSongs(quickPicks, snapshot),
@@ -2406,7 +2406,7 @@ internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.Ho
         sections = BlockedContent.filterSections(sections.withLibraryMusicAlbumsOnly(), snapshot),
         chipFeeds =
             chipFeeds.map { feed ->
-                if (Settings.shared.hidePodcasts && feed.chip.isPodcastChip) {
+                if (feed.chip.isPodcastChip) {
                     feed.copy(sections = emptyList(), continuation = null)
                 } else {
                     feed.copy(sections = BlockedContent.filterSections(feed.sections.withLibraryMusicAlbumsOnly(), snapshot))
@@ -2491,7 +2491,7 @@ internal fun homeChipsForSelection(
     chips: List<Chip>,
     selectedChip: Chip?,
 ): List<Chip> =
-    chips.map { chip ->
+    chips.filterPodcastChips().map { chip ->
         if (chip.title == selectedChip?.title) selectedChip else chip
     }
 
@@ -2583,7 +2583,7 @@ private fun homeFilterIdentity() =
         artists = BlockedContent.artists().mapTo(mutableSetOf()) { "${it.id}:${it.name}" },
         settings =
             Settings.shared.run {
-                listOf(explicitOnly, hideExplicit && !explicitOnly, hideVideoSongs, hideNonMusicalVideos, hidePodcasts)
+                listOf(explicitOnly, hideExplicit && !explicitOnly, hideVideoSongs, hideNonMusicalVideos)
             },
         minimumDuration = Settings.shared.run { if (hideShortSongs) minimumSongDurationSeconds.toLong() else 0L },
         aiArtists = Settings.shared.run { if (blockAiSlopArtists) AiSlopBlocklist.parse(aiSlopBlocklistCache) else emptySet() },

@@ -47,7 +47,7 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.uiEnhanced
 import org.jetbrains.compose.resources.stringResource
 
@@ -158,7 +158,7 @@ private fun QueueMenuHeader(
         onLike?.let { action ->
             IconButton(onClick = action, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                    imageVector = if (isLiked) AuriIcons.Filled.Favorite else AuriIcons.Outlined.FavoriteBorder,
                     contentDescription = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
                     tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -98,7 +98,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.utils.artworkBlur
@@ -394,7 +394,7 @@ fun MiniPlayer(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.PlayArrow,
+                                    imageVector = AuriIcons.Outlined.PlayArrow,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -503,7 +503,7 @@ fun MiniPlayer(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                    imageVector = if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
                                     tint = contentColor,
                                 )
@@ -521,7 +521,7 @@ fun MiniPlayer(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Rounded.SkipNext,
+                                imageVector = AuriIcons.Rounded.SkipNext,
                                 contentDescription = stringResource(Res.string.next),
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )

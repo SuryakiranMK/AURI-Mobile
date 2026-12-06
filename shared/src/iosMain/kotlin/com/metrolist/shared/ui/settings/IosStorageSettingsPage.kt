@@ -53,7 +53,7 @@ import com.metrolist.shared.storage.cacheAllocationBytes
 import com.metrolist.shared.storage.imageCacheLimitOptions
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.storage.storageUsageFraction
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException
@@ -217,7 +217,7 @@ fun IosStorageSettingsPage(
         )
         StorageSection {
             StorageUsageRow(
-                MetrolistIcons.Outlined.Download,
+                AuriIcons.Outlined.Download,
                 downloadsTitle,
                 sizeLabel(usage?.downloadBytes ?: 0L),
                 storageUsageFraction(usage?.downloadBytes ?: 0L, capacity),
@@ -231,7 +231,7 @@ fun IosStorageSettingsPage(
                 onClickLabel = clearDownloads,
             )
             StorageUsageRow(
-                MetrolistIcons.Outlined.MusicNote,
+                AuriIcons.Outlined.MusicNote,
                 songTitle,
                 sizeLabel(usage?.cacheBytes ?: 0L),
                 storageUsageFraction(usage?.cacheBytes ?: 0L, if (maxCacheMb < 0) capacity else maxCacheMb * 1024L * 1024L),
@@ -239,7 +239,7 @@ fun IosStorageSettingsPage(
                 onClickLabel = clearSongs,
             )
             StorageUsageRow(
-                MetrolistIcons.Outlined.Image,
+                AuriIcons.Outlined.Image,
                 imageTitle,
                 sizeLabel(imageBytes),
                 storageUsageFraction(imageBytes, maxImageMb * 1024L * 1024L),

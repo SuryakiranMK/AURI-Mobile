@@ -46,9 +46,8 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.equalizer.EqualizerDialog
-import com.metrolist.shared.ui.equalizer.MetroEqSheet
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.equalizer.AuriEqualizerSheet
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
@@ -178,34 +177,27 @@ internal class MobilePlayerPlatform(
         var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
         if (showEqualizer) {
-            EqualizerDialog(
+            AuriEqualizerSheet(
                 onDismiss = onDismiss,
+                varispeed = Settings.shared.varispeed,
                 isAudioProcessingAvailable = playbackState.isAudioProcessingAvailable,
-                metroEqContent = { close, searchAutoEq ->
-                    MetroEqSheet(
-                        onDismiss = close,
-                        initialAutoEqSearch = searchAutoEq,
-                        varispeed = Settings.shared.varispeed,
-                        isAudioProcessingAvailable = playbackState.isAudioProcessingAvailable,
-                    ) { onBack ->
-                        Column {
-                            if (!playbackState.isPitchProcessingAvailable) {
-                                Text(stringResource(Res.string.playback_pitch))
-                                Text(stringResource(Res.string.unavailable))
-                            }
-                            TempoPitchControls(
-                                speed = playbackState.playbackSpeed,
-                                pitch = playbackState.playbackPitch,
-                                onSpeedChange = controller::setPlaybackSpeed,
-                                onPitchChange = if (playbackState.isPitchProcessingAvailable) controller::setPlaybackPitch else null,
-                                speedEnabled = !inRoom,
-                                varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
+            ) { onBack ->
+                Column {
+                    if (!playbackState.isPitchProcessingAvailable) {
+                        Text(stringResource(Res.string.playback_pitch))
+                        Text(stringResource(Res.string.unavailable))
                     }
-                },
-            )
+                    TempoPitchControls(
+                        speed = playbackState.playbackSpeed,
+                        pitch = playbackState.playbackPitch,
+                        onSpeedChange = controller::setPlaybackSpeed,
+                        onPitchChange = if (playbackState.isPitchProcessingAvailable) controller::setPlaybackPitch else null,
+                        speedEnabled = !inRoom,
+                        varispeed = Settings.shared.varispeed,
+                        onDone = onBack,
+                    )
+                }
+            }
             return
         }
         PopupVisibility(visible = showTempoPitch) {
@@ -294,13 +286,13 @@ internal class MobilePlayerPlatform(
                                 tempoPitchMenuAction(varispeed = Settings.shared.varispeed) { showTempoPitch = true },
                                 playerSession?.takeUnless { isGuest }?.let {
                                     PlayerMenuAction(
-                                        icon = MetrolistIcons.Outlined.Bedtime,
+                                        icon = AuriIcons.Outlined.Bedtime,
                                         title = stringResource(Res.string.sleep_timer),
                                         onClick = { showSleepTimer = true },
                                     )
                                 },
                                 PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Group,
+                                    icon = AuriIcons.Outlined.Group,
                                     title = stringResource(Res.string.listen_together),
                                     onClick = {
                                         onDismiss()

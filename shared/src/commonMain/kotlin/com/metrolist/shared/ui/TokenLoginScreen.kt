@@ -82,7 +82,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ExpressiveSwitch
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -406,7 +406,7 @@ fun TokenLoginScreen(
                 title = { Text(stringResource(Res.string.token_login_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, enabled = !isSaving, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
             )
@@ -429,7 +429,7 @@ fun TokenLoginScreen(
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Icon(MetrolistIcons.Outlined.Warning, null)
+                            Icon(AuriIcons.Outlined.Warning, null)
                             Column {
                                 Text(
                                     stringResource(Res.string.token_login_sensitive_warning_title),
@@ -457,7 +457,7 @@ fun TokenLoginScreen(
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(MetrolistIcons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(AuriIcons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         stringResource(Res.string.token_adv_login_description),
                         style = MaterialTheme.typography.bodySmall,

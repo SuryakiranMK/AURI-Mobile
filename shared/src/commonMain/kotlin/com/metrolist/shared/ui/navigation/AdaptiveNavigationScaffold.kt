@@ -100,7 +100,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -496,7 +496,7 @@ private fun <T> DesktopWideNavigationRail(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            MetrolistIcons.Filled.Menu,
+                                            AuriIcons.Filled.Menu,
                                             contentDescription = stringResource(Res.string.expand_sidebar),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(24.dp),
@@ -774,7 +774,7 @@ private fun <T> EditingSidebarNavItem(
         }
 
         Icon(
-            MetrolistIcons.Default.DragIndicator,
+            AuriIcons.Default.DragIndicator,
             contentDescription = stringResource(Res.string.drag_to_reorder_x, item.label),
             tint = if (isDragging || isHandleHovered) colorScheme.primary else colorScheme.onSurfaceVariant,
             modifier =

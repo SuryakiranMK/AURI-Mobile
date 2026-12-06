@@ -9,7 +9,6 @@ internal data class AudioOffloadEligibility(
     val speed: Float,
     val pitch: Float,
     val crossfade: Boolean,
-    val meterActive: Boolean,
     val audioResourceAvailable: Boolean,
     val outputFailed: Boolean = false,
 ) {
@@ -20,5 +19,5 @@ internal data class AudioOffloadEligibility(
                 normalizationGain == 1f &&
                 !skipSilence &&
                 speed == 1f && pitch == 1f &&
-                !crossfade && !meterActive
+                !crossfade
 }

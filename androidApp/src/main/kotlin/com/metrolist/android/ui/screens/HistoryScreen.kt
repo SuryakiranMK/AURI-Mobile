@@ -26,7 +26,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.screens.DeleteHistoryDialog
 import com.metrolist.shared.ui.screens.EditHistoryDialog
@@ -108,14 +108,14 @@ fun HistoryScreen(
             showEditAction = false,
             leadingPrimaryActions =
                 listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit)) {
+                    PlayerMenuAction(AuriIcons.Outlined.Edit, stringResource(Res.string.edit)) {
                         menuEntry = null
                         editEntry = entry
                     },
                 ),
             trailingPrimaryActions =
                 listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete)) {
+                    PlayerMenuAction(AuriIcons.Outlined.Delete, stringResource(Res.string.delete)) {
                         menuEntry = null
                         deleteEntry = entry
                     },

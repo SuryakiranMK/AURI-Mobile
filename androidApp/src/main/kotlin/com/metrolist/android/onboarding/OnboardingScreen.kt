@@ -61,7 +61,7 @@ import com.metrolist.shared.generated.resources.onboarding_feature_oled
 import com.metrolist.shared.generated.resources.onboarding_restore_backup
 import com.metrolist.shared.generated.resources.onboarding_signin_ytm
 import com.metrolist.shared.generated.resources.onboarding_title_composite
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.theme.CosmicCyberCyan
 import com.metrolist.shared.ui.theme.CosmicDarkObsidian
 import com.metrolist.shared.ui.theme.CosmicElectricViolet
@@ -216,7 +216,7 @@ internal fun OnboardingScreen(
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.AutoMirrored.Filled.Login,
+                                imageVector = AuriIcons.AutoMirrored.Filled.Login,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -244,7 +244,7 @@ internal fun OnboardingScreen(
                                 ),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.MusicNote,
+                                imageVector = AuriIcons.Outlined.MusicNote,
                                 contentDescription = null,
                                 tint = CosmicCyberCyan,
                                 modifier = Modifier.size(20.dp),

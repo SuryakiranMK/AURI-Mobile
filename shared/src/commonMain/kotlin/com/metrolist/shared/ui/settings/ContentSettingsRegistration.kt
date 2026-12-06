@@ -26,8 +26,7 @@ import com.metrolist.shared.settings.AiSlopBlocklist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongShareLink
-import com.metrolist.shared.settings.updateDefaultOpenTab
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -57,7 +56,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
         id = SettingsPageId.CONTENT,
         title = stringResource(Res.string.settings_content_title),
         subtitle = stringResource(Res.string.settings_content_description),
-        icon = MetrolistIcons.Outlined.Language,
+        icon = AuriIcons.Outlined.Language,
         tone = SettingsTone.ROSE,
     ) {
         host.onSwitchYouTubeChannel?.let { switchChannel ->
@@ -192,19 +191,6 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 valueFormatter = { stringResource(Res.string.settings_seconds_value, it.roundToInt()) },
             ) {
                 settings.minimumSongDurationSeconds = it.roundToInt()
-                BlockedContent.contentFiltersChanged()
-                host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
-            }
-            switch(
-                id = "hidePodcasts",
-                title = stringResource(Res.string.hide_podcasts),
-                description = stringResource(Res.string.hide_podcasts_desc),
-                checked = settings.hidePodcasts,
-            ) {
-                settings.hidePodcasts = it
-                if (it && settings.defaultOpenTab == "PODCASTS") {
-                    settings.updateDefaultOpenTab("LIBRARY")
-                }
                 BlockedContent.contentFiltersChanged()
                 host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
             }

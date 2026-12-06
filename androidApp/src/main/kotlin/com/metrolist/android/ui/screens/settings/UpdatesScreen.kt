@@ -142,7 +142,7 @@ import com.metrolist.shared.generated.resources.updates_size
 import com.metrolist.shared.generated.resources.updates_status_current
 import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.generated.resources.updates_version
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
 import com.metrolist.shared.ui.update.GitHubMarkdown
@@ -309,7 +309,7 @@ fun UpdatesScreen(
                 listOf(
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.updates_share_apk),
-                        icon = MetrolistIcons.Outlined.Share,
+                        icon = AuriIcons.Outlined.Share,
                         onClick = {
                             scope.launch {
                                 try {
@@ -415,9 +415,9 @@ private fun statusItem(
             ),
         icon =
             when {
-                pending -> MetrolistIcons.Filled.NewReleases
-                state is AppUpdateState.Error -> MetrolistIcons.Filled.Error
-                else -> MetrolistIcons.Filled.Verified
+                pending -> AuriIcons.Filled.NewReleases
+                state is AppUpdateState.Error -> AuriIcons.Filled.Error
+                else -> AuriIcons.Filled.Verified
             },
         iconTint =
             when {
@@ -569,7 +569,7 @@ fun UpdateDetailsScreen(
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                AuriIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(if (crashRecovery) Res.string.crash_back else Res.string.back),
                             )
                         }

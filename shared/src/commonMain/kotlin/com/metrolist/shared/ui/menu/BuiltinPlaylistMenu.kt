@@ -28,7 +28,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +63,7 @@ fun BuiltinPlaylistMenuButton(
             onClick = { expanded = true },
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+            Icon(AuriIcons.Default.MoreVert, stringResource(Res.string.more_options))
         }
         DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {

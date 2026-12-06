@@ -183,7 +183,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.theme.ComponentShapes
@@ -313,7 +313,7 @@ fun RecognitionScreen(
         actions = {
             IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.History,
+                    imageVector = AuriIcons.Outlined.History,
                     contentDescription = stringResource(Res.string.recognition_history),
                 )
             }
@@ -504,7 +504,7 @@ fun RecognitionHistoryContent(
                     },
                     leadingIcon = {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = AuriIcons.Default.Search,
                             contentDescription = null,
                         )
                     },
@@ -512,7 +512,7 @@ fun RecognitionHistoryContent(
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Clear,
+                                    imageVector = AuriIcons.Default.Clear,
                                     contentDescription = stringResource(Res.string.clear_search),
                                 )
                             }
@@ -640,7 +640,7 @@ private fun RecognitionHistoryRow(
             }
             IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Delete,
+                    imageVector = AuriIcons.Outlined.Delete,
                     contentDescription = stringResource(Res.string.delete),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -657,7 +657,7 @@ private fun RecognitionHistoryEmptyState(isSearching: Boolean) {
         verticalArrangement = Arrangement.Center,
     ) {
         RecognitionBlobIcon(
-            icon = MetrolistIcons.Outlined.History,
+            icon = AuriIcons.Outlined.History,
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             blobSize = 140.dp,
@@ -852,10 +852,10 @@ private fun RecognitionHero(
                 Crossfade(targetState = kind, animationSpec = tween(250), label = "hero_icon") { target ->
                     val icon =
                         when (target) {
-                            HeroKind.Capture, HeroKind.NoMic -> MetrolistIcons.Rounded.Mic
-                            HeroKind.Processing -> MetrolistIcons.Rounded.MusicNote
-                            HeroKind.NoMatch -> MetrolistIcons.Filled.SearchOff
-                            HeroKind.Error -> MetrolistIcons.Filled.Error
+                            HeroKind.Capture, HeroKind.NoMic -> AuriIcons.Rounded.Mic
+                            HeroKind.Processing -> AuriIcons.Rounded.MusicNote
+                            HeroKind.NoMatch -> AuriIcons.Filled.SearchOff
+                            HeroKind.Error -> AuriIcons.Filled.Error
                             HeroKind.None -> null
                         }
                     val tint =
@@ -944,7 +944,7 @@ private fun RecognitionCaptureFooter(
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.Outlined.Close,
+                        imageVector = AuriIcons.Outlined.Close,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1078,7 +1078,7 @@ private fun RecognitionSuccessState(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Filled.Check,
+                    imageVector = AuriIcons.Filled.Check,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                 )
@@ -1269,7 +1269,7 @@ private fun RecognitionResultActions(
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = AuriIcons.Rounded.PlayArrow,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
@@ -1293,7 +1293,7 @@ private fun RecognitionResultActions(
                     modifier = Modifier.width(ResultIconButtonWidth),
                 ) {
                     Icon(
-                        imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                        imageVector = if (isLiked) AuriIcons.Filled.Favorite else AuriIcons.Outlined.FavoriteBorder,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )
@@ -1308,7 +1308,7 @@ private fun RecognitionResultActions(
                     modifier = Modifier.width(ResultIconButtonWidth),
                 ) {
                     Icon(
-                        imageVector = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                        imageVector = AuriIcons.AutoMirrored.Outlined.PlaylistAdd,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )
@@ -1329,7 +1329,7 @@ private fun RecognitionResultActions(
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.Mic,
+                    imageVector = AuriIcons.Rounded.Mic,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                 )
@@ -1349,7 +1349,7 @@ private fun RecognitionResultActions(
                 modifier = Modifier.width(ResultIconButtonWidth),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Close,
+                    imageVector = AuriIcons.Outlined.Close,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
                 )
@@ -1432,7 +1432,7 @@ private fun RecognitionMessageContent(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(
-                    imageVector = MetrolistIcons.Outlined.Refresh,
+                    imageVector = AuriIcons.Outlined.Refresh,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

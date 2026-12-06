@@ -17,11 +17,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun rememberMetrolistSettingsRegistry(
+fun rememberAuriSettingsRegistry(
     host: SharedSettingsHost,
     @Suppress("UNUSED_PARAMETER") settingsRevision: Int,
 ): SettingsUiRegistry {
@@ -56,8 +56,6 @@ fun rememberMetrolistSettingsRegistry(
                                     Res.string.image_cache,
                                     Res.string.max_image_cache_size,
                                     Res.string.clear_image_cache,
-                                    Res.string.music_video_quality,
-                                    Res.string.clear_music_video_cache,
                                 ),
                             )
                             if (host.platform == SettingsPlatform.ANDROID) {
@@ -106,11 +104,8 @@ fun rememberMetrolistSettingsRegistry(
 
                     SettingsPageId.EQUALIZER -> {
                         listOf(
-                            Res.string.metroeq_presets,
-                            Res.string.metroeq_profiles,
-                            Res.string.equalizer_create_custom,
-                            Res.string.import_profile,
-                            Res.string.eq_wizard,
+                            Res.string.auri_eq_presets,
+                            Res.string.auri_eq_custom,
                             Res.string.import_from_file,
                         )
                     }
@@ -140,8 +135,8 @@ fun rememberMetrolistSettingsRegistry(
 
                     SettingsPageId.ABOUT -> {
                         listOf(
-                            Res.string.credits_creator_section,
-                            Res.string.credits_collaborators_section,
+                            Res.string.about_auri_creator,
+                            Res.string.about_upstream_credits,
                             Res.string.brand_github,
                             Res.string.brand_discord,
                             Res.string.brand_telegram,
@@ -161,86 +156,98 @@ fun rememberMetrolistSettingsRegistry(
 
     customPage(
         SettingsPageId.EQUALIZER,
-        stringResource(Res.string.metroeq),
+        stringResource(Res.string.auri_eq_settings_title),
         stringResource(Res.string.settings_equalizer_overview),
-        MetrolistIcons.Outlined.BarChart,
+        AuriIcons.Outlined.BarChart,
         SettingsTone.PURPLE,
     )
     customPage(
         SettingsPageId.ANDROID_AUTO,
         stringResource(Res.string.android_auto_title),
         stringResource(Res.string.settings_android_auto_overview),
-        MetrolistIcons.Outlined.Settings,
+        AuriIcons.Outlined.Settings,
         SettingsTone.ORANGE,
     )
     customPage(
         SettingsPageId.STORAGE,
         stringResource(Res.string.storage),
         host.storageSummary,
-        MetrolistIcons.Outlined.Storage,
+        AuriIcons.Outlined.Storage,
         SettingsTone.GOLD,
     )
     customPage(
         SettingsPageId.BACKUP_RESTORE,
         stringResource(Res.string.backup_restore_title),
         stringResource(Res.string.settings_backup_restore_description),
-        MetrolistIcons.Outlined.SettingsBackupRestore,
+        AuriIcons.Outlined.SettingsBackupRestore,
         SettingsTone.GOLD,
     )
     customPage(
         SettingsPageId.UPDATES,
         stringResource(Res.string.settings_updates_title),
         settingsPageSubtitle(stringResource(Res.string.settings_updates_overview), host.updateSummary),
-        MetrolistIcons.Outlined.Update,
+        AuriIcons.Outlined.Update,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.DEVTOOLS,
         stringResource(Res.string.devtools_title),
         stringResource(Res.string.settings_devtools_overview),
-        MetrolistIcons.Outlined.Settings,
+        AuriIcons.Outlined.Settings,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.ABOUT,
         stringResource(Res.string.settings_about_title),
         stringResource(Res.string.settings_about_overview),
-        MetrolistIcons.Outlined.Info,
+        AuriIcons.Outlined.Info,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.UPDATE_DETAILS,
         stringResource(Res.string.updates_title),
         stringResource(Res.string.settings_release_overview),
-        MetrolistIcons.Outlined.Update,
+        AuriIcons.Outlined.Update,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.PLAYBACK_BENCHMARK,
         stringResource(Res.string.devtools_playback_benchmark_title),
         stringResource(Res.string.devtools_playback_benchmark_description),
-        MetrolistIcons.Outlined.Settings,
+        AuriIcons.Outlined.Settings,
         SettingsTone.NEUTRAL,
     )
     customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
-        MetrolistIcons.Outlined.AddLink,
+        AuriIcons.Outlined.AddLink,
+        SettingsTone.BLUE,
+    )
+    customPage(
+        SettingsPageId.STATISTICS,
+        stringResource(Res.string.settings_statistics_new),
+        stringResource(Res.string.settings_statistics_overview),
+        AuriIcons.Outlined.BarChart,
+        SettingsTone.PURPLE,
+    )
+    customPage(
+        SettingsPageId.INTEGRATIONS,
+        stringResource(Res.string.settings_connections_new),
+        stringResource(Res.string.settings_connections_overview),
+        AuriIcons.Outlined.Api,
         SettingsTone.BLUE,
     )
 
-    builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
-    )
+    builder.rootGroup(stringResource(Res.string.settings_interface), SettingsPageId.APPEARANCE)
     builder.rootGroup(
         stringResource(Res.string.settings_playback),
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(stringResource(Res.string.settings_content_title), SettingsPageId.CONTENT)
+    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY, SettingsPageId.STATISTICS)
+    builder.rootGroup(stringResource(Res.string.settings_connections), SettingsPageId.INTEGRATIONS)
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
         *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
@@ -259,5 +266,6 @@ fun rememberMetrolistSettingsRegistry(
         ).filter { it in host.availablePages }
             .toTypedArray(),
     )
-    return organizeSettingsRegistry(builder.build())
+    val registry = organizeSettingsRegistry(builder.build())
+    return if (host.platform == SettingsPlatform.ANDROID) registry.forAuriAndroid() else registry
 }

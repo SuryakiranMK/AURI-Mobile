@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.filter_featured_playlists
 import com.metrolist.shared.generated.resources.filter_videos
 import com.metrolist.shared.generated.resources.forgotten_favorites
 import com.metrolist.shared.generated.resources.grid_view
+import com.metrolist.shared.generated.resources.history
 import com.metrolist.shared.generated.resources.history_sort_listening_time
 import com.metrolist.shared.generated.resources.home_unavailable
 import com.metrolist.shared.generated.resources.keep_listening
@@ -68,12 +69,12 @@ import com.metrolist.shared.generated.resources.playlist_reorder
 import com.metrolist.shared.generated.resources.playlists
 import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.podcasts
-import com.metrolist.shared.generated.resources.podcasts_for_you
 import com.metrolist.shared.generated.resources.profiles
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.generated.resources.recap
 import com.metrolist.shared.generated.resources.recent_from_searches
 import com.metrolist.shared.generated.resources.recent_searches
+import com.metrolist.shared.generated.resources.recently_played
 import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.recommended
 import com.metrolist.shared.generated.resources.remove_from_recent_question
@@ -87,7 +88,7 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_library
 import com.metrolist.shared.generated.resources.search_no_results
-import com.metrolist.shared.generated.resources.search_songs_artists_podcasts
+import com.metrolist.shared.generated.resources.search_songs_artists
 import com.metrolist.shared.generated.resources.show_less
 import com.metrolist.shared.generated.resources.show_more
 import com.metrolist.shared.generated.resources.shuffle
@@ -117,7 +118,7 @@ import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.CollectionFilterBarText
 import com.metrolist.shared.ui.components.PlaylistOrderControlsText
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -139,7 +140,6 @@ fun homeContentText() =
         speedDial = stringResource(Res.string.speed_dial),
         newReleases = stringResource(Res.string.new_releases),
         similarTo = stringResource(Res.string.similar_to),
-        podcastsForYou = stringResource(Res.string.podcasts_for_you),
         charts = stringResource(Res.string.most_viewed_videos),
         albumCharts = stringResource(Res.string.albums),
         editorialPlaylists = stringResource(Res.string.filter_featured_playlists),
@@ -200,17 +200,25 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         "liked",
                         stringResource(Res.string.liked),
                         stringResource(Res.string.library_favorite_songs),
-                        MetrolistIcons.Rounded.FavoriteBorder,
+                        AuriIcons.Rounded.FavoriteBorder,
                     ),
                 )
             }
+            add(
+                LibraryAutoPlaylist(
+                    "history",
+                    stringResource(Res.string.recently_played),
+                    stringResource(Res.string.history),
+                    AuriIcons.Outlined.MusicHistory,
+                ),
+            )
             if (Settings.shared.showDownloadedPlaylist) {
                 add(
                     LibraryAutoPlaylist(
                         "downloaded",
                         stringResource(Res.string.filter_downloaded),
                         stringResource(Res.string.library_offline_songs),
-                        MetrolistIcons.Outlined.Download,
+                        AuriIcons.Outlined.Download,
                     ),
                 )
             }
@@ -220,7 +228,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         "top100",
                         stringResource(Res.string.my_top_100),
                         stringResource(Res.string.library_top_songs),
-                        MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
+                        AuriIcons.AutoMirrored.Outlined.TrendingUp,
                     ),
                 )
             }
@@ -230,7 +238,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         "cached",
                         stringResource(Res.string.cached_playlist),
                         stringResource(Res.string.library_cached_songs),
-                        MetrolistIcons.Outlined.Cached,
+                        AuriIcons.Outlined.Cached,
                     ),
                 )
             }
@@ -240,7 +248,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         "uploaded",
                         stringResource(Res.string.uploaded_playlist_name),
                         stringResource(Res.string.library_uploaded_songs),
-                        MetrolistIcons.Outlined.CloudUpload,
+                        AuriIcons.Outlined.CloudUpload,
                         badge = newLabel.takeIf { hasNewUploads },
                     ),
                 )
@@ -364,7 +372,7 @@ fun searchContentText() =
 fun searchScreenText() =
     SearchScreenText(
         contentText = searchContentText(),
-        searchPlaceholder = stringResource(Res.string.search_songs_artists_podcasts),
+        searchPlaceholder = stringResource(Res.string.search_songs_artists),
         back = stringResource(Res.string.back),
         clear = stringResource(Res.string.clear),
         microphoneContentDescription =

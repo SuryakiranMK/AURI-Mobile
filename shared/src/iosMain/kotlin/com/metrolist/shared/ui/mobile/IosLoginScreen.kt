@@ -67,7 +67,7 @@ import com.metrolist.shared.generated.resources.token_login
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.Logger
@@ -269,7 +269,7 @@ internal fun IosLoginScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = ::close, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        Icon(AuriIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 },
                 actions = {
@@ -291,7 +291,7 @@ internal fun IosLoginScreen(
                             onTokenLogin()
                         },
                         shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(MetrolistIcons.Outlined.Token, stringResource(Res.string.token_login)) }
+                    ) { Icon(AuriIcons.Outlined.Token, stringResource(Res.string.token_login)) }
                 },
             )
         },

@@ -35,7 +35,7 @@ import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -71,7 +71,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     page(
         id = SettingsPageId.APPEARANCE,
         title = stringResource(Res.string.appearance_title),
-        icon = MetrolistIcons.Outlined.Palette,
+        icon = AuriIcons.Outlined.Palette,
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
@@ -331,9 +331,23 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
                     navigation(
                         id = "playerStyle",
-                        title = stringResource(Res.string.appearance_player_style),
+                        title =
+                            stringResource(
+                                if (host.platform == SettingsPlatform.ANDROID) {
+                                    Res.string.player_artwork_background_new
+                                } else {
+                                    Res.string.appearance_player_style
+                                },
+                            ),
                         destination = SettingsPageId.PLAYER_STYLE,
-                        description = stringResource(Res.string.appearance_player_style_description),
+                        description =
+                            stringResource(
+                                if (host.platform == SettingsPlatform.ANDROID) {
+                                    Res.string.settings_player_backdrop_overview
+                                } else {
+                                    Res.string.appearance_player_style_description
+                                },
+                            ),
                     )
                 }
                 if (SettingsPageId.PLAYER_ARTWORK in host.availablePages) {
@@ -405,9 +419,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                             add(SettingsChoice("ARTISTS", stringResource(Res.string.artists)))
                             add(SettingsChoice("ALBUMS", stringResource(Res.string.albums)))
                             add(SettingsChoice("PLAYLISTS", stringResource(Res.string.playlists)))
-                            if (!settings.hidePodcasts) {
-                                add(SettingsChoice("PODCASTS", stringResource(Res.string.podcasts)))
-                            }
                         }
                         if (isEmpty()) add(SettingsChoice("MYSTERIOUS", stringResource(Res.string.mysterious_fourth_tab)))
                     }
@@ -417,7 +428,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         settings.showBottomNavHome,
                         settings.showBottomNavSearch,
                         settings.showBottomNavLibrary,
-                        settings.hidePodcasts,
                     )
                 choice(
                     id = "defaultOpenTab",
@@ -530,7 +540,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.FONTS,
             title = stringResource(Res.string.fonts),
             subtitle = stringResource(Res.string.settings_fonts_overview),
-            icon = MetrolistIcons.Outlined.Tune,
+            icon = AuriIcons.Outlined.Tune,
             tone = SettingsTone.ORANGE,
         ) {
             if (host.fontPrimaryActions.isNotEmpty()) {
@@ -615,9 +625,23 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         val sliderChoices = sliderStyleChoices()
         page(
             id = SettingsPageId.PLAYER_STYLE,
-            title = stringResource(Res.string.appearance_player_style),
-            subtitle = stringResource(Res.string.appearance_player_style_description),
-            icon = MetrolistIcons.Outlined.Tune,
+            title =
+                stringResource(
+                    if (host.platform == SettingsPlatform.ANDROID) {
+                        Res.string.player_artwork_background_new
+                    } else {
+                        Res.string.appearance_player_style
+                    },
+                ),
+            subtitle =
+                stringResource(
+                    if (host.platform == SettingsPlatform.ANDROID) {
+                        Res.string.settings_player_backdrop_overview
+                    } else {
+                        Res.string.appearance_player_style_description
+                    },
+                ),
+            icon = AuriIcons.Outlined.Tune,
             tone = SettingsTone.ROSE,
         ) {
             group("layout", stringResource(Res.string.layout)) {
@@ -738,7 +762,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.PLAYER_ARTWORK,
             title = stringResource(Res.string.artwork),
             subtitle = stringResource(Res.string.settings_artwork_overview),
-            icon = MetrolistIcons.Outlined.Palette,
+            icon = AuriIcons.Outlined.Palette,
             tone = SettingsTone.ROSE,
         ) {
             val isAndroid = host.platform == SettingsPlatform.ANDROID
@@ -836,7 +860,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             id = SettingsPageId.MINI_PLAYER_STYLE,
             title = stringResource(Res.string.appearance_mini_player),
             subtitle = stringResource(Res.string.settings_mini_player_overview),
-            icon = MetrolistIcons.Outlined.PlayArrow,
+            icon = AuriIcons.Outlined.PlayArrow,
             tone = SettingsTone.ROSE,
         ) {
             group("style", stringResource(Res.string.appearance_style)) {

@@ -1,6 +1,6 @@
 package com.metrolist.shared.utils
 
-fun getCurrentTimeMillis(): Long = MetrolistClock.nowMs()
+fun getCurrentTimeMillis(): Long = AuriClock.nowMs()
 
 fun formatDuration(
     durationMs: Long,

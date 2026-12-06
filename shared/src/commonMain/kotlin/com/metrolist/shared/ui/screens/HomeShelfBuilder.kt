@@ -315,26 +315,6 @@ object HomeShelfBuilder {
                 }
             }
 
-            if (isVisible("podcasts", text.podcastsForYou)) {
-                val uniquePodcasts =
-                    state.podcasts
-                        .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
-                if (uniquePodcasts.isNotEmpty() && seenShelfTitles.add(text.podcastsForYou.trim().lowercase())) {
-                    add(
-                        HomeShelf(
-                            key = "podcasts",
-                            title = text.podcastsForYou,
-                            items = uniquePodcasts,
-                            style = HomeShelfStyle.SONG_GRID,
-                            headerAction = HomeShelfHeaderAction.BROWSE,
-                            rows = 2,
-                            browseId = "FEmusic_immersive",
-                        ),
-                    )
-                }
-            }
-
             state.sections
                 .filter {
                     it.hasTitle && it.browseId?.startsWith("FEmusic_listen_again") != true &&
@@ -595,7 +575,6 @@ private fun HomeSection.toHomeShelf(
                 listOf(
                     text.keepListening,
                     text.newReleases,
-                    text.podcastsForYou,
                     text.moodsAndGenres,
                     text.editorialPlaylists,
                 ).any { section.title.equals(it, ignoreCase = true) } ||

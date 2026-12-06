@@ -50,8 +50,8 @@ import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
 import com.metrolist.android.utils.isAndroidTv
+import com.metrolist.android.widget.AuriWidgetManager
 import com.metrolist.android.widget.ExpressiveWidgetReceiver
-import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.PlaylistWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgetReceiver
@@ -69,6 +69,9 @@ import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.MiniPlayerType
+import com.metrolist.shared.settings.PlayerThumbnailStyle
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
@@ -198,6 +201,27 @@ class App :
                         }
                     },
                     start = {
+                        Settings.shared.enableLiquidGlass = false
+                        Settings.shared.uiEnhancements = true
+                        Settings.shared.playerCanvasEnabled = false
+                        Settings.shared.enableAppleMusicArtistVideos = false
+                        Settings.shared.videoViewerVisible = false
+                        Settings.shared.miniPlayerType = MiniPlayerType.MODERN
+                        Settings.shared.playerType = PlayerType.MODERN
+                        Settings.shared.playerThumbnailStyle = PlayerThumbnailStyle.COMPACT
+                        Settings.shared.useRoundedRectPlayButton = false
+                        Settings.shared.slimNavBar = true
+                        Settings.shared.floatingNavBar = false
+                        Settings.shared.floatingTopBar = false
+                        Settings.shared.forceBottomNavBar = true
+                        Settings.shared.immersivePlayer = false
+                        Settings.shared.persistentQueue = true
+                        Settings.shared.rememberShuffleAndRepeat = true
+                        Settings.shared.hideVideoSongs = true
+                        Settings.shared.hideNonMusicalVideos = true
+                        Settings.shared.preventDuplicateTracksInQueue = false
+                        Settings.shared.useLegacyShuffle = false
+                        Settings.shared.classicRecommendations = false
                         initializeApp(appStart)
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
@@ -272,7 +296,7 @@ class App :
 
     private suspend fun refreshInstalledWidgetsTheme() {
         runCatching {
-            get<MetrolistWidgetManager>().refreshWidgetsTheme()
+            get<AuriWidgetManager>().refreshWidgetsTheme()
         }.onFailure { error ->
             if (error is CancellationException) throw error
             Timber.tag(TAG).w(error, "Failed to refresh widgets after theme change")

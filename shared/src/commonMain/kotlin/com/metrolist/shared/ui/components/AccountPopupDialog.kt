@@ -24,7 +24,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.blockInput
 
-private val AccountPopupMaxWidth = 480.dp
+private val AccountPopupMaxWidth = 560.dp
 
 @Composable
 fun AccountPopupDialog(
@@ -97,16 +97,16 @@ fun AccountPopupDialog(
                                 .pointerInput(dismissRequest) {
                                     detectTapGestures(onTap = { dismissRequest() })
                                 },
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.BottomCenter,
                     ) {
                         AccountMenuContainer(
                             modifier =
                                 Modifier
-                                    .padding(16.dp)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp)
                                     .widthIn(max = AccountPopupMaxWidth)
                                     .fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
-                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             AccountMenuContent(
                                 isSignedIn = isSignedIn,

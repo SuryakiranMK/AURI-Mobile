@@ -91,7 +91,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
@@ -250,7 +250,7 @@ fun PlayerPrimaryControls(
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
-            Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
+            Icon(AuriIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
         }
 
         Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
@@ -298,7 +298,7 @@ fun PlayerPrimaryControls(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        if (isPlaying) AuriIcons.Rounded.Pause else AuriIcons.Rounded.PlayArrow,
                         if (showLabels) {
                             null
                         } else if (isPlaying) {
@@ -381,7 +381,7 @@ fun PlayerPrimaryControls(
                     .tvFocusHighlight(sideShape, scale = 1f)
                     .playerControlBlend(),
         ) {
-            Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+            Icon(AuriIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
         }
     }
 }
@@ -516,7 +516,7 @@ fun PlayerLikeShareButtons(
                                 modifier = Modifier.fillMaxSize(),
                             ) {
                                 Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) AuriIcons.Default.Check else AuriIcons.Outlined.Share,
                                     contentDescription = null,
                                     modifier = Modifier.size(iconSize),
                                 )
@@ -527,7 +527,7 @@ fun PlayerLikeShareButtons(
                         DropdownMenuItem(
                             leadingIcon = {
                                 Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
+                                    if (isCopied) AuriIcons.Default.Check else AuriIcons.Outlined.Share,
                                     contentDescription = null,
                                 )
                             },
@@ -571,7 +571,7 @@ fun PlayerLikeShareButtons(
                                 ).semantics { contentDescription = likeDesc },
                     ) {
                         Icon(
-                            if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                            if (isLiked) AuriIcons.Default.Favorite else AuriIcons.Outlined.FavoriteBorder,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                         )
@@ -581,7 +581,7 @@ fun PlayerLikeShareButtons(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                if (isLiked) AuriIcons.Default.Favorite else AuriIcons.Outlined.FavoriteBorder,
                                 contentDescription = null,
                             )
                         },
@@ -611,7 +611,7 @@ fun PlayerLikeShareButtons(
                         .navigationPopupSource(),
             ) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    AuriIcons.Default.MoreVert,
                     contentDescription = null,
                     modifier = Modifier.size(iconSize),
                 )

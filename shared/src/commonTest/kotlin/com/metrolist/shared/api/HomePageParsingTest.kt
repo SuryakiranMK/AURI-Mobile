@@ -526,7 +526,7 @@ class HomePageParsingTest {
         }
 
     @Test
-    fun homeKeepsPodcastLibraryShelvesSeparateFromSavedAlbums() =
+    fun homeExcludesPodcastLibraryShelvesWithoutLosingSavedAlbums() =
         runBlocking {
             for (browseId in listOf("FEmusic_library_non_music_audio_list", "FEmusic_library_podcasts")) {
                 for (podcastsFirst in listOf(false, true)) {
@@ -549,17 +549,12 @@ class HomePageParsingTest {
                     val music = libraryAlbumShelves(endpointInTitle = false)
                     val shelves = if (podcastsFirst) "$shows,$music" else "$music,$shows"
                     val page = repository("""{"contents":{"sectionListRenderer":{"contents":[$shelves]}}}""").getHomePageData()
-                    val source = page.sections.single { it.title == "Your shows" }
-                    assertIs<PodcastItem>(source.items.single())
-                    assertEquals("shows-params", source.params)
-                    assertEquals("shows-next", source.continuation)
 
                     fun visible(sections: List<HomeSection>) = uncategorizedHomeSections(mergeAndDeduplicateHomeSections(sections))
 
                     val sections = visible(page.sections)
-                    assertEquals(source, sections.single { it.title == "Your shows" })
+                    assertTrue(sections.none { it.title == "Your shows" })
                     assertTrue(sections.single { it.title == "De tu biblioteca" }.items.all { it is AlbumItem })
-                    assertFalse(source.isDesktopHomeDiscoverySection())
 
                     val (continued, _) =
                         repository("""{"continuationContents":{"sectionListContinuation":{"contents":[$shelves]}}}""")
@@ -567,16 +562,12 @@ class HomePageParsingTest {
                     assertEquals(sections, visible(continued))
 
                     val restored = HomeUiState(data = page.sections, sections = page.sections).withoutBlockedContent()
-                    assertEquals(source, restored.sections.single { it.title == "Your shows" })
-                    Settings.shared.hidePodcasts = true
                     assertTrue(
                         restored
-                            .withoutBlockedContent()
                             .sections
                             .flatMap { it.items }
                             .none { it is PodcastItem },
                     )
-                    Settings.shared.hidePodcasts = false
                 }
             }
         }

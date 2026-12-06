@@ -2,6 +2,6 @@ package com.metrolist.shared.utils
 
 import kotlin.time.Clock
 
-object MetrolistClock {
+object AuriClock {
     fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
 }

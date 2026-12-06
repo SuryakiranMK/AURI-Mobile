@@ -155,7 +155,7 @@ import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -425,7 +425,7 @@ fun MiniPlayer(
                     },
                 playbackActionIcon =
                     if (isListenTogetherGuest) {
-                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                        if (isMuted) AuriIcons.AutoMirrored.Filled.VolumeUp else AuriIcons.AutoMirrored.Filled.VolumeOff
                     } else {
                         null
                     },
@@ -1192,10 +1192,10 @@ private fun VintageMiniPlayerContent(
                 Icon(
                     imageVector =
                         when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isPlaying -> MetrolistIcons.Rounded.Pause
-                            else -> MetrolistIcons.Rounded.PlayArrow
+                            isListenTogetherGuest && isMuted -> AuriIcons.AutoMirrored.Filled.VolumeUp
+                            isListenTogetherGuest -> AuriIcons.AutoMirrored.Filled.VolumeOff
+                            isPlaying -> AuriIcons.Rounded.Pause
+                            else -> AuriIcons.Rounded.PlayArrow
                         },
                     contentDescription =
                         stringResource(
@@ -1226,7 +1226,7 @@ private fun VintageMiniPlayerContent(
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
+                imageVector = AuriIcons.Rounded.SkipNext,
                 contentDescription = stringResource(Res.string.next),
                 modifier = Modifier.size(28.dp),
             )

@@ -28,7 +28,7 @@ import com.metrolist.shared.generated.resources.enter_fullscreen
 import com.metrolist.shared.playback.IosMusicVideoSurfacePlayer
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -173,7 +173,7 @@ internal actual fun MobileMusicVideoSurface(
                 onClick = onFullscreenClick,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
             ) {
-                Icon(MetrolistIcons.Default.Fullscreen, contentDescription = stringResource(Res.string.enter_fullscreen))
+                Icon(AuriIcons.Default.Fullscreen, contentDescription = stringResource(Res.string.enter_fullscreen))
             }
         }
     }

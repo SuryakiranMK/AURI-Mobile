@@ -165,7 +165,7 @@ import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.vintageOnButtonColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -641,7 +641,7 @@ private fun LandscapePlayerCollapseButton(
         modifier = modifier.size(buttonSize).tvFocusHighlight(CircleShape).playerControlBlend(),
     ) {
         Icon(
-            imageVector = MetrolistIcons.Default.Close,
+            imageVector = AuriIcons.Default.Close,
             contentDescription = stringResource(Res.string.close),
             modifier = Modifier.size(24.dp),
         )
@@ -773,7 +773,7 @@ internal fun LandscapePlayerContent(
                         .playerControlBlend(),
             ) {
                 Icon(
-                    MetrolistIcons.Default.MoreVert,
+                    AuriIcons.Default.MoreVert,
                     contentDescription = stringResource(Res.string.more_options),
                     modifier = Modifier.size(20.dp),
                 )
@@ -1394,7 +1394,7 @@ private fun PlayerActionButtons(
                 shape = CircleShape,
             ) {
                 Icon(
-                    MetrolistIcons.Default.MoreHoriz,
+                    AuriIcons.Default.MoreHoriz,
                     contentDescription = stringResource(Res.string.more_lyrics_options),
                     modifier = Modifier.size(24.dp),
                 )
@@ -1504,7 +1504,7 @@ internal fun PlayerActionRow(
                                 },
                     ) {
                         Icon(
-                            if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                            if (isLyricsExpanded) AuriIcons.Default.FullscreenExit else AuriIcons.Default.Fullscreen,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -1514,7 +1514,7 @@ internal fun PlayerActionRow(
                     DropdownMenuItem(
                         leadingIcon = {
                             Icon(
-                                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                if (isLyricsExpanded) AuriIcons.Default.FullscreenExit else AuriIcons.Default.Fullscreen,
                                 contentDescription = null,
                             )
                         },
@@ -1543,7 +1543,7 @@ internal fun PlayerActionRow(
                                 .navigationPopupSource(),
                     ) {
                         Icon(
-                            MetrolistIcons.Default.MoreHoriz,
+                            AuriIcons.Default.MoreHoriz,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -1552,7 +1552,7 @@ internal fun PlayerActionRow(
                 menuContent = { menuState ->
                     DropdownMenuItem(
                         modifier = Modifier.navigationPopupSource(),
-                        leadingIcon = { Icon(MetrolistIcons.Default.MoreHoriz, contentDescription = null) },
+                        leadingIcon = { Icon(AuriIcons.Default.MoreHoriz, contentDescription = null) },
                         text = { Text(moreLyricsOptionsDescription) },
                         onClick = {
                             onShowLyricsMenu()

@@ -21,7 +21,6 @@ enum class AutomotiveAutoPlaylist(
     TOP("top100"),
     CACHED("cached"),
     UPLOADED("uploaded"),
-    PODCASTS("podcasts"),
     ;
 
     companion object {
@@ -51,7 +50,7 @@ fun Settings.getAutomotivePinnedPlaylists(): List<AutomotivePinnedPlaylist> =
 
 fun normalizeAutomotivePinnedPlaylists(playlists: List<AutomotivePinnedPlaylist>): List<AutomotivePinnedPlaylist> =
     playlists
-        .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+        .filter { it.id.isNotBlank() && it.title.isNotBlank() && (it.source != AutomotivePlaylistSource.AUTO || it.id != "podcasts") }
         .distinctBy { it.source to it.id }
         .take(MAX_AUTOMOTIVE_PINNED_PLAYLISTS)
 

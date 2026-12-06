@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
 
 /**
  * Media3 AudioProcessor routing decoded PCM directly into AURI's Rust AudioPipeline
- * (10-band ISO EQ + Auto-Headroom + -14.0 LUFS Loudness Normalizer + SoftLimiter).
+ * (10-band ISO EQ, -14.0 LUFS loudness normalization, and soft peak limiting).
  */
 @OptIn(UnstableApi::class)
 class AuriDspAudioProcessor : BaseAudioProcessor() {
@@ -32,6 +32,9 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
     @Volatile
     private var normalizerEnabled: Boolean = true
 
+    @Volatile
+    private var eqEnabled: Boolean = false
+
     @Synchronized
     fun configureDsp(
         gains: FloatArray,
@@ -39,12 +42,14 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
         autoHeadroom: Boolean,
         loudnessGainDb: Double,
         normalizerEnabled: Boolean,
+        eqEnabled: Boolean,
     ) {
         this.eqGains = gains.copyOf(10)
         this.preampDb = preampDb
         this.autoHeadroomEnabled = autoHeadroom
         this.loudnessGainDb = loudnessGainDb
         this.normalizerEnabled = normalizerEnabled
+        this.eqEnabled = eqEnabled
         pushConfigToNative()
     }
 
@@ -58,6 +63,7 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
                 autoHeadroom = autoHeadroomEnabled,
                 loudnessGainDb = loudnessGainDb,
                 normalizerEnabled = normalizerEnabled,
+                eqEnabled = eqEnabled,
             )
         }
     }
@@ -88,8 +94,7 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
         outputBuffer.flip()
 
         val h = nativeHandle
-        val isProcessingNeeded = normalizerEnabled || preampDb != 0f || eqGains.any { kotlin.math.abs(it) >= 0.05f }
-        if (h != 0L && outputBuffer.isDirect && isProcessingNeeded) {
+        if (h != 0L && outputBuffer.isDirect) {
             val channels = inputAudioFormat.channelCount
             val sampleRate = inputAudioFormat.sampleRate
             when (inputAudioFormat.encoding) {

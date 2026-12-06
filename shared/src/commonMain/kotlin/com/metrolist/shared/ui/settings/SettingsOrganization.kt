@@ -77,3 +77,47 @@ internal fun SettingsUiRegistry.withSubpage(
     val subpage = SettingsPageRegistration(id, title, subtitle, parent.icon, parent.tone, moved)
     return copy(pages = pages.map { if (it.id == parentId) it.copy(groups = remaining) else it } + subpage)
 }
+
+internal fun SettingsUiRegistry.forAuriAndroid(): SettingsUiRegistry {
+    val retiredPages = setOf(SettingsPageId.PLAYER_ARTWORK, SettingsPageId.MINI_PLAYER_STYLE)
+    val retiredItems =
+        setOf(
+            "appIcon",
+            "enableLiquidGlass",
+            "uiEnhancements",
+            "slimNavigation",
+            "floatingNavigation",
+            "floatingTopBar",
+            "forceBottomNavBar",
+            "playerArtwork",
+            "miniPlayerStyle",
+            "playerThumbnailStyle",
+            "playerType",
+            "immersivePlayer",
+            "roundedPlayButton",
+            "sliderStyle",
+            "sliderThickness",
+            "legacyShuffle",
+            "persistentQueue",
+            "rememberShuffleRepeat",
+            "preventDuplicates",
+            "classicRecommendations",
+            "hideVideoSongs",
+            "hideNonMusicalVideos",
+        )
+    return copy(
+        pages =
+            pages.filterNot { it.id in retiredPages }.map { page ->
+                page.copy(
+                    groups =
+                        page.groups.mapNotNull { group ->
+                            val items =
+                                group.items.filterNot { item ->
+                                    item.id in retiredItems || item.destination in retiredPages
+                                }
+                            group.copy(items = items).takeIf { items.isNotEmpty() }
+                        },
+                )
+            },
+    )
+}

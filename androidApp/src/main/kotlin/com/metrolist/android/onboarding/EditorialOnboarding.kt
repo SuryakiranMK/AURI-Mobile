@@ -54,7 +54,7 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.onboarding.OnboardingPage
 import com.metrolist.shared.ui.onboarding.OnboardingPageContent
 import org.jetbrains.compose.resources.stringResource
@@ -152,7 +152,7 @@ private fun FinishActions(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.AutoMirrored.Filled.Login, contentDescription = null)
+            Icon(AuriIcons.AutoMirrored.Filled.Login, contentDescription = null)
             Text(stringResource(Res.string.action_login), modifier = Modifier.padding(start = 10.dp))
         }
         OutlinedButton(
@@ -160,7 +160,7 @@ private fun FinishActions(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
+            Icon(AuriIcons.Outlined.SettingsBackupRestore, contentDescription = null)
             Text(stringResource(Res.string.onboarding_restore_backup), modifier = Modifier.padding(start = 10.dp))
         }
         Text(
@@ -182,7 +182,7 @@ private fun MigratedAccountsCard(
                 if (accounts.isEmpty()) {
                     listOf(
                         Material3SettingsItem(
-                            icon = MetrolistIcons.Filled.Info,
+                            icon = AuriIcons.Filled.Info,
                             title = { Text(stringResource(Res.string.onboarding_no_saved_accounts)) },
                         ),
                     )
@@ -248,7 +248,7 @@ private fun OnboardingAccountAvatar(
             modifier = Modifier.size(21.dp).align(Alignment.BottomEnd),
         ) {
             Icon(
-                if (migrated) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Info,
+                if (migrated) AuriIcons.Filled.Check else AuriIcons.Filled.Info,
                 contentDescription = stringResource(if (migrated) Res.string.migrated else Res.string.ready_to_migrate),
                 modifier = Modifier.padding(4.dp),
             )

@@ -185,7 +185,6 @@ private val booleanKeys =
         "hideExplicit",
         "explicitOnly",
         "hideVideoSongs",
-        "hidePodcasts",
         "hideShortSongs",
         "blockAiSlopArtists",
         "materialYouEnabled",

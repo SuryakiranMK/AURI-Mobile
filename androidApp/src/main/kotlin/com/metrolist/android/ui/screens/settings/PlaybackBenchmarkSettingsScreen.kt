@@ -94,7 +94,7 @@ import com.metrolist.shared.generated.resources.devtools_playback_benchmark_star
 import com.metrolist.shared.generated.resources.devtools_playback_benchmark_title
 import com.metrolist.shared.generated.resources.devtools_playback_sabr_clients
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.settings.ClientAccessLabel
 import com.metrolist.shared.ui.settings.ClientCapabilityChips
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkAssertions
@@ -470,7 +470,7 @@ private fun BenchmarkPresetCard(
                             )
                         }
                         if (active) {
-                            Icon(MetrolistIcons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(AuriIcons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -488,7 +488,7 @@ private fun BenchmarkPresetCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(MetrolistIcons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(AuriIcons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                     Text(clearLabel, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -522,7 +522,7 @@ private fun BenchmarkRunCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        MetrolistIcons.Default.Speed,
+                        AuriIcons.Default.Speed,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
@@ -589,13 +589,13 @@ private fun BenchmarkRunCard(
                     modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(MetrolistIcons.Default.Close, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Icon(AuriIcons.Default.Close, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(actionLabel)
                 }
             } else {
                 Button(onClick = onAction, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Icon(AuriIcons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(actionLabel)
                 }
@@ -631,7 +631,7 @@ private fun BenchmarkResultRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (passed) MetrolistIcons.Default.Check else MetrolistIcons.Default.Close,
+                if (passed) AuriIcons.Default.Check else AuriIcons.Default.Close,
                 contentDescription = null,
                 tint = badgeContent,
                 modifier = Modifier.size(18.dp),

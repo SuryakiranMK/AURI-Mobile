@@ -24,7 +24,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.theme.ComponentShapes
 import me.saket.swipe.SwipeAction
@@ -82,7 +82,7 @@ fun SwipeGestureHandler(
                 onSwipe = { commit(currentOnSwipeRight, playNext) },
                 icon = {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
+                        AuriIcons.AutoMirrored.Filled.PlaylistPlay,
                         contentDescription = playNext,
                         modifier = Modifier.padding(16.dp),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -97,7 +97,7 @@ fun SwipeGestureHandler(
                 onSwipe = { commit(currentOnSwipeLeft, leftAction) },
                 icon = {
                     Icon(
-                        if (removeOnSwipeLeft) MetrolistIcons.Outlined.Delete else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                        if (removeOnSwipeLeft) AuriIcons.Outlined.Delete else AuriIcons.AutoMirrored.Filled.QueueMusic,
                         contentDescription = leftAction,
                         modifier = Modifier.padding(16.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,

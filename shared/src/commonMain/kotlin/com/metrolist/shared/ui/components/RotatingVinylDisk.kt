@@ -41,7 +41,7 @@ import com.metrolist.shared.generated.resources.mute
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.unmute
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -202,12 +202,12 @@ fun RotatingVinylDisk(
                     imageVector =
                         if (isListenTogetherGuest) {
                             if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                AuriIcons.AutoMirrored.Filled.VolumeUp
                             } else {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                AuriIcons.AutoMirrored.Filled.VolumeOff
                             }
                         } else {
-                            MetrolistIcons.Outlined.PlayArrow
+                            AuriIcons.Outlined.PlayArrow
                         },
                     contentDescription = null,
                     tint = Color.White,

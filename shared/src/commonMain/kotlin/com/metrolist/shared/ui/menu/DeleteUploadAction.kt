@@ -25,7 +25,7 @@ import com.metrolist.shared.model.isUploadedType
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PlayerMenuAction
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.AuriIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -88,7 +88,7 @@ fun rememberDeleteUploadAction(
             },
         )
     }
-    return PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete_upload)) {
+    return PlayerMenuAction(AuriIcons.Outlined.Delete, stringResource(Res.string.delete_upload)) {
         failed = false
         confirming = true
     }
