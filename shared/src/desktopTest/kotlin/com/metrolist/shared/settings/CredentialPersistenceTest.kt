@@ -24,6 +24,7 @@ import kotlin.test.assertTrue
 class CredentialPersistenceTest {
     @Test
     fun startupDeadlineKeepsTimedOutLinuxCredentialsPendingForRecovery() {
+        assumeTrue(File("/bin/sh").canExecute())
         val directory = Files.createTempDirectory("metrolist-startup-deadline").toFile()
         try {
             val store =
