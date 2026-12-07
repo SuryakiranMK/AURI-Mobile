@@ -1,3 +1,8 @@
+---v2.5.1
+# Clearer player queue
+
+The queue now shares the player artwork backdrop as it expands, with brighter text and a gentle dimming layer for contrast. Track rows no longer obscure the background, the reorder handles match the queue style, and the full list is clear of floating controls.
+
 ---v2.5.0
 # AURI Mobile sound and interface foundations
 

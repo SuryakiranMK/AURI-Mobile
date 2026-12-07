@@ -1,0 +1,1 @@
+The player queue now shares the artwork backdrop through its drag transition. Text and reorder handles are easier to see, and the full queue list has more room for tracks.
