@@ -89,6 +89,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -540,6 +541,7 @@ fun QueueScreen(
                 PlaylistHeader(
                     playlist = state.playlist,
                     showPlaylistName = !playerQueue,
+                    transparentBackground = playerQueue,
                     shape =
                         if (isDesktopPanel) {
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
@@ -650,7 +652,7 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection,
+                            enabled = !isTv && !hasSelection && !playerQueue,
                         )
 
                     DragScrollableColumn(
@@ -673,7 +675,7 @@ fun QueueScreen(
                         verticalArrangement = Arrangement.spacedBy(queueItemGap),
                         contentPadding =
                             PaddingValues(
-                                bottom = if (isTv) 8.dp else 90.dp + navigationBarBottomPadding,
+                                bottom = if (isTv || playerQueue) 8.dp else 90.dp + navigationBarBottomPadding,
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
@@ -731,6 +733,7 @@ fun QueueScreen(
                                 ) {
                                     TrackItem(
                                         track = track,
+                                        transparentBackground = playerQueue,
                                         isActive = isActive,
                                         isPlaying = isActive && state.isPlaying,
                                         currentDuration = state.currentDuration.takeIf { isActive },
@@ -858,6 +861,7 @@ fun QueueScreen(
                                     ) {
                                         TrackItem(
                                             track = track,
+                                            transparentBackground = playerQueue,
                                             isActive = isActive,
                                             isPlaying = isActive && state.isPlaying,
                                             currentDuration = state.currentDuration.takeIf { isActive },
@@ -917,7 +921,7 @@ fun QueueScreen(
             )
         }
 
-        if (!isTv && (hasSelection || canControlPlayback)) {
+        if (!isTv && !playerQueue && (hasSelection || canControlPlayback)) {
             QueueBottomToolbar(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
@@ -1104,6 +1108,7 @@ private fun QueueBottomToolbar(
 private fun PlaylistHeader(
     playlist: PlaylistInfo?,
     showPlaylistName: Boolean,
+    transparentBackground: Boolean,
     shape: Shape,
     isQueueLoading: Boolean,
     selectedCount: Int,
@@ -1116,7 +1121,7 @@ private fun PlaylistHeader(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = if (transparentBackground) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         shape = shape,
         modifier =
             modifier
@@ -1174,7 +1179,14 @@ private fun PlaylistHeader(
                                     lineHeight = 16.sp,
                                     letterSpacing = 0.5.sp,
                                 ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color =
+                                if (transparentBackground) {
+                                    Color.White.copy(
+                                        alpha = 0.72f,
+                                    )
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             maxLines = 2,
                         )
                     }
@@ -1331,6 +1343,7 @@ private fun QueueTrackSwipeToDismissBox(
 @Composable
 private fun TrackItem(
     track: QueueTrack,
+    transparentBackground: Boolean,
     isActive: Boolean,
     isPlaying: Boolean,
     currentDuration: Long?,
@@ -1413,20 +1426,29 @@ private fun TrackItem(
             subtitle =
                 if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
         )
-    val backgroundColor = colors.container
-    val contentColor = colors.content
-    val secondaryContentColor = colors.subtitle
+    val backgroundColor =
+        if (transparentBackground) {
+            when {
+                isSelected || isMoving -> MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                else -> Color.Transparent
+            }
+        } else {
+            colors.container
+        }
+    val contentColor = if (transparentBackground) Color.White else colors.content
+    val secondaryContentColor = if (transparentBackground) Color.White.copy(alpha = 0.7f) else colors.subtitle
     val durationText = remember(track.duration, isActive, currentDuration) { track.durationText(isActive, currentDuration) }
 
     Surface(
         color = if (isHovered || isPressed) contentColor.copy(alpha = 0.08f).compositeOver(backgroundColor) else backgroundColor,
         contentColor = contentColor,
-        shape = shape,
+        shape = if (transparentBackground) RectangleShape else shape,
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
-                .tvFocusHighlight(shape)
+                .tvFocusHighlight(if (transparentBackground) RectangleShape else shape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
                 .combinedClickable(
@@ -1572,6 +1594,7 @@ private fun TrackItem(
                     onMoveToBottom = onMoveToBottom,
                     modifier = Modifier.size(48.dp),
                     dragHandleModifier = dragHandleModifier,
+                    handleIcon = AuriIcons.Filled.Menu,
                 )
             } else if (!showSelectionCheckbox && !isSelected) {
                 IconButton(

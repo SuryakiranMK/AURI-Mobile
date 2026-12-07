@@ -13,12 +13,16 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -78,12 +82,14 @@ internal fun PlayerQueueTransition(
         }
     val scope = rememberCoroutineScope()
     val goTo: (QueueStage) -> Unit = { stage -> scope.launch { state.animateTo(stage) } }
-    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val availableHeight = maxHeight
-        val compactHeight = minOf(64.dp, maxHeight * 0.20f)
-        val peek = minOf(58.dp, maxHeight * 0.20f)
-        val travel = (maxHeight - compactHeight - peek).coerceAtLeast(1.dp)
+        val availableHeight =
+            maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() -
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val compactHeight = minOf(64.dp, availableHeight * 0.20f)
+        val peek = minOf(58.dp, availableHeight * 0.20f)
+        val travel = (availableHeight - compactHeight - peek).coerceAtLeast(1.dp)
         val travelPx = with(density) { travel.toPx() }
         val anchors =
             remember(travelPx) {
@@ -99,7 +105,8 @@ internal fun PlayerQueueTransition(
         val second = ((progress - 0.45f) / 0.55f).coerceIn(0f, 1f)
         val stepDown = { goTo(if (progress > 0.46f) QueueStage.Preview else QueueStage.Player) }
         NavigationBackHandler(enabled = backEnabled && progress > 0f) { stepDown() }
-        Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = progress * 0.42f)))
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().height(availableHeight - peek - travel * progress).clipToBounds()) {
                 Column(
                     Modifier
