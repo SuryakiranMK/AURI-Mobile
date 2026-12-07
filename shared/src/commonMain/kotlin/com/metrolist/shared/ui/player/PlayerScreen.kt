@@ -678,7 +678,7 @@ fun PlayerScreen(
                         Text(
                             text = currentSong?.artists?.joinToString { it.name } ?: "",
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-                            color = Color(0xFF9E9E9E),
+                            color = Color.White.copy(alpha = 0.78f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier =
@@ -883,7 +883,7 @@ fun PlayerScreen(
                             Text(
                                 text = currentSong?.artists?.joinToString { it.name } ?: "",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF94A3B8),
+                                color = Color.White.copy(alpha = 0.78f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

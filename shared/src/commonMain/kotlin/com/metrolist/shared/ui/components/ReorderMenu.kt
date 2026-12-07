@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_to_bottom
@@ -41,6 +42,7 @@ internal fun ReorderMenu(
     onMoveToTop: (() -> Unit)? = null,
     onMoveToBottom: (() -> Unit)? = null,
     onArtwork: Boolean = false,
+    handleIcon: ImageVector = AuriIcons.Outlined.DragIndicator,
     expandedState: MutableState<Boolean> = remember { mutableStateOf(false) },
 ) {
     var expanded by expandedState
@@ -60,7 +62,7 @@ internal fun ReorderMenu(
                 },
         ) {
             Icon(
-                AuriIcons.Outlined.DragIndicator,
+                handleIcon,
                 stringResource(Res.string.playlist_reorder),
             )
         }

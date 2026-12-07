@@ -652,7 +652,7 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection,
+                            enabled = !isTv && !hasSelection && !playerQueue,
                         )
 
                     DragScrollableColumn(
@@ -675,7 +675,7 @@ fun QueueScreen(
                         verticalArrangement = Arrangement.spacedBy(queueItemGap),
                         contentPadding =
                             PaddingValues(
-                                bottom = if (isTv) 8.dp else 90.dp + navigationBarBottomPadding,
+                                bottom = if (isTv || playerQueue) 8.dp else 90.dp + navigationBarBottomPadding,
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
@@ -921,7 +921,7 @@ fun QueueScreen(
             )
         }
 
-        if (!isTv && (hasSelection || canControlPlayback)) {
+        if (!isTv && !playerQueue && (hasSelection || canControlPlayback)) {
             QueueBottomToolbar(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
@@ -1179,7 +1179,14 @@ private fun PlaylistHeader(
                                     lineHeight = 16.sp,
                                     letterSpacing = 0.5.sp,
                                 ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color =
+                                if (transparentBackground) {
+                                    Color.White.copy(
+                                        alpha = 0.72f,
+                                    )
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                             maxLines = 2,
                         )
                     }
@@ -1587,6 +1594,7 @@ private fun TrackItem(
                     onMoveToBottom = onMoveToBottom,
                     modifier = Modifier.size(48.dp),
                     dragHandleModifier = dragHandleModifier,
+                    handleIcon = AuriIcons.Filled.Menu,
                 )
             } else if (!showSelectionCheckbox && !isSelected) {
                 IconButton(
