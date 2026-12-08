@@ -9,6 +9,7 @@ import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -120,19 +121,17 @@ class BrowseViewModel(
             }
     }
 
-    private fun applyPageTransforms(page: BrowsePageData): BrowsePageData {
-        if (excludedItemIds.isEmpty() && updatedSongs.isEmpty()) return page
-        return page.copy(
+    private fun applyPageTransforms(page: BrowsePageData): BrowsePageData =
+        page.copy(
             sections =
                 page.sections.mapNotNull { section ->
                     val items =
                         section.items
-                            .filterNot { canonicalHomeItemId(it) in excludedItemIds }
+                            .filterNot { it.isPodcast || canonicalHomeItemId(it) in excludedItemIds }
                             .map { item ->
                                 if (item is SongItem) updatedSongs[item.id]?.let(item::withUpdatedMetadata) ?: item else item
                             }
                     if (items.isEmpty() && section.continuation == null) null else section.copy(items = items)
                 },
         )
-    }
 }
