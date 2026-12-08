@@ -21,7 +21,7 @@ The `androidApp` module packages `libauri_core.so` from the checked-in `auri-cor
 
 ## Scope
 
-AURI for Android focuses on audio playback. Existing podcast and Wrapped code remains in the fork while its product scope is being decided. The codebase also contains inherited multiplatform and cast paths that are being audited for retirement. Their presence does not imply that AURI PC implements those features.
+AURI for Android focuses on audio playback. Podcast discovery is retired; legacy episode records remain for saved queues and backups. Wrapped remains in the fork. The codebase also contains inherited multiplatform and cast paths that are being audited for retirement. Their presence does not imply that AURI PC implements those features.
 
 ## Credits and license
 

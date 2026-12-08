@@ -9,6 +9,7 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -62,7 +63,14 @@ class SearchViewModel(
             }
         scope.launch {
             BlockedContent.version.drop(1).collect {
-                _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
+                _uiState.update {
+                    it.copy(
+                        recentSearchItems =
+                            BlockedContent.filterItems(unfilteredRecentSearchItems).filterNot { item ->
+                                item.isPodcast
+                            },
+                    )
+                }
                 val state = _uiState.value
                 val hideVideoSongs = Settings.shared.hideVideoSongs
                 val updatedState = state.clearUnavailableSearchFilter(hideVideoSongs)
@@ -89,7 +97,14 @@ class SearchViewModel(
         }
         if (saved.isNotBlank() && !SearchHistoryCodec.isJson(saved)) persistSearchHistory(history)
         unfilteredRecentSearchItems = loadRecentPlayedSearchSongs().orEmpty()
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
+        _uiState.update {
+            it.copy(
+                recentSearchItems =
+                    BlockedContent.filterItems(unfilteredRecentSearchItems).filterNot { item ->
+                        item.isPodcast
+                    },
+            )
+        }
     }
 
     private fun persistSearchHistory(history: List<String>) {
@@ -113,7 +128,10 @@ class SearchViewModel(
                             state.copy(
                                 searchSuggestions =
                                     result.copy(
-                                        recommendedItems = BlockedContent.filterItems(result.recommendedItems),
+                                        recommendedItems =
+                                            BlockedContent.filterItems(result.recommendedItems).filterNot { item ->
+                                                item.isPodcast
+                                            },
                                     ),
                             )
                         }
@@ -558,7 +576,7 @@ class SearchViewModel(
     private fun updateRecentPlayedSearchSongs(items: List<YTItem>) {
         unfilteredRecentSearchItems = items
         saveRecentPlayedSearchSongs(items)
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(items)) }
+        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(items).filterNot { item -> item.isPodcast }) }
     }
 
     private fun loadRecentPlayedSearchSongs(): List<YTItem>? {
@@ -587,12 +605,18 @@ class SearchViewModel(
         copy(
             summaries =
                 summaries.mapNotNull { summary ->
-                    val items = BlockedContent.filterItems(summary.items)
+                    val items = BlockedContent.filterItems(summary.items).filterNot { it.isPodcast }
                     if (items.isEmpty()) null else summary.copy(items = items)
                 },
         )
 
-    private fun SearchResultPage.withoutBlockedItems(): SearchResultPage = copy(items = BlockedContent.filterItems(items))
+    private fun SearchResultPage.withoutBlockedItems(): SearchResultPage =
+        copy(
+            items =
+                BlockedContent.filterItems(items).filterNot {
+                    it.isPodcast
+                },
+        )
 
     @Serializable
     private data class PersistedSearchItems(

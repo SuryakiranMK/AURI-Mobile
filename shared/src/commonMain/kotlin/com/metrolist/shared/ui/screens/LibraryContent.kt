@@ -1071,34 +1071,36 @@ internal fun List<YTItem>.filterForLibrary(
     filter: LibraryFilter?,
     hiddenItemKeys: Set<HiddenLibraryItemKey>,
 ): List<YTItem> =
-    filter { item -> (item !is PlaylistItem || !item.isSystemPlaylist()) && HiddenLibraryItem.from(item).key !in hiddenItemKeys }
-        .let { visible ->
-            when (filter) {
-                LibraryFilter.TRACKS -> {
-                    visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
-                }
+    filter { item ->
+        !item.isPodcast && (item !is PlaylistItem || !item.isSystemPlaylist()) &&
+            HiddenLibraryItem.from(item).key !in hiddenItemKeys
+    }.let { visible ->
+        when (filter) {
+            LibraryFilter.TRACKS -> {
+                visible.filterIsInstance<SongItem>()
+            }
 
-                LibraryFilter.PLAYLISTS -> {
-                    visible.filterIsInstance<PlaylistItem>()
-                }
+            LibraryFilter.PLAYLISTS -> {
+                visible.filterIsInstance<PlaylistItem>()
+            }
 
-                LibraryFilter.ARTISTS -> {
-                    visible.filterIsInstance<ArtistItem>()
-                }
+            LibraryFilter.ARTISTS -> {
+                visible.filterIsInstance<ArtistItem>()
+            }
 
-                LibraryFilter.ALBUMS -> {
-                    visible.filterIsInstance<AlbumItem>()
-                }
+            LibraryFilter.ALBUMS -> {
+                visible.filterIsInstance<AlbumItem>()
+            }
 
-                LibraryFilter.PODCASTS -> {
-                    visible.filterIsInstance<PodcastItem>()
-                }
+            LibraryFilter.PODCASTS -> {
+                visible.filterIsInstance<PodcastItem>()
+            }
 
-                null -> {
-                    visible
-                }
+            null -> {
+                visible
             }
         }
+    }
 
 internal fun sortLibraryItems(
     items: List<YTItem>,

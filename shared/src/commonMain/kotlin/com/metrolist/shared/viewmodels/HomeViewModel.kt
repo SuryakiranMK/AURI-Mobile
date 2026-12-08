@@ -119,7 +119,7 @@ internal fun HomeViewModel.HomeUiState.startupSnapshot(): HomeViewModel.HomeUiSt
         moodsAndGenres = moodsAndGenres.take(HOME_SNAPSHOT_ITEMS),
         recentlyPlayed = recentlyPlayed.take(HOME_SNAPSHOT_ITEMS),
         recapPlaylists = recapPlaylists.take(HOME_SNAPSHOT_ITEMS),
-        podcasts = podcasts.take(HOME_SNAPSHOT_ITEMS),
+        podcasts = emptyList(),
         similarRecommendations =
             similarRecommendations.take(HOME_SNAPSHOT_SECTIONS).map {
                 it.copy(items = it.items.take(HOME_SNAPSHOT_ITEMS))
@@ -838,9 +838,7 @@ class HomeViewModel(
                                                 findSectionsByBrowseId(hydratedPrimarySections, "FEmusic_community")
                                                     .flatMap { it.items.filterIsInstance<PlaylistItem>() },
                                             moodsAndGenres = findMoodsAndGenresByBrowseId(hydratedPrimarySections),
-                                            podcasts =
-                                                findSectionsByBrowseId(hydratedPrimarySections, "FEmusic_immersive")
-                                                    .flatMap { it.items.filterIsInstance<PodcastItem>() },
+                                            podcasts = emptyList(),
                                             similarRecommendations = findSimilarRecommendations(hydratedPrimarySections),
                                             recapPlaylists =
                                                 findSectionsByBrowseId(hydratedPrimarySections, "FEmusic_listening_review")
@@ -1009,10 +1007,7 @@ class HomeViewModel(
                                 speedDialPinnedIds = if (isFiltered) emptyList() else localSpeedDial.map { it.id },
                                 communityPlaylist = youtubeMusicEditorialPlaylists.distinctBy(::canonicalHomeItemId),
                                 moodsAndGenres = findMoodsAndGenresByBrowseId(sections),
-                                podcasts =
-                                    findSectionsByBrowseId(sections, "FEmusic_immersive")
-                                        .flatMap { it.items.filterIsInstance<PodcastItem>() }
-                                        .distinctBy(::canonicalHomeItemId),
+                                podcasts = emptyList(),
                                 similarRecommendations = findSimilarRecommendations(sections),
                                 recapPlaylists =
                                     findSectionsByBrowseId(sections, "FEmusic_listening_review")
@@ -1519,10 +1514,7 @@ class HomeViewModel(
             keepListening = apiKeepListening.ifEmpty { keepListening }.distinctBy(::canonicalHomeItemId),
             forgottenFavorites = apiForgottenFavorites.ifEmpty { forgottenFavorites }.distinctBy(::canonicalHomeItemId),
             moodsAndGenres = findMoodsAndGenresByBrowseId(allSections),
-            podcasts =
-                findSectionsByBrowseId(allSections, "FEmusic_immersive")
-                    .flatMap { it.items.filterIsInstance<PodcastItem>() }
-                    .distinctBy(::canonicalHomeItemId),
+            podcasts = emptyList(),
             recapPlaylists =
                 findSectionsByBrowseId(allSections, "FEmusic_listening_review")
                     .flatMap { it.items.filterIsInstance<PlaylistItem>() }
@@ -1920,10 +1912,7 @@ class HomeViewModel(
             keepListening = apiKeepListening.ifEmpty { keepListening },
             forgottenFavorites = apiForgottenFavorites.ifEmpty { forgottenFavorites },
             moodsAndGenres = findMoodsAndGenresByBrowseId(cachedSections).ifEmpty { moodsAndGenres },
-            podcasts =
-                findSectionsByBrowseId(cachedSections, "FEmusic_immersive")
-                    .flatMap { it.items.filterIsInstance<PodcastItem>() }
-                    .ifEmpty { podcasts },
+            podcasts = emptyList(),
             similarRecommendations = findSimilarRecommendations(cachedSections).ifEmpty { similarRecommendations },
             recapPlaylists =
                 findSectionsByBrowseId(cachedSections, "FEmusic_listening_review")
@@ -2116,7 +2105,7 @@ class HomeViewModel(
                 data.orEmpty().any { it.items.isNotEmpty() } || discoverySections.any { it.items.isNotEmpty() } ||
                 quickPicks.isNotEmpty() || speedDialItems.isNotEmpty() || newReleases.isNotEmpty() ||
                 keepListening.isNotEmpty() || forgottenFavorites.isNotEmpty() || communityPlaylist.isNotEmpty() ||
-                moodsAndGenres.isNotEmpty() || recapPlaylists.isNotEmpty() || podcasts.isNotEmpty() ||
+                moodsAndGenres.isNotEmpty() || recapPlaylists.isNotEmpty() ||
                 similarRecommendations.any { it.items.isNotEmpty() } || sections.any { it.items.isNotEmpty() } ||
                 chipFeeds.any { feed -> feed.sections.any { it.items.isNotEmpty() } }
     }
@@ -2381,39 +2370,68 @@ internal fun HomeViewModel.HomeUiState.withCurrentHomeLoadState(currentState: Ho
 internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.HomeUiState {
     val snapshot = BlockedContent.snapshot()
     return copy(
-        data = data?.let { BlockedContent.filterSections(it, snapshot) },
-        discoverySections = BlockedContent.filterSections(discoverySections, snapshot),
+        data = data?.let { BlockedContent.filterSections(it, snapshot).withoutPodcastItems() },
+        discoverySections = BlockedContent.filterSections(discoverySections, snapshot).withoutPodcastItems(),
         chips = chips.filterPodcastChips(),
-        trending = BlockedContent.filterSongs(trending, snapshot),
+        trending = BlockedContent.filterSongs(trending, snapshot).filterNot { it.isPodcast },
         albumCharts = BlockedContent.filterItems(albumCharts, snapshot).filterIsInstance<AlbumItem>(),
-        quickPicks = BlockedContent.filterSongs(quickPicks, snapshot),
-        speedDialItems = BlockedContent.filterItems(speedDialItems, snapshot),
+        quickPicks = BlockedContent.filterSongs(quickPicks, snapshot).filterNot { it.isPodcast },
+        speedDialItems = BlockedContent.filterItems(speedDialItems, snapshot).filterNot { it.isPodcast },
         newReleases = BlockedContent.filterItems(newReleases, snapshot).filterIsInstance<AlbumItem>(),
-        keepListening = BlockedContent.filterSongs(keepListening, snapshot),
-        forgottenFavorites = BlockedContent.filterSongs(forgottenFavorites, snapshot),
-        communityPlaylist = BlockedContent.filterItems(communityPlaylist, snapshot).filterIsInstance<PlaylistItem>(),
-        recapPlaylists = BlockedContent.filterItems(recapPlaylists, snapshot).filterIsInstance<PlaylistItem>(),
-        podcasts = BlockedContent.filterItems(podcasts, snapshot).filterIsInstance<PodcastItem>(),
+        keepListening = BlockedContent.filterSongs(keepListening, snapshot).filterNot { it.isPodcast },
+        recentlyPlayed = BlockedContent.filterSongs(recentlyPlayed, snapshot).filterNot { it.isPodcast },
+        forgottenFavorites = BlockedContent.filterSongs(forgottenFavorites, snapshot).filterNot { it.isPodcast },
+        communityPlaylist =
+            BlockedContent
+                .filterItems(
+                    communityPlaylist,
+                    snapshot,
+                ).filterIsInstance<PlaylistItem>()
+                .filterNot { it.isPodcast },
+        recapPlaylists =
+            BlockedContent
+                .filterItems(
+                    recapPlaylists,
+                    snapshot,
+                ).filterIsInstance<PlaylistItem>()
+                .filterNot { it.isPodcast },
+        podcasts = emptyList(),
         similarRecommendations =
             similarRecommendations.mapNotNull { recommendation ->
-                val items = BlockedContent.filterItems(recommendation.items, snapshot)
+                val items = BlockedContent.filterItems(recommendation.items, snapshot).filterNot { it.isPodcast }
                 if (BlockedContent.isBlocked(recommendation.artist, snapshot) || items.isEmpty()) {
                     null
                 } else {
                     recommendation.copy(items = items)
                 }
             },
-        sections = BlockedContent.filterSections(sections.withLibraryMusicAlbumsOnly(), snapshot),
+        sections =
+            BlockedContent
+                .filterSections(sections.withLibraryMusicAlbumsOnly(), snapshot)
+                .withoutPodcastItems(),
         chipFeeds =
             chipFeeds.map { feed ->
                 if (feed.chip.isPodcastChip) {
                     feed.copy(sections = emptyList(), continuation = null)
                 } else {
-                    feed.copy(sections = BlockedContent.filterSections(feed.sections.withLibraryMusicAlbumsOnly(), snapshot))
+                    feed.copy(
+                        sections =
+                            BlockedContent
+                                .filterSections(
+                                    feed.sections.withLibraryMusicAlbumsOnly(),
+                                    snapshot,
+                                ).withoutPodcastItems(),
+                    )
                 }
             },
     )
 }
+
+private fun List<HomeSection>.withoutPodcastItems(): List<HomeSection> =
+    mapNotNull { section ->
+        val items = section.items.filterNot { it.isPodcast }
+        if (section.items.isNotEmpty() && items.isEmpty()) null else section.copy(items = items)
+    }
 
 internal fun SongItem.withUpdatedMetadata(updated: SongItem): SongItem =
     if (id != updated.id) {
@@ -2645,7 +2663,7 @@ internal fun HomeViewModel.HomeUiState.withoutHiddenHomeItems(filter: HomeConten
         recentlyPlayed = filter.filterItems(recentlyPlayed),
         communityPlaylist = filter.filterItems(communityPlaylist),
         recapPlaylists = filter.filterItems(recapPlaylists),
-        podcasts = filter.filterItems(podcasts),
+        podcasts = emptyList(),
         similarRecommendations =
             similarRecommendations.mapNotNull { recommendation ->
                 val items = filter.filterItems(recommendation.items)
