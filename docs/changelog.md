@@ -1,3 +1,8 @@
+---v2.6.1
+# Music discovery cleanup
+
+Removed residual podcast recommendations and entries from Home, Search, Browse, and Library. Existing episode records remain available to saved queues and backups; other listening data is unchanged.
+
 ---v2.5.1
 # Clearer player queue
 

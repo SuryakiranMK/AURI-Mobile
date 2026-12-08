@@ -1,0 +1,1 @@
+Removed residual podcast discovery from Home, Search, Browse, and Library. Saved episode records remain compatible with queues and backups.
