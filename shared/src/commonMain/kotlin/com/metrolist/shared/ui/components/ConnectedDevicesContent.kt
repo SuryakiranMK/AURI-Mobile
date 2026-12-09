@@ -44,9 +44,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.cast.CastConnectionStatus
-import com.metrolist.shared.cast.CastDevice
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.deviceconnect.DcSyncState
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackStatus
@@ -60,14 +57,13 @@ import com.metrolist.shared.generated.resources.device_connect_default_device_de
 import com.metrolist.shared.generated.resources.device_connect_enable
 import com.metrolist.shared.generated.resources.device_connect_grant_permission
 import com.metrolist.shared.generated.resources.device_connect_pair_hint
-import com.metrolist.shared.generated.resources.disconnect_cast
+import com.metrolist.shared.generated.resources.disconnect_device
 import com.metrolist.shared.generated.resources.listen_together_connected
 import com.metrolist.shared.generated.resources.no_compatible_devices
 import com.metrolist.shared.generated.resources.no_device_connected
 import com.metrolist.shared.generated.resources.no_device_found
 import com.metrolist.shared.generated.resources.no_other_devices_nearby
 import com.metrolist.shared.generated.resources.none
-import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.AuriIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -76,10 +72,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ConnectedDevicesContent(
-    devices: List<CastDevice>,
-    castState: CastState,
-    onDeviceClick: (CastDevice) -> Unit,
-    onDisconnectCast: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     deviceState: DeviceConnectManager.State? = null,
@@ -90,13 +82,10 @@ fun ConnectedDevicesContent(
     onOpenIntegrations: (() -> Unit)? = null,
     closeButtonModifier: Modifier = Modifier,
 ) {
-    val activeCast: CastDevice? = null
-    val availableCast: List<CastDevice> = emptyList()
     val peers = deviceState?.peers.orEmpty().filter { it.state == DeviceConnectManager.PeerState.CONNECTED }
     val activePeer = peers.firstOrNull { it.id == syncState.targetId && it.id != deviceState?.localDeviceId }
     val availablePeers = peers.filterNot { it.id == activePeer?.id }
-    val empty = activeCast == null && activePeer == null && availableCast.isEmpty() && availablePeers.isEmpty()
-    val connectingLabel = stringResource(Res.string.scrobble_connecting)
+    val empty = activePeer == null && availablePeers.isEmpty()
     Column(
         modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -136,45 +125,21 @@ fun ConnectedDevicesContent(
             }
         } else {
             DeviceSectionTitle(stringResource(Res.string.listen_together_connected))
-            if (activeCast == null && activePeer == null) {
+            if (activePeer == null) {
                 EmptyDeviceSection(stringResource(Res.string.no_device_connected))
             } else {
-                val count = (if (activeCast != null) 1 else 0) + (if (activePeer != null) 1 else 0)
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    activeCast?.let { device ->
-                        ConnectedDeviceRow(
-                            name = device.name,
-                            subtitle =
-                                if (castState.status ==
-                                    CastConnectionStatus.CONNECTING
-                                ) {
-                                    connectingLabel
-                                } else {
-                                    protocolName(device.protocol)
-                                },
-                            icon = AuriIcons.Outlined.Cast,
-                            index = 0,
-                            count = count,
-                            onClick = onDisconnectCast,
-                            connected = true,
-                            connecting = castState.status == CastConnectionStatus.CONNECTING,
-                        )
-                    }
-                    activePeer?.let { peer ->
-                        ConnectedDeviceRow(
-                            name = peer.name,
-                            subtitle = stringResource(Res.string.app_name),
-                            icon = AuriIcons.Outlined.Devices,
-                            index = count - 1,
-                            count = count,
-                            connected = true,
-                            onClick = { deviceState?.localDeviceId?.let(onTransferTo) },
-                        )
-                    }
-                }
+                ConnectedDeviceRow(
+                    name = activePeer.name,
+                    subtitle = stringResource(Res.string.app_name),
+                    icon = AuriIcons.Outlined.Devices,
+                    index = 0,
+                    count = 1,
+                    connected = true,
+                    onClick = { deviceState?.localDeviceId?.let(onTransferTo) },
+                )
             }
             DeviceSectionTitle(stringResource(Res.string.available_devices))
-            if (availableCast.isEmpty() && availablePeers.isEmpty()) {
+            if (availablePeers.isEmpty()) {
                 Text(
                     stringResource(Res.string.no_other_devices_nearby),
                     style = MaterialTheme.typography.bodyMedium,
@@ -183,36 +148,19 @@ fun ConnectedDevicesContent(
                 )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    val count = availableCast.size + availablePeers.size
-                    availableCast.forEachIndexed { index, device ->
-                        ConnectedDeviceRow(
-                            device.name,
-                            protocolName(device.protocol),
-                            AuriIcons.Outlined.Cast,
-                            index,
-                            count,
-                            enabled = castState.status != CastConnectionStatus.CONNECTING,
-                            onClick = { onDeviceClick(device) },
-                        )
-                    }
                     availablePeers.forEachIndexed { index, peer ->
                         ConnectedDeviceRow(
                             peer.name,
                             stringResource(Res.string.app_name),
                             AuriIcons.Outlined.Devices,
-                            index + availableCast.size,
-                            count,
-                            enabled = !castState.isConnected && castState.status != CastConnectionStatus.CONNECTING,
+                            index,
+                            availablePeers.size,
                             onClick = { onTransferTo(peer.id) },
                         )
                     }
                 }
             }
         }
-        castState.error
-            ?.takeIf {
-                Settings.shared.castEnabled
-            }?.let { Text(stringResource(it.stringResource), color = MaterialTheme.colorScheme.error) }
         if (syncState.error != null || syncState.controllerIds.isNotEmpty()) DeviceConnectPlaybackStatus(syncState)
         if (deviceState != null) {
             val pairedDevices = deviceState.pairedDevices
@@ -360,7 +308,7 @@ private fun ConnectedDeviceRow(
             if (connecting) LoadingIndicator(Modifier.size(20.dp))
             if (connected) {
                 IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(AuriIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))
+                    Icon(AuriIcons.Outlined.Close, stringResource(Res.string.disconnect_device))
                 }
             }
         }

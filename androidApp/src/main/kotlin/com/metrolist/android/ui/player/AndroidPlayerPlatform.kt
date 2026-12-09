@@ -55,7 +55,6 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
@@ -93,7 +92,6 @@ class AndroidPlayerPlatform(
 ) : PlayerPlatform {
     override val supportsPictureInPicture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
     override val supportsVideoPlayback = false
-    override val supportsCasting = false
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -151,9 +149,6 @@ class AndroidPlayerPlatform(
             )
         }
     }
-
-    @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit = {}
 
     @Composable
     override fun PlayerWindowEffects(

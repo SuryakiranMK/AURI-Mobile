@@ -3118,35 +3118,8 @@
     <!-- Translators: Heading for available in the app updates. -->
     <string name="update_available_title">Update available</string>
 
-    <!-- Casting -->
-    <!-- Translators: Label for cast in the connected-player controls and full player. -->
-    <string name="cast">Play on TVs and speakers</string>
-    <!-- Translators: Label for to device in the casting. -->
-    <!-- Translators: Progress or status message for searching for cast devices in the Cast device dialog. -->
-    <!-- Translators: Empty-state message for no cast devices found in the Cast device dialog. -->
-    <!-- Translators: Label for connected to cast device in the Cast device dialog. %1$s is the device name. -->
-    <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
-    <string name="disconnect_cast">Disconnect</string>
-    <!-- Translators: Message explaining permission required in the casting. -->
-    <string name="cast_permission_required">Local network access is required to find casting devices.</string>
-    <!-- Translators: Imperative action label for no media in the casting. -->
-    <string name="cast_no_media">Select a song before casting.</string>
-    <!-- Translators: Message explaining unsupported stream in the casting. -->
-    <string name="cast_unsupported_stream">This song does not have a cast-compatible stream.</string>
-    <!-- Translators: Error message about connection in the casting. -->
-    <string name="cast_connection_failed">Could not connect to the casting device.</string>
-    <!-- Translators: Error message about playback in the casting. -->
-    <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
-    <string name="cast_stream_port_unavailable">Could not open TCP port 57643 for casting. Check that this network is available and no other app is using the port.</string>
-    <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming TCP port 57643 from the speaker and that both devices are on the same network.</string>
-    <!-- Translators: Label for FCast in the Cast device dialog. -->
-    <string name="fcast" translatable="false">FCast</string>
-    <!-- Translators: Label for google cast in the Cast device dialog. -->
-    <string name="google_cast" translatable="false">Google Cast</string>
-    <!-- Translators: Label for DLNA in the Cast device dialog. -->
-    <string name="dlna" translatable="false">DLNA</string>
-    <string name="sonos" translatable="false">Sonos</string>
-    <!-- Translators: Supporting text beneath the google cast option; retained for translation compatibility but not currently referenced by app code. -->
+    <string name="disconnect_device">Disconnect device</string>
+    <string name="disconnect_service">Disconnect</string>
     <!-- Translators: Imperative action label for romanize as main in the lyrics. -->
     <string name="lyrics_romanize_as_main">Romanized lyrics as main</string>
     <!-- Translators: Heading for syllable in the lyrics romanization settings. -->

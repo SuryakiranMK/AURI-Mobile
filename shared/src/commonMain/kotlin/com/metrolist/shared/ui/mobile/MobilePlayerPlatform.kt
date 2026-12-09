@@ -80,7 +80,6 @@ internal class MobilePlayerPlatform(
 
     override val supportsPictureInPicture = false
     override val supportsVideoPlayback = false
-    override val supportsCasting = false
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -97,9 +96,6 @@ internal class MobilePlayerPlatform(
 
     @Composable
     override fun artworkCrossfade(currentSongId: String?) = PlayerArtworkCrossfade()
-
-    @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit = {}
 
     @Composable
     override fun PlayerWindowEffects(

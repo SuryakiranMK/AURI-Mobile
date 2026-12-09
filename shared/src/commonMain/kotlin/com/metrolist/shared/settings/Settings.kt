@@ -53,8 +53,6 @@ import com.metrolist.shared.constants.CachedSongsCustomOrderKey
 import com.metrolist.shared.constants.CanvasCacheSizeKey
 import com.metrolist.shared.constants.CanvasContentOrderKey
 import com.metrolist.shared.constants.CanvasEnabledSourcesKey
-import com.metrolist.shared.constants.CastEnabledKey
-import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
 import com.metrolist.shared.constants.CollectionCoversKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
@@ -182,7 +180,6 @@ import com.metrolist.shared.constants.ShowLyricsOnPlayerKey
 import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
-import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
@@ -370,12 +367,6 @@ class Settings(
     var miniplayerFocusMode by preference(false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
-    var castEnabled by preference(CastEnabledKey, false)
-    var castVolumeStep by preference(CastVolumeStepKey, 5)
-    var showPlayerCastButton by preference(ShowPlayerCastButtonKey, false)
-
-    val isPlayerCastButtonVisible: Boolean
-        get() = false
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(defaultPlayerSliderStyle())
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, if (defaultPlayerSliderStyle() == SliderStyle.SLIM) 3f else 5f)
@@ -1492,6 +1483,8 @@ internal val retiredPortableSettingTypes =
         "sideMenuWelcomeSeen" to SettingType.BOOLEAN,
         "androidMiniPlayerVisible" to SettingType.BOOLEAN,
         "enableGoogleCast" to SettingType.BOOLEAN,
+        "castEnabled" to SettingType.BOOLEAN,
+        "castVolumeStep" to SettingType.INT,
     )
 
 private fun PortableSetting.isValidValue(): Boolean =

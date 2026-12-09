@@ -40,7 +40,6 @@ fun rememberSmoothLyricsPosition(
     songId: String? = null,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
 ): Long =
     rememberSmoothLyricsPositionState(
@@ -49,7 +48,6 @@ fun rememberSmoothLyricsPosition(
         songId,
         playbackSpeed = playbackSpeed,
         maxPosition = maxPosition,
-        isCasting = isCasting,
         isBuffering = isBuffering,
     ).longValue
 
@@ -60,7 +58,6 @@ fun rememberSmoothLyricsPosition(
     songId: String? = null,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
 ): Long =
     rememberSmoothLyricsPositionState(
@@ -69,7 +66,6 @@ fun rememberSmoothLyricsPosition(
         songId = songId,
         playbackSpeed = playbackSpeed,
         maxPosition = maxPosition,
-        isCasting = isCasting,
         isBuffering = isBuffering,
     ).longValue
 
@@ -81,7 +77,6 @@ fun rememberSmoothLyricsPositionState(
     frameInterval: Duration = 16.milliseconds,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
     enabled: Boolean = true,
     positionReader: (() -> Long)? = null,
@@ -91,9 +86,7 @@ fun rememberSmoothLyricsPositionState(
     val smoothPosition =
         remember(songId, positionFlow, enabled) {
             val initial =
-                if (enabled && visibility.value &&
-                    !isCasting
-                ) {
+                if (enabled && visibility.value) {
                     positionReader?.invoke() ?: positionFlow.value
                 } else {
                     positionFlow.value
@@ -106,7 +99,6 @@ fun rememberSmoothLyricsPositionState(
         positionFlow,
         enabled,
         isPlaying,
-        isCasting,
         isBuffering,
         songId,
         frameInterval,
@@ -120,12 +112,11 @@ fun rememberSmoothLyricsPositionState(
             isPlaying = isPlaying,
             playbackSpeed = playbackSpeed,
             maxPosition = boundedMaxPosition,
-            isCasting = isCasting,
             isBuffering = isBuffering,
             enabled = enabled,
             visibility = visibility,
             frameInterval = frameInterval,
-            positionReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
+            positionReader = if (hasLiveReader) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
             songId = songId,
         ).collect { smoothPosition.longValue = it }
     }
@@ -138,7 +129,6 @@ internal fun smoothLyricsPositions(
     playbackSpeed: Float,
     visibility: StateFlow<Boolean>,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
     enabled: Boolean = true,
     frameInterval: Duration = 16.milliseconds,
@@ -148,10 +138,10 @@ internal fun smoothLyricsPositions(
     tickOrigin: TimeMark = playbackAnimationOrigin,
 ): Flow<Long> =
     channelFlow {
-        val effectiveReader = if (isCasting) null else positionReader
-        val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+        val effectiveReader = positionReader
+        val effectiveSpeed = playbackSpeed
         val discontinuityToleranceMs =
-            if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+            DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
         val shouldInterpolate = isPlaying && !isBuffering
         visibility.collectLatest { shown ->
             if (!enabled || !shown || !shouldInterpolate) {
@@ -253,7 +243,6 @@ fun rememberSmoothLyricsPositionState(
     frameInterval: Duration = 16.milliseconds,
     playbackSpeed: Float = Settings.shared.playbackSpeed,
     maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
     enabled: Boolean = true,
 ): LongState {
@@ -269,7 +258,6 @@ fun rememberSmoothLyricsPositionState(
         frameInterval = frameInterval,
         playbackSpeed = playbackSpeed,
         maxPosition = maxPosition,
-        isCasting = isCasting,
         isBuffering = isBuffering,
         enabled = enabled,
     )
@@ -297,7 +285,6 @@ internal fun advanceSmoothPlaybackPosition(
         .coerceIn(0.0, maxPosition.coerceAtLeast(0L).toDouble())
 
 internal const val DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS = 300L
-internal const val CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS = 1_500L
 
 internal fun isPlaybackPositionDiscontinuity(
     previousPositionMs: Long,

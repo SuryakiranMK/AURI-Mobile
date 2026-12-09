@@ -8,7 +8,6 @@ Features:
 - **Discord Rich Presence**, Scrobbling thru **Last.fm and Listenbrainz**
 - **No ads**, ever
 - Listen Together with other people online in real-time
-- Casting to **Google Cast**, F-Cast, SONOS devices, and over DLNA
 - Importing backups/playlists from 29+ other clients and 6 different services
 - Music recognition thru **Shazam**
 - Fast custom lyrics provider, lyrics translations and romanization support

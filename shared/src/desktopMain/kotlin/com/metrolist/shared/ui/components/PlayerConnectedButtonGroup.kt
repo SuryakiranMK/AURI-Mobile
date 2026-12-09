@@ -69,7 +69,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.close_miniplayer
 import com.metrolist.shared.generated.resources.device_connect_title
 import com.metrolist.shared.generated.resources.exit_fullscreen
@@ -118,8 +117,6 @@ actual fun PlayerConnectedButtonGroup(
     isVideoActive: Boolean,
     onSubtitleClick: (() -> Unit)?,
     isSubtitleActive: Boolean,
-    onCastClick: (() -> Unit)?,
-    isCasting: Boolean,
     onDeviceConnectClick: (() -> Unit)?,
     isDeviceConnectActive: Boolean,
     touchTarget: Dp,

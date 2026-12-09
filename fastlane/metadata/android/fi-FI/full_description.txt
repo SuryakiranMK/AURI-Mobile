@@ -8,7 +8,6 @@ Ominaisuudet:
 - **Discord Rich Presence**, Scrobblaaminen **Last.fm:in and Listenbrainzin** kautta
 - **Ei mainoksia**, ikinä
 - Listen Togetherillä voit kuunnella musiikkia reaaliajassa muiden kanssa
-- **Google Cast**-, F-Cast-, SONOS-laitteisiin, ja DLNA:lla striimaaminen
 - Varmuuskopioiden/soittolistojen tuonti yli 29:stä muusta ohjelmasta ja 6:sta eri palvelusta
 - Musiikintunnistus **Shazamilla**
 - Nopea sanoituslähde, sanoitusten käännökset ja translitterointituki

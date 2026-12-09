@@ -98,7 +98,7 @@ internal fun OpenRouterAuthSetting() {
                     )
                 }
                 Text(
-                    stringResource(if (connected) Res.string.disconnect_cast else Res.string.sign_in),
+                    stringResource(if (connected) Res.string.disconnect_service else Res.string.sign_in),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 12.dp),

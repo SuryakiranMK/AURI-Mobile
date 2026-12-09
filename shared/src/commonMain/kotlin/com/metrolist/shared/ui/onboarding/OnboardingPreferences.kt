@@ -33,10 +33,6 @@ fun OnboardingPreferences(
                 )
             }
 
-            OnboardingPage.PLAYBACK -> {
-                mapOf(SettingsPageId.PLAYER to setOf("castEnabled"))
-            }
-
             else -> {
                 emptyMap()
             }

@@ -27,9 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ConnectedDevicesContent
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
@@ -42,14 +40,6 @@ fun PlayerDeviceConnectSheet(
     onDismissRequest: () -> Unit,
     onNavigateToIntegrations: () -> Unit,
 ) {
-    val playerConnection = LocalPlayerConnection.current
-    val castState = playerConnection?.castState?.collectAsState()?.value ?: CastState()
-    val castDevices =
-        playerConnection
-            ?.castDevices
-            ?.collectAsState()
-            ?.value
-            .orEmpty()
     val context = LocalContext.current
     val manager = AndroidDeviceConnect.manager
     val state by manager.state.collectAsState()
@@ -80,10 +70,6 @@ fun PlayerDeviceConnectSheet(
     ) {
         ConnectedDevicesContent(
             modifier = Modifier.fillMaxHeight(),
-            devices = castDevices,
-            castState = castState,
-            onDeviceClick = { playerConnection?.castTo(it) },
-            onDisconnectCast = { playerConnection?.disconnectCast() },
             deviceState = state,
             syncState = playbackState,
             onEnableDeviceConnect = {

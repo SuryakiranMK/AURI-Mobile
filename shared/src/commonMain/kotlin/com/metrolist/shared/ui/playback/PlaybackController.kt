@@ -2,8 +2,6 @@ package com.metrolist.shared.ui.playback
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
-import com.metrolist.shared.cast.CastDevice
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -42,8 +40,6 @@ data class PlaybackUiState(
     val isVideoResolving: Boolean = false,
     val videoPlaybackResource: PlaybackResource? = null,
     val videoPositionMap: CounterpartPositionMap? = null,
-    val castState: CastState = CastState(),
-    val castDevices: List<CastDevice> = emptyList(),
     val bufferedPositionMs: Long = 0L,
     val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeed: Float = 1f,
@@ -73,7 +69,6 @@ interface PlaybackController {
     val canSkipNext: Boolean get() = state.value.canSkipNext()
     val canSkipPrevious: Boolean get() = state.value.canSkipPrevious
     val supportsVideoPlayback: Boolean get() = false
-    val supportsCasting: Boolean get() = false
     val explicitPlaybackGeneration: Long get() = 0L
     val playbackReplacementGeneration: Long get() = explicitPlaybackGeneration
 
@@ -215,14 +210,6 @@ interface PlaybackController {
     fun setVideoMode(wantVideo: Boolean) = Unit
 
     fun reportVideoPlaybackFailure() = setVideoMode(false)
-
-    fun startCastDiscovery() = Unit
-
-    fun stopCastDiscovery() = Unit
-
-    fun castTo(device: CastDevice) = Unit
-
-    fun disconnectCast() = Unit
 }
 
 internal fun preferredPlaybackDurationMs(

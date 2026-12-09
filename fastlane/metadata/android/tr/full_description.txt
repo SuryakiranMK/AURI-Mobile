@@ -8,7 +8,6 @@ Android için Material 3 tasarımlı YouTube Music istemcisi
 - **Discord Rich Presence**, **Last.fm ve ListenBrainz** üzerinden dinleme geçmişi paylaşımı
 - Kesinlikle **reklam yok**
 - Diğer kişilerle çevrimiçi olarak gerçek zamanlı birlikte müzik dinleme
-- **Google Cast**, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma
 - 29'dan fazla farklı istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarma
 - **Shazam** üzerinden müzik tanıma
 - Hızlı ve özelleştirilebilir şarkı sözü sağlayıcısı, şarkı sözü çevirileri ve Latin harfli okunuş desteği

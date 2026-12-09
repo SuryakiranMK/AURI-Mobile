@@ -259,7 +259,6 @@ fun LyricsView(
     textColor: Color = Color.White,
     onLyricsClosed: () -> Unit = {},
     songId: Any? = null,
-    isCasting: Boolean = false,
     isBuffering: Boolean = false,
     isVisible: Boolean = true,
     isLiquidBackground: Boolean = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
@@ -397,7 +396,6 @@ fun LyricsView(
                 isPlaying = isPlaying,
                 songId = currentSongKey,
                 timingOffsetMs = effectiveOffsetMs,
-                isCasting = isCasting,
                 enabled = clockEnabled,
                 isBuffering = isBuffering,
             )
@@ -417,7 +415,6 @@ fun LyricsView(
                     positionReader = positionReader,
                     isPlaying = isPlaying,
                     songId = currentSongKey,
-                    isCasting = isCasting,
                     isBuffering = isBuffering,
                     enabled = clockEnabled,
                 )
@@ -1410,7 +1407,6 @@ fun LyricsView(
                                                                 positionReader = positionReader,
                                                                 isPlaying = isPlaying,
                                                                 songId = currentSongKey,
-                                                                isCasting = isCasting,
                                                                 enabled = clockEnabled,
                                                             )
                                                         remember(smoothGapPosition, effectiveOffsetMs) {
