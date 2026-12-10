@@ -155,9 +155,6 @@ fun FullscreenPlayerContent(
     onToggleFullscreen: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onShowSleepTimer: () -> Unit,
-    onOpenCast: () -> Unit,
-    isCasting: Boolean,
-    isBuffering: Boolean = false,
     canControlPlayback: Boolean,
     backHandlerEnabled: Boolean = true,
 ) {
@@ -278,8 +275,6 @@ fun FullscreenPlayerContent(
                         onShowSleepTimer = onShowSleepTimer,
                         onShowPlayerMenu = onShowPlayerMenu,
                         onToggleSubtitle = { viewModel.setSubtitleActive(!uiState.isSubtitleActive) },
-                        onOpenCast = onOpenCast,
-                        isCasting = isCasting,
                         canControlPlayback = canControlPlayback,
                         visible = controlsVisible,
                         onVisibilityChange = { controlsVisible = it },
@@ -291,8 +286,6 @@ fun FullscreenPlayerContent(
                         uiState = uiState,
                         currentPositionFlow = viewModel.currentPosition,
                         isPlaying = isPlaying,
-                        isCasting = isCasting,
-                        isBuffering = isBuffering,
                         offset = subtitleOffset,
                         onOffsetChange = { subtitleOffset = it },
                     )
@@ -326,8 +319,6 @@ fun FullscreenPlayerContent(
                                     onSeek = viewModel::seekToPosition,
                                     isLoading = uiState.isLyricsLoading,
                                     textColor = Color.White,
-                                    isCasting = isCasting,
-                                    isBuffering = isBuffering,
                                 )
                             }
                         } else if (uiState.isQueueVisible || queueClosing) {
@@ -372,9 +363,6 @@ private fun FullscreenControlsOverlay(
     onShowSleepTimer: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onToggleSubtitle: () -> Unit,
-    onOpenCast: () -> Unit,
-    isCasting: Boolean,
-    isBuffering: Boolean = false,
     canControlPlayback: Boolean,
     visible: Boolean,
     onVisibilityChange: (Boolean) -> Unit,
@@ -582,7 +570,6 @@ private fun FullscreenControlsOverlay(
                         isPlaying = isPlaying,
                         textBackgroundColor = Color.White,
                         canSeek = canControlPlayback,
-                        isCasting = isCasting,
                         songId = currentSong?.id,
                         showTimers = false,
                         isLive = viewModel.uiState.value.isLive,
@@ -632,8 +619,6 @@ private fun FullscreenControlsOverlay(
                                 sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                                 onSubtitleClick = onToggleSubtitle,
                                 isSubtitleActive = uiState.isSubtitleActive,
-                                onCastClick = onOpenCast.takeIf { canControlPlayback },
-                                isCasting = isCasting,
                                 touchTarget = 40.dp,
                             )
                         }
@@ -662,8 +647,6 @@ private fun SubtitleOverlay(
     uiState: PlayerViewModel.PlayerUiState,
     currentPositionFlow: StateFlow<Long>,
     isPlaying: Boolean,
-    isCasting: Boolean,
-    isBuffering: Boolean = false,
     offset: IntOffset,
     onOffsetChange: (IntOffset) -> Unit,
 ) {
@@ -687,8 +670,6 @@ private fun SubtitleOverlay(
             enabled = LocalPlayerPositionActive.current,
             songId = uiState.currentSong?.id,
             timingOffsetMs = lyricsOffsetMs,
-            isCasting = isCasting,
-            isBuffering = isBuffering,
             finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
         )
 

@@ -97,7 +97,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_playlist
@@ -450,11 +449,9 @@ fun PlayerScreen(
     val playbackResource by playerConnection?.currentPlaybackResource?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
         ?: remember { mutableStateOf(null) }
     val isListenTogetherGuest = platform.isListenTogetherGuest()
-    val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
-        ?: remember { mutableStateOf(CastState()) }
     val isPlaying =
         uiState.isPlaying ||
-            (wantsPlayback && !castState.isConnected && (isPlaybackLoading || playbackResource == null))
+            (wantsPlayback && (isPlaybackLoading || playbackResource == null))
 
     var showDeviceConnectSheet by remember { mutableStateOf(false) }
     var showPlayerMenu by remember { mutableStateOf(false) }
@@ -758,7 +755,6 @@ fun PlayerScreen(
                                 isPlaying = isPlaying,
                                 textBackgroundColor = Color.White,
                                 canSeek = !isListenTogetherGuest,
-                                isCasting = castState.isConnected,
                                 songId = currentSong?.id,
                                 progressColor = Color.White,
                                 isLive = uiState.isLive || playbackResource?.isLive == true,
@@ -1011,8 +1007,6 @@ fun PlayerScreen(
                             },
                             isLoading = isPlaybackLoading && playerContentState.isActive,
                             textColor = Color.White,
-                            isCasting = castState.isConnected,
-                            isBuffering = castState.isBuffering,
                             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                         )
                     }

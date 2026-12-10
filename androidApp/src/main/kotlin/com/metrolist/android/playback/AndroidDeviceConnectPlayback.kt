@@ -54,7 +54,6 @@ internal class AndroidDeviceConnectPlayback(
     private val repeatMode: MutableStateFlow<Int>,
     private val shuffleModeEnabled: MutableStateFlow<Boolean>,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
-    private val isCasting: () -> Boolean,
     private val onSave: () -> Unit,
     private val onQueueCleared: () -> Unit,
     private val onDiscordUpdate: () -> Unit,
@@ -80,8 +79,6 @@ internal class AndroidDeviceConnectPlayback(
             override fun onExplicitRadioRequest() {
                 pendingExplicitRadioRequest = true
             }
-
-            override val canStartDefaultPlayback: Boolean get() = !isCasting()
 
             override suspend fun snapshot(): DcLocalPlaybackState =
                 withContext(Dispatchers.Main.immediate) {

@@ -9,8 +9,6 @@ import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PersistRadioQueueChip
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.shouldLoadPlaylistPage
-import com.metrolist.shared.cast.CastState
-import com.metrolist.shared.cast.forQueueEntry
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.model.RadioQueueChip
@@ -62,7 +60,6 @@ internal class AndroidQueueCoordinator(
     private val onSave: () -> Unit,
     private val onSessionReset: () -> Unit,
     private val onVideoSelected: (SongItem) -> Unit = {},
-    private val castState: () -> CastState = { CastState() },
 ) {
     companion object {
         private const val TAG = "MusicService"
@@ -136,12 +133,11 @@ internal class AndroidQueueCoordinator(
         val currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices)
         val persistedQueue = queue.copy(currentIndex = currentIndex)
 
-        val remote = castState().takeIf { it.isConnected }?.forQueueEntry(player.queueState.value)
-        val playing = remote?.isPlaying ?: player.isPlaying.value
+        val playing = player.isPlaying.value
         return PersistPlayerState(
             playWhenReady = playing,
             currentMediaItemIndex = currentIndex,
-            currentPosition = remote?.positionMs ?: player.getRealtimePositionMs(),
+            currentPosition = player.getRealtimePositionMs(),
             queueSnapshot = persistedQueue,
             playbackState = if (playing) 3 else 1,
             repeatMode = repeatMode.value,
@@ -504,7 +500,7 @@ internal class AndroidQueueCoordinator(
                     queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
                 }
                 player.restoreQueue(queue.snapshot())
-                if (startPlaying && !castState().isConnected && !player.wantsPlayback) player.resume()
+                if (startPlaying && !player.wantsPlayback) player.resume()
                 _shuffleModeEnabled.value = player.isShuffleEnabled
             }
         } else {

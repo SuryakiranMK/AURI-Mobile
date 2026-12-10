@@ -25,7 +25,6 @@ data class PlayerArtworkCrossfade(
 interface PlayerPlatform {
     val supportsPictureInPicture: Boolean
     val supportsVideoPlayback: Boolean
-    val supportsCasting: Boolean
 
     fun canvasCacheKey(
         songId: String,
@@ -44,9 +43,6 @@ interface PlayerPlatform {
 
     @Composable
     fun artworkCrossfade(currentSongId: String?): PlayerArtworkCrossfade
-
-    @Composable
-    fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit
 
     @Composable
     fun PlayerWindowEffects(

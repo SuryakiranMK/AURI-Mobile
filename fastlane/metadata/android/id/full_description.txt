@@ -8,7 +8,6 @@ Fitur:
 - **Discord Rich Presence**, Serta scrobbling melalui **Last.fm dan Listenbrainz**
 - **Tanpa iklan**, selamanya
 - Fitur *Dengar Bersama* (mendengarkan musik bersama) dengan pengguna lain secara daring dan waktu nyata
-- Mendukung Casting ke **Google Cast**, F-Cast, perangkat SONOS, dan melalui DLNA
 - Impor cadangan/playlist dari lebih dari 29 klien lain dan 6 layanan berbeda
 - Pengenalan musik melalui **Shazam**
 - Penyedia lirik kustom yang cepat, dengan dukungan untuk terjemahan dan romanisasi lirik

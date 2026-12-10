@@ -8,7 +8,6 @@ Funkce:
 - **Discord Rich Presence**, scrobblování přes **Last.fm a Listenbrainz**
 - **Žádné reklamy**, nikdy
 - Společný poslech s ostatními uživateli online v reálném čase
-- Streamování na zařízení **Google Cast**, F-Cast, SONOS a přes DLNA
 - Import záloh/playlistů z více než 29 jiných klientů a 6 různých služeb
 - Rozpoznávání hudby přes **Shazam**
 - Rychlý poskytovatel textů písní na míru, překlady textů a podpora romanizace

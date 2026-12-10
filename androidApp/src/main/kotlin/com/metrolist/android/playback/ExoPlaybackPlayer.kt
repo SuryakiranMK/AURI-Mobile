@@ -362,22 +362,19 @@ internal fun effectivePlaybackVolume(
 internal fun shouldRecoverPlaybackAfterScreenOffFocusLoss(
     isInteractive: Boolean,
     audioMode: Int,
-    isCasting: Boolean,
     isMusicActive: Boolean,
 ): Boolean =
     !isMusicActive &&
         !isInteractive &&
         audioMode != AudioManager.MODE_IN_CALL &&
         audioMode != AudioManager.MODE_IN_COMMUNICATION &&
-        audioMode != AudioManager.MODE_RINGTONE &&
-        !isCasting
+        audioMode != AudioManager.MODE_RINGTONE
 
 @OptIn(ExperimentalSabrApi::class)
 class ExoPlaybackPlayer(
     context: Context,
     private val onPlaybackCommand: () -> Unit = {},
     private val isVideoTransitionPending: () -> Boolean = { false },
-    private val isCasting: () -> Boolean = { false },
     private val sabrPlaybackCache: SabrPlaybackCache = SabrPlaybackCache(),
 ) : AndroidPlaybackPlayer {
     private val context = context.applicationContext
@@ -1632,7 +1629,6 @@ class ExoPlaybackPlayer(
                 if (shouldRecoverPlaybackAfterScreenOffFocusLoss(
                         powerManager.isInteractive,
                         audioManager.mode,
-                        isCasting(),
                         audioManager.isMusicActive,
                     )
                 ) {
@@ -3471,7 +3467,7 @@ class ExoPlaybackPlayer(
                 state = outputRecoveryState,
                 signal = signal,
                 eligible =
-                    controllerClock == null && !isCasting() && !isVideoTransitionPending() && audioOutputEnabled && exo.volume > 0f &&
+                    controllerClock == null && !isVideoTransitionPending() && audioOutputEnabled && exo.volume > 0f &&
                         currentInstance > 0L && currentResource != null && exo.isPlaying &&
                         !playbackTransitions.pending.value && !nextStarted && transitionGain == 1f &&
                         streamFailureState.subscriptionCount.value > 0,

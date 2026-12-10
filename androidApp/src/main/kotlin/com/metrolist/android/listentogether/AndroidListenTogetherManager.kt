@@ -303,7 +303,7 @@ private class AndroidListenTogetherPlayback(
         if (!loaded) {
             readiness.value = PlaybackReadiness.FAILED
         } else {
-            if (!player.castState.value.isConnected) readiness.value = PlaybackReadiness.READY
+            readiness.value = PlaybackReadiness.READY
             AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
         }
     }

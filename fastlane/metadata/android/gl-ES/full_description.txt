@@ -8,7 +8,6 @@ Características:
 - Discord Rich Presence, scrobbling a través de Last.fm e Listenbrainz
 - Sen anuncios, nunca
 - Escoita conxunta (Listen Together) con outras persoas en liña en tempo real
-- Envío de contido a dispositivos Google Cast, F-Cast, SONOS e a través de DLNA
 - Importación de copias de seguranza/listas de reprodución desde máis de 29 clientes e 6 servizos diferentes
 - Recoñecemento de música a través de Shazam
 - Provedor de letras personalizado e rápido, con soporte para traducións e romanización de letras

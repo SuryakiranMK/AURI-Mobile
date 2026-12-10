@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.active
-import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.queue
@@ -72,8 +71,6 @@ actual fun PlayerConnectedButtonGroup(
     isVideoActive: Boolean,
     onSubtitleClick: (() -> Unit)?,
     isSubtitleActive: Boolean,
-    onCastClick: (() -> Unit)?,
-    isCasting: Boolean,
     onDeviceConnectClick: (() -> Unit)?,
     isDeviceConnectActive: Boolean,
     touchTarget: Dp,
