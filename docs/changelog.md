@@ -1,3 +1,8 @@
+---v2.6.2
+# Cast cleanup
+
+Removed cast discovery, controls, settings, and Android packaging. Bluetooth, headset and lock-screen controls, Listen Together, and Device Connect remain available. Existing listening data and saved settings remain readable.
+
 ---v2.6.1
 # Music discovery cleanup
 
