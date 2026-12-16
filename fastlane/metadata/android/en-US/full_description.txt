@@ -1,20 +1,3 @@
-Material 3 YouTube Music client for Android
+AURI Mobile is the Android companion to AURI PC, built on the open source Metrolist project.
 
-Features:
-
-- Blazingly fast interruption-free YouTube Music playback
-- YouTube Music login support, logged-out users can also fully enjoy the app
-- **Material 3 Expressive** design
-- **Discord Rich Presence**, Scrobbling thru **Last.fm and Listenbrainz**
-- **No ads**, ever
-- Listen Together with other people online in real-time
-- Importing backups/playlists from 29+ other clients and 6 different services
-- Music recognition thru **Shazam**
-- Fast custom lyrics provider, lyrics translations and romanization support
-- Translations in over 15 languages
-- **Video playback** support
-- Extensive content filtering
-- **Canvas from Apple Music**, Spotify, and YouTube Music
-- Multiple player, thumbnail, miniplayer, and background types to choose from
-- Custom font and app icon support
-- ... and much more!
+Listen to YouTube Music with an audio player, queue recovery, offline downloads, synchronized lyrics and the AURI equalizer. Browse your library, import playlists, and review listening history. The app also supports Listen Together, Android Auto, Bluetooth media controls and optional scrobbling.

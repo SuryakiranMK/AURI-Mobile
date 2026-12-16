@@ -78,7 +78,7 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: blacksmith-8vcpu-ubuntu-2604
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out repository
@@ -225,9 +225,9 @@ jobs:
               tasks+=(':androidApp:assembleDebug')
             fi
           fi
-          # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
-          ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+          # Limit concurrent Gradle work to fit the hosted runner.
+          ./gradlew "${tasks[@]}" --no-daemon --max-workers=2 \
+            "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             "${extra_args[@]}"
 
       - name: Upload lint report
