@@ -59,12 +59,12 @@ val frameworkCount = android.R.plurals.unknown_framework_plural
     def write(self, name, text):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding='utf-8')
 
     def write_catalog(self, qualifier, text):
         path = self.catalog / qualifier / 'strings.xml'
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding='utf-8')
 
     def generate(self, succeeds=True, extra_args=()):
         result = subprocess.run(
