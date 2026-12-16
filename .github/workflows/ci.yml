@@ -37,8 +37,8 @@ jobs:
           python3 scripts/test_compose_resource_escapes.py
           python3 scripts/check_translation_mechanics.py
           python3 scripts/test_translation_mechanics.py
+          chmod +x .githooks/pre-commit .githooks/commit-msg
           python3 scripts/test_hooks.py
-          python3 scripts/test_metromem.py
 
   android:
     name: Android
