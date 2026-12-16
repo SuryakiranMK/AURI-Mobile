@@ -97,7 +97,7 @@ jobs:
             if gh release view nightly > /dev/null 2>&1; then
               test "$(gh release view nightly --json isPrerelease --jq .isPrerelease)" = true
               gh release upload nightly dist/AURI-Mobile.apk --clobber
-              gh release edit nightly --title 'AURI Mobile Nightly' --notes-file notes.md
+              gh release edit nightly --target "$GITHUB_SHA" --title 'AURI Mobile Nightly' --notes-file notes.md
             else
               gh release create nightly dist/AURI-Mobile.apk --target "$GITHUB_SHA" \
                 --prerelease --latest=false --title 'AURI Mobile Nightly' --notes-file notes.md
