@@ -1,3 +1,8 @@
+---v2.6.3
+# AURI Mobile releases and identity
+
+Aligned Android release and update packaging with AURI Mobile. Updated backup and diagnostic filenames and integration branding. Existing backups remain readable.
+
 ---v2.6.2
 # Cast cleanup
 
