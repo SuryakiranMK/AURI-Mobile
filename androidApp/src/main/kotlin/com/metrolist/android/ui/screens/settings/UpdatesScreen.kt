@@ -372,7 +372,10 @@ private suspend fun shareInstalledApk(context: Context) {
             val now = System.currentTimeMillis()
             directory
                 .listFiles()
-                ?.filter { (it.name.startsWith("auri-") || it.name.startsWith("metrolist-")) && now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
+                ?.filter { file ->
+                    val sharedApk = file.name.startsWith("auri-") || file.name.startsWith("metrolist-")
+                    sharedApk && now - file.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS
+                }
                 ?.forEach(File::delete)
             val destination = File.createTempFile("auri-", ".apk", directory)
             try {
