@@ -8,6 +8,10 @@ on:
         type: choice
         options: [release, debug]
         default: release
+      sign-release:
+        description: Require production signing for a release artifact
+        type: boolean
+        default: true
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -23,7 +27,7 @@ jobs:
     with:
       variant: ${{ inputs.variant || 'debug' }}
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
-      require-signing: ${{ inputs.variant == 'release' }}
+      require-signing: ${{ inputs.variant == 'release' && inputs.sign-release }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
     secrets:
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
