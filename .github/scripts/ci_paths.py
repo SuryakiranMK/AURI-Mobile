@@ -10,7 +10,7 @@ import subprocess
 PLATFORMS = ("android", "desktop", "ios", "repository")
 ALL_CHECKS = PLATFORMS
 WORKFLOWS = {
-    "android": ("build-android.yml", "reusable-android-build.yml"),
+    "android": ("build-android.yml", "reusable-android-build.yml", "auri-android-release.yml"),
     "desktop": ("build-desktop-native.yml", "build-desktop.yml", "reusable-desktop-", "reusable-windows-manager.yml"),
     "ios": ("build-ios.yml", "reusable-ios-build.yml"),
     "repository": ("verify-repository-checks.yml", "verify-aur-package.yml"),

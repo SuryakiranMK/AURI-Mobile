@@ -83,11 +83,11 @@ class CIWorkflowTest(unittest.TestCase):
         jobs = dict(re.findall(r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)", workflow.split("jobs:\n", 1)[1]))
         for paths, expected in (
             (["docs/checks.md", "README.md"], {"changes"}),
-            (["shared/src/commonMain/kotlin/Player.kt"], {"changes", "android", "desktop", "ios"}),
+            (["shared/src/commonMain/kotlin/Player.kt"], {"changes", "android"}),
             (["androidApp/src/main/Player.kt"], {"changes", "android"}),
-            (["desktopApp/src/jvmMain/Player.kt"], {"changes", "desktop"}),
+            (["desktopApp/src/jvmMain/Player.kt"], {"changes"}),
             (["packaging/flatpak/manifest.json.in", "aur/PKGBUILD"], {"changes"}),
-            (["gradle/libs.versions.toml"], {"changes", "android", "desktop", "ios"}),
+            (["gradle/libs.versions.toml"], {"changes", "android"}),
         ):
             selected = ci_paths.classify(paths)
             scheduled = set()
@@ -98,8 +98,7 @@ class CIWorkflowTest(unittest.TestCase):
             self.assertEqual(scheduled, expected, paths)
         self.assertEqual(workflow.count("uses: ./.github/actions/ci-changes"), 1)
         self.assertIn("cancel-in-progress: true", workflow)
-        self.assertIn("assemble: ${{ github.event_name != 'push' }}", jobs["android"])
-        self.assertIn("compile: ${{ github.event_name != 'push' }}", jobs["desktop"])
+        self.assertIn("assemble: true", jobs["android"])
 
     def task_arguments(self, workflow, step, replacements=None, **environment):
         from test_release_workflows import step_script

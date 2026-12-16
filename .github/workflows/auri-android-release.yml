@@ -1,0 +1,105 @@
+name: AURI Mobile Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Build a stable draft from a version tag or a nightly from main
+        type: choice
+        options: [stable, nightly]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate release version
+        id: version
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$CHANNEL" == stable ]]; then
+            [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+            bash .github/scripts/parse_changelog.sh "v$version" > /dev/null
+            version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)$/\1/p' androidApp/build.gradle.kts)"
+            test -s "fastlane/metadata/android/en-US/changelogs/$version_code.txt"
+          else
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            version="$version+${GITHUB_SHA:0:12}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/reusable-android-build.yml
+    with:
+      variant: release
+      app-version: ${{ needs.version.outputs.version }}
+      upload-artifact: true
+      artifact-name: auri-android
+      require-signing: true
+    secrets: inherit
+
+  publish:
+    needs: [version, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: auri-android
+          path: dist
+      - name: Verify Android package and signer
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tools=("$ANDROID_HOME"/build-tools/*/apksigner)
+          signer="${tools[-1]}"
+          test -x "$signer"
+          "$signer" verify --print-certs dist/Metrolist.apk > signer.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 25cc8e3f7dedcb8aa6a7adcfdc82ac8af15d8b655bab6e36f0b9aaa60a7f141c' signer.txt
+          package="$("${signer%/*}/aapt" dump badging dist/Metrolist.apk | sed -n '/^package: /p')"
+          [[ "$package" == "package: name='com.auri.music' "* && "$package" == *" versionName='$VERSION' "* ]]
+          mv dist/Metrolist.apk dist/AURI-Mobile.apk
+      - name: Upload AURI Mobile release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$CHANNEL" == stable ]]; then
+            bash .github/scripts/parse_changelog.sh "$GITHUB_REF_NAME" > notes.md
+            gh release create "$GITHUB_REF_NAME" dist/AURI-Mobile.apk --verify-tag \
+              --draft --title "AURI Mobile $GITHUB_REF_NAME" --notes-file notes.md
+          else
+            printf 'Android nightly %s from commit %s.\n' "$VERSION" "$GITHUB_SHA" > notes.md
+            if gh release view nightly > /dev/null 2>&1; then
+              test "$(gh release view nightly --json isPrerelease --jq .isPrerelease)" = true
+              gh release upload nightly dist/AURI-Mobile.apk --clobber
+              gh release edit nightly --target "$GITHUB_SHA" --title 'AURI Mobile Nightly' --notes-file notes.md
+            else
+              gh release create nightly dist/AURI-Mobile.apk --target "$GITHUB_SHA" \
+                --prerelease --latest=false --title 'AURI Mobile Nightly' --notes-file notes.md
+            fi
+          fi

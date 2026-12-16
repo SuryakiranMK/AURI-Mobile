@@ -27,7 +27,7 @@ class GenerateAndroidStringsTest(unittest.TestCase):
         )
         registration = 'val generateAndroidStrings =' + source.split(
             'val generateAndroidStrings =', 1
-        )[1].split('\nandroidComponents {', 1)[0]
+        )[1].split('\n@CacheableTask', 1)[0]
         (self.root / 'settings.gradle.kts').write_text('rootProject.name = "android-strings-test"\n')
         (self.root / 'build.gradle.kts').write_text(task + registration)
         self.write('src/main/kotlin/References.kt', '''
@@ -59,16 +59,16 @@ val frameworkCount = android.R.plurals.unknown_framework_plural
     def write(self, name, text):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding='utf-8')
 
     def write_catalog(self, qualifier, text):
         path = self.catalog / qualifier / 'strings.xml'
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding='utf-8')
 
     def generate(self, succeeds=True, extra_args=()):
         result = subprocess.run(
-            [os.environ.get('GRADLE', str(ROOT / 'gradlew')), '-p', str(self.root),
+            [os.environ.get('GRADLE', str(ROOT / ('gradlew.bat' if os.name == 'nt' else 'gradlew'))), '-p', str(self.root),
              'generateAndroidStrings', '--no-configuration-cache', '--console=plain', *extra_args],
             cwd=ROOT, capture_output=True, text=True,
         )

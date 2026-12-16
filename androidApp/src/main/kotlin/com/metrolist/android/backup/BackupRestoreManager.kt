@@ -36,6 +36,8 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.discord.DiscordTokenStore
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.backup_invalid_data
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.PortableSettings
@@ -52,6 +54,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.io.InputStream
 import java.util.UUID
@@ -196,7 +199,7 @@ class BackupRestoreManager(
                 Settings.shared.flush()
                 database.useReaderConnection { }
                 val databasePath = context.getDatabasePath(BACKUP_DATABASE_ENTRY).path
-                val staging = File(context.cacheDir, "metrolist-backup-${UUID.randomUUID()}")
+                val staging = File(context.cacheDir, "auri-backup-${UUID.randomUUID()}")
                 check(staging.mkdir()) { "Could not create backup directory" }
                 try {
                     val snapshot = File(staging, BACKUP_DATABASE_ENTRY)
@@ -336,7 +339,7 @@ class BackupRestoreManager(
                     } ?: error("Could not open backup")
 
                     if (!foundDb && !foundSettings && !foundLegacySettings && aliasJson == null) {
-                        error("Backup does not contain Metrolist data")
+                        error(getString(Res.string.backup_invalid_data))
                     }
                     check(!stagedWal.exists() || foundDb) { "Backup WAL has no database" }
                     manifest?.requireSupportedFormat()

@@ -717,5 +717,6 @@ private val PREFERRED_APK_NAMES =
         "AURI-Mobile-Android-release.apk",
         "androidApp-release.apk",
         "nightly-AURI-Mobile-Android-release.apk",
+        "Metrolist.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")

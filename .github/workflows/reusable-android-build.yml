@@ -78,7 +78,7 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: blacksmith-8vcpu-ubuntu-2604
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out repository
@@ -98,6 +98,7 @@ jobs:
         shell: bash
         env:
           APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
+          REQUIRE_SIGNING: ${{ inputs.require-signing }}
           BUILD_VARIANT: ${{ inputs.variant }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           UPLOAD_SENTRY: ${{ inputs.upload-sentry }}
@@ -132,11 +133,11 @@ jobs:
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
-          if [[ "$BUILD_VARIANT" != "debug" ]]; then
+          if [[ "$BUILD_VARIANT" != "debug" && "$REQUIRE_SIGNING" == "true" ]]; then
             test -n "$LASTFM_API_KEY" || { echo "LASTFM_API_KEY is required for release builds" >&2; exit 1; }
             test -n "$LASTFM_SECRET" || { echo "LASTFM_SECRET is required for release builds" >&2; exit 1; }
           fi
-          if [[ "$BUILD_VARIANT" == "release" ]]; then
+          if [[ "$BUILD_VARIANT" == "release" && "$REQUIRE_SIGNING" == "true" ]]; then
             test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required for release builds" >&2; exit 1; }
             test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required for release builds" >&2; exit 1; }
           fi
@@ -225,9 +226,9 @@ jobs:
               tasks+=(':androidApp:assembleDebug')
             fi
           fi
-          # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
-          ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+          # Limit concurrent Gradle work to fit the hosted runner.
+          ./gradlew "${tasks[@]}" --no-daemon --max-workers=2 \
+            "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             "${extra_args[@]}"
 
       - name: Upload lint report

@@ -1,4 +1,8 @@
-# Install Metrolist KMP
+# Install AURI Mobile
+
+Download the signed Android APK from [AURI Mobile releases](https://github.com/SuryakiranMK/AURI-Mobile/releases). See the [Android guide](android.md) for package identity, updates and troubleshooting. Compare the APK's SHA-256 digest with the asset digest shown on GitHub.
+
+## Upstream Metrolist packages
 
 Choose your platform: [Android](android.md), [iOS and iPadOS](ios.md), [Windows](windows.md), [macOS](macos.md), or [Linux](linux.md).
 

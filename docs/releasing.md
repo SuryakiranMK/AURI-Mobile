@@ -1,5 +1,16 @@
 # Releasing
 
+AURI Mobile publishes a universal Android APK named `AURI-Mobile.apk` from the [Android release workflow](../.github/workflows/auri-android-release.yml). The in-app updater also accepts the historical AURI APK names. The former multiplatform stable and nightly workflows are callable definitions for downstream use.
+
+1. Run Android CI and the relevant [local checks](checks.md). Increment versionCode, align appVersion with the intended tag, and add the version's notes to [changelog.md](changelog.md) and Fastlane.
+2. Dispatch the Android release workflow on the version tag with the stable channel. Configure the Android signing and integration secrets listed in the reusable Android build. The workflow checks the package, version and signer against the installed release identity and creates a draft.
+3. Validate the draft APK and test an in-place upgrade. Publish the draft as latest after verification. If hosted signing is unavailable, build locally with the existing release key, verify the same package and signer, and upload the APK to a draft targeting the commit used for the build.
+4. For nightlies, dispatch on main with the nightly channel. The APK version includes the build commit and GitHub keeps the nightly as a prerelease.
+
+## Inherited multiplatform release reference
+
+The remaining notes describe the inherited workflows and package formats.
+
 Change `appVersion` only with release authorization. Workflows own signing, checksums, publication and cleanup. Package names and download channels are in [installation](install/README.md#get-the-package).
 
 ## Reuse verification
