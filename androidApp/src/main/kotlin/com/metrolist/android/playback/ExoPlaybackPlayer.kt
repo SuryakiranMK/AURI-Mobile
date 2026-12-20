@@ -618,6 +618,7 @@ class ExoPlaybackPlayer(
     private var minimumPositionMs = 0L
     private var currentSongValue: SongItem? = null
     private var activeAudioSource: SeekableMediaSource? = null
+    private var pendingSabrSeek = false
     private var activeVideoSourcePrepared = false
     private var activeVideoSource: SeekableMediaSource? = null
         set(value) {
@@ -766,6 +767,7 @@ class ExoPlaybackPlayer(
             ) {
                 if (source !== exo || player !== source || controllerClock != null) return
                 _wantsPlayback.value = player.playWhenReady
+                if (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED) finishSabrSeek()
                 updateProgressState(reportSample = false)
             }
 
@@ -871,6 +873,7 @@ class ExoPlaybackPlayer(
 
             override fun onPlayerError(error: PlaybackException) {
                 if (source !== exo) return
+                finishSabrSeek()
                 Timber.tag(MUSIC_VIDEO_TAG).e(
                     "player error player=%s instance=%d videoId=%s code=%d type=%s positionMs=%d hasVideo=%s",
                     playerId(),
@@ -1204,9 +1207,17 @@ class ExoPlaybackPlayer(
             continuePlaying = exo.playWhenReady,
         )
         recoveryReportingFloor = null
-        activeAudioSource?.updatePlaybackPosition(target)
-        activeVideoSource?.updatePlaybackPosition(target)
+        pendingSabrSeek = false
+        for (mediaSource in listOfNotNull(activeAudioSource, activeVideoSource)) {
+            if (mediaSource is SabrInputStream) {
+                mediaSource.beginPlaybackSeek(target)
+                pendingSabrSeek = true
+            } else {
+                mediaSource.updatePlaybackPosition(target)
+            }
+        }
         exo.seekTo(target)
+        if (exo.playbackState != Player.STATE_BUFFERING) finishSabrSeek()
         if (currentInstance > 0L) {
             // Media3 can adjust a seek to a supported position or reject it on an unseekable source.
             minimumPositionMs = exo.currentPosition.coerceAtLeast(0L)
@@ -1214,6 +1225,14 @@ class ExoPlaybackPlayer(
         }
         onSeekCheckpoint()
         maybeRecoverAudioOutput(userAction = AudioOutputUserAction.SEEK)
+    }
+
+    private fun finishSabrSeek() {
+        if (!pendingSabrSeek) return
+        pendingSabrSeek = false
+        val position = exo.currentPosition.coerceAtLeast(0L)
+        (activeAudioSource as? SabrInputStream)?.endPlaybackSeek(position)
+        (activeVideoSource as? SabrInputStream)?.endPlaybackSeek(position)
     }
 
     private fun recordSeek(
