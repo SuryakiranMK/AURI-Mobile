@@ -28,6 +28,8 @@ Recovery budgets span replacement players. Preparing a candidate does not reset 
 
 Android Bluetooth recovery observes the actual AudioTrack route and available output signals. Pauses, buffering, muted output and transitions defer recovery. Do not infer audible failure from source silence or missing Bluetooth permission. Validate route recovery on real hardware.
 
+Android configures the native DSP before preparing each source and updates normalization from the tagged resource at a gapless stream flush. Offload eligibility uses the actual normalization gain so hardware offload cannot bypass required PCM normalization.
+
 ## Verification
 
 Run affected [platform checks](checks.md#platform-checks). Check audible output on each affected route with effects on and off, speed/pitch changes, silence skipping, crossfade and interruption. iOS HLS needs a separate check for its unavailable-processing state. Backend tests cannot verify offload, Bluetooth output or tap installation on devices.

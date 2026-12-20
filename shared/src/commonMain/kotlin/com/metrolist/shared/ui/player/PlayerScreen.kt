@@ -754,7 +754,7 @@ fun PlayerScreen(
                                 duration = duration,
                                 isPlaying = isPlaying,
                                 textBackgroundColor = Color.White,
-                                canSeek = !isListenTogetherGuest,
+                                canSeek = !isListenTogetherGuest && displaysPlayingSong,
                                 songId = currentSong?.id,
                                 progressColor = Color.White,
                                 isLive = uiState.isLive || playbackResource?.isLive == true,

@@ -12,7 +12,7 @@ internal fun playbackDurationMs(
     if (isLive) {
         0L
     } else {
-        backendDurationMs.takeIf { playbackPrepared && it >= 0L }
+        backendDurationMs.takeIf { playbackPrepared && it > 0L }
             ?: selectedSong?.duration?.times(1_000L)?.coerceAtLeast(0L)
             ?: 0L
     }

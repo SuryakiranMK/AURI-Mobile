@@ -374,6 +374,7 @@ internal fun shouldRecoverPlaybackAfterScreenOffFocusLoss(
 class ExoPlaybackPlayer(
     context: Context,
     private val onPlaybackCommand: () -> Unit = {},
+    private val onSeekCheckpoint: () -> Unit = {},
     private val isVideoTransitionPending: () -> Boolean = { false },
     private val sabrPlaybackCache: SabrPlaybackCache = SabrPlaybackCache(),
 ) : AndroidPlaybackPlayer {
@@ -424,6 +425,10 @@ class ExoPlaybackPlayer(
             SilenceSkippingSupport(
                 context,
                 normalization,
+                normalizationGainDb = { resource ->
+                    20.0 *
+                        kotlin.math.log10(resource.normalizationGain().coerceAtLeast(0.000001f).toDouble())
+                },
                 onAudioOutputEvent = { event, details ->
                     scope.launch {
                         recordPlaybackState(
@@ -456,6 +461,7 @@ class ExoPlaybackPlayer(
                 setHandleAudioBecomingNoisy(true)
                 normalizationProcessors[this] = normalization
                 silenceSupport[this] = silence
+                configureNativeDsp(this, null)
                 silence.attach(this)
                 val player = this
                 PlaybackEventLog.info(
@@ -783,6 +789,13 @@ class ExoPlaybackPlayer(
                             "toPositionMs" to newPosition.positionMs.toString(),
                         ),
                 )
+                if (currentInstance > 0L &&
+                    (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT)
+                ) {
+                    minimumPositionMs = newPosition.positionMs.coerceAtLeast(0L)
+                    _currentPosition.value = minimumPositionMs
+                    onSeekCheckpoint()
+                }
                 if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION &&
                     nextPlaylistIndex != C.INDEX_UNSET && newPosition.mediaItemIndex == nextPlaylistIndex
                 ) {
@@ -1166,10 +1179,11 @@ class ExoPlaybackPlayer(
         if (currentSong.value?.isLive == true) return
         onPlaybackCommand()
         if (nextStarted) cancelNextInternal()
-        val target = position.coerceAtLeast(0L)
+        val target = position.coerceIn(0L, _duration.value.takeIf { it > 0L } ?: Long.MAX_VALUE)
         recordSeek(exo, target, source)
         if (queueTrackChangePending && currentResource == null) {
             request(queue.currentSong(), target, resumePlayback = exo.playWhenReady)
+            onSeekCheckpoint()
             return
         }
         minimumPositionMs = target
@@ -1193,6 +1207,12 @@ class ExoPlaybackPlayer(
         activeAudioSource?.updatePlaybackPosition(target)
         activeVideoSource?.updatePlaybackPosition(target)
         exo.seekTo(target)
+        if (currentInstance > 0L) {
+            // Media3 can adjust a seek to a supported position or reject it on an unseekable source.
+            minimumPositionMs = exo.currentPosition.coerceAtLeast(0L)
+            _currentPosition.value = minimumPositionMs
+        }
+        onSeekCheckpoint()
         maybeRecoverAudioOutput(userAction = AudioOutputUserAction.SEEK)
     }
 
@@ -1234,6 +1254,14 @@ class ExoPlaybackPlayer(
 
     override fun applyAudioPreferences() {
         normalizationProcessors.values.forEach { it.refreshGain() }
+        silenceSupport.keys.forEach { player -> configureNativeDsp(player, normalizationProcessors[player]?.resource) }
+        applyPlaybackGains()
+    }
+
+    private fun configureNativeDsp(
+        player: ExoPlayer,
+        resource: PlaybackResource?,
+    ) {
         val eq = EqualizerProfiles.configuration
         val nativeEq = eq.canUseAuriFixedEq()
         val sortedBands =
@@ -1246,20 +1274,16 @@ class ExoPlaybackPlayer(
                 emptyList()
             }
         val gains = FloatArray(10) { idx -> sortedBands.getOrNull(idx)?.gain?.toFloat() ?: 0f }
-        silenceSupport.forEach { (player, support) ->
-            val resource = normalizationProcessors[player]?.resource
-            val gain = resource.normalizationGain().coerceAtLeast(0.000001f)
-            val normGainDb = 20.0 * kotlin.math.log10(gain.toDouble())
-            support.auriDsp?.configureDsp(
-                gains = gains,
-                preampDb = if (nativeEq) (eq.preampDb + (eq.profile?.preamp ?: 0.0)).toFloat() else 0f,
-                autoHeadroom = false,
-                loudnessGainDb = normGainDb,
-                normalizerEnabled = Settings.shared.audioNormalization,
-                eqEnabled = nativeEq && EqualizerProfiles.isEnabled,
-            )
-        }
-        applyPlaybackGains()
+        val gain = resource.normalizationGain().coerceAtLeast(0.000001f)
+        val normGainDb = 20.0 * kotlin.math.log10(gain.toDouble())
+        silenceSupport[player]?.auriDsp?.configureDsp(
+            gains = gains,
+            preampDb = if (nativeEq) (eq.preampDb + (eq.profile?.preamp ?: 0.0)).toFloat() else 0f,
+            autoHeadroom = false,
+            loudnessGainDb = normGainDb,
+            normalizerEnabled = Settings.shared.audioNormalization,
+            eqEnabled = nativeEq && EqualizerProfiles.isEnabled,
+        )
     }
 
     override fun setAudioOutputEnabled(enabled: Boolean) {
@@ -1859,7 +1883,7 @@ class ExoPlaybackPlayer(
                     // Some ROMs (HyperOS) stall a whole session after a muted track idles on it for 60s in the background.
                     audioSessionId = Util.generateAudioSessionIdV21(context),
                 )
-            normalizationProcessors[candidate]?.resource = resource
+            setDspResource(candidate, resource)
             var candidateAudioSource: SeekableMediaSource? = null
             var candidateVideoSource: SeekableMediaSource? = null
             val generation = ++nextGeneration
@@ -2114,9 +2138,9 @@ class ExoPlaybackPlayer(
             } else {
                 null
             }
-        val normalizationGain = normalizationProcessors[player]?.normalizationGain
+        val normalizationGain = resource.normalizationGain()
         val canOffload =
-            player === exo && normalizationGain != null &&
+            player === exo &&
                 (nextPlaylistIndex == C.INDEX_UNSET || nextResource.normalizationGain() == 1f) &&
                 AudioOffloadEligibility(
                     equalizer = EqualizerProfiles.configuration,
@@ -2153,15 +2177,19 @@ class ExoPlaybackPlayer(
         applyPlaybackGains()
     }
 
+    private fun setDspResource(
+        player: ExoPlayer,
+        resource: PlaybackResource?,
+    ) {
+        val normalization = normalizationProcessors[player] ?: return
+        if (normalization.resource === resource) return
+        normalization.resource = resource
+        configureNativeDsp(player, resource)
+    }
+
     private fun applyPlaybackGains() {
-        normalizationProcessors[exo]?.let {
-            it.resource = currentResource
-        }
-        nextPlayer?.let { player ->
-            normalizationProcessors[player]?.let {
-                it.resource = nextResource
-            }
-        }
+        setDspResource(exo, currentResource)
+        nextPlayer?.let { setDspResource(it, nextResource) }
         updateOffloadPreferences(exo)
         nextPlayer?.let { updateOffloadPreferences(it) }
         exo.volume =
@@ -2757,7 +2785,7 @@ class ExoPlaybackPlayer(
                 } else {
                     previousPlayer
                 }
-            normalizationProcessors[candidate]?.resource = preparedResource
+            setDspResource(candidate, preparedResource)
             setVideoTrackEnabled(
                 candidate,
                 shouldEnableVideoTrack(
@@ -3689,7 +3717,7 @@ internal class ExoPlaybackBenchmarkPlayer(
     context: Context,
 ) : PlaybackBenchmarkPlayer {
     private val context = context.applicationContext
-    private val silence = SilenceSkippingSupport(this.context)
+    private val silence = SilenceSkippingSupport(this.context, normalizationGainDb = { 0.0 })
     private val exo =
         ExoPlayer
             .Builder(this.context)
