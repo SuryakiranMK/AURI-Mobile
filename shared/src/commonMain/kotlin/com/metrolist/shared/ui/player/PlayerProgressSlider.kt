@@ -80,6 +80,7 @@ internal fun PlayerProgressSlider(
     val latestDuration by rememberUpdatedState(duration)
     val displayedPosition by
         produceState(
+            currentPosition,
             songId,
             entryKey,
             duration,

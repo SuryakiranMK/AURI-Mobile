@@ -1104,12 +1104,15 @@ class PlayerViewModel(
     ): Boolean {
         val currentEntryKey = queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
         val currentDuration = playerConnection.duration.value
-        if (!progress.isFinite() || durationMs <= 0L || currentDuration <= 0L ||
+        if (!progress.isFinite() || durationMs <= 0L ||
             songId == null || songId != playerConnection.currentSong.value?.id || expectedEntryKey != currentEntryKey
         ) {
             return false
         }
-        val position = (progress.coerceIn(0f, 1f).toDouble() * durationMs).toLong().coerceAtMost(currentDuration)
+        val position =
+            (progress.coerceIn(0f, 1f).toDouble() * durationMs)
+                .toLong()
+                .coerceAtMost(currentDuration.takeIf { it > 0L } ?: durationMs)
         playerConnection.seekTo(
             position,
             PlaybackSeekSource("seek_bar", mapOf("fraction" to progress.toString(), "durationMs" to durationMs.toString())),
