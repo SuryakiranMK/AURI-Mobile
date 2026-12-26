@@ -55,11 +55,12 @@ internal fun decidePlaybackCheckpoint(
     persistentQueue: Boolean,
     previous: PersistPlayerState?,
     state: () -> PersistPlayerState?,
+    force: Boolean = false,
 ): PlaybackCheckpointDecision {
     if (!lifecycle.canSave(persistentQueue)) return PlaybackCheckpointDecision(null, previous)
     if (!persistentQueue) return PlaybackCheckpointDecision(writer.requestClear(), null)
     val next = state() ?: return PlaybackCheckpointDecision(null, previous)
-    if (!shouldPersistPlaybackState(previous, next)) return PlaybackCheckpointDecision(null, previous)
+    if (!force && !shouldPersistPlaybackState(previous, next)) return PlaybackCheckpointDecision(null, previous)
     return PlaybackCheckpointDecision(writer.request(next), next)
 }
 

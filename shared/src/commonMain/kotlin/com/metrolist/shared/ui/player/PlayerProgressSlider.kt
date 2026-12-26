@@ -68,7 +68,9 @@ internal fun PlayerProgressSlider(
     val positionActive = LocalPlayerPositionActive.current
     var trackWidthPx by remember { mutableIntStateOf(0) }
     val progressWidthPx = trackWidthPx
-    val currentPosition by key(songId) { viewModel.currentPosition.collectWhilePlayerActive(positionActive) }
+    val queue by viewModel.queueState.collectWhilePlayerActive(positionActive)
+    val entryKey = queue.entries.getOrNull(queue.currentIndex)?.key
+    val currentPosition by key(songId, entryKey) { viewModel.currentPosition.collectWhilePlayerActive(positionActive) }
     val playbackSpeed by viewModel.playbackSpeed.collectWhilePlayerActive(positionActive)
     val interpolationSpeed = playbackSpeed
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive(positionActive)
@@ -80,6 +82,7 @@ internal fun PlayerProgressSlider(
         produceState(
             currentPosition,
             songId,
+            entryKey,
             duration,
             interpolationSpeed,
             isProgressAnimating,
@@ -123,11 +126,11 @@ internal fun PlayerProgressSlider(
     val bufferedProgress by viewModel.bufferedProgress.collectPlaybackDisplayState(positionActive) {
         progressAtPixel(it, progressWidthPx)
     }
-    var sliderValue by remember(songId, duration, isLive) { mutableFloatStateOf(0f) }
-    var isDraggingSlider by remember(songId, duration, isLive) { mutableStateOf(false) }
+    var sliderValue by remember(songId, entryKey, isLive) { mutableFloatStateOf(0f) }
+    var isDraggingSlider by remember(songId, entryKey, isLive) { mutableStateOf(false) }
     var pendingSeek by rememberPendingSeekPosition(
         songId = songId,
-        durationMs = duration,
+        entryKey = entryKey,
         enabled = canSeek && !isLive && duration > 0L,
         position = { currentPosition },
         renderedPosition = { displayedPosition },
@@ -151,7 +154,7 @@ internal fun PlayerProgressSlider(
         }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        key(songId, isLive) {
+        key(songId, entryKey, isLive) {
             PlaybackProgressSlider(
                 modifier =
                     Modifier
@@ -160,15 +163,14 @@ internal fun PlayerProgressSlider(
                             contentDescription = positionLabel
                             stateDescription = timeDescription
                         },
-                // Only seed in composition; subsequent samples update SliderState through the provider.
-                value = if (isLive) 1f else remember { progress() },
+                value = if (isLive) 1f else progress(),
                 valueProvider = {
                     if (isLive) {
                         1f
                     } else if (isDraggingSlider) {
                         sliderValue
                     } else {
-                        pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress()
+                        pendingSeek?.takeIf { duration > 0L }?.let { (it.targetMs.toFloat() / duration).coerceIn(0f, 1f) } ?: progress()
                     }
                 },
                 onValueChange = { newValue ->
@@ -187,7 +189,7 @@ internal fun PlayerProgressSlider(
                                 targetMs = (sliderValue.coerceIn(0f, 1f).toDouble() * duration).toLong(),
                                 previousPositionMs = viewModel.currentPosition.value,
                             )
-                        if (viewModel.seekTo(sliderValue, duration, songId)) pendingSeek = seek
+                        if (viewModel.seekTo(sliderValue, duration, songId, entryKey)) pendingSeek = seek
                     }
                     isDraggingSlider = false
                 },

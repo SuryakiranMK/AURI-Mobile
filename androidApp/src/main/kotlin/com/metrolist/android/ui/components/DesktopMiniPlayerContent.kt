@@ -205,10 +205,12 @@ private fun DesktopMiniPlayerProgress(
     val position = if (active) player.currentPosition.collectAsState() else remember { mutableStateOf(player.currentPosition.value) }
     val duration by player.duration.collectAsState()
     val buffered by player.bufferedProgress.collectAsState()
-    var draggedFraction by remember(songId) { mutableStateOf<Float?>(null) }
+    val queue by player.queueState.collectAsState()
+    val entryKey = queue.entries.getOrNull(queue.currentIndex)?.key
+    var draggedFraction by remember(songId, entryKey) { mutableStateOf<Float?>(null) }
     var pendingSeek by rememberPendingSeekPosition(
         songId = songId,
-        durationMs = duration,
+        entryKey = entryKey,
         enabled = enabled && !isLive && duration > 0L,
         position = { position.value },
     )
@@ -231,14 +233,15 @@ private fun DesktopMiniPlayerProgress(
                 }
             },
             onValueChangeFinished = {
-                if (!isLive) {
+                val currentEntry = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+                if (enabled && !isLive && duration > 0L && player.currentSong.value?.id == songId && currentEntry == entryKey) {
                     draggedFraction?.let {
                         val targetMs = (it * duration).toLong()
                         pendingSeek = PendingSeekPosition(targetMs, player.currentPosition.value)
                         player.seekTo(targetMs)
                     }
-                    draggedFraction = null
                 }
+                draggedFraction = null
             },
             isPlaying = isPlaying,
             enabled = enabled && !isLive && duration > 0,

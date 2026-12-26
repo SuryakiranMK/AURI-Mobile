@@ -515,6 +515,7 @@ class MusicService :
             ExoPlaybackPlayer(
                 this,
                 onPlaybackCommand = ::onPlaybackCommand,
+                onSeekCheckpoint = { if (::queueCoordinator.isInitialized) savePlaybackState(force = true) },
                 isVideoTransitionPending = { ::videoMode.isInitialized && videoMode.isVideoModeResolving.value },
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
             )
@@ -526,7 +527,7 @@ class MusicService :
                 scope = serviceScope,
                 _repeatMode = _repeatMode,
                 _shuffleModeEnabled = _shuffleModeEnabled,
-                onSave = ::savePlaybackState,
+                onSave = { savePlaybackState() },
                 onSessionReset = {
                     streamRecoveryVideoId = null
                     streamRecoveryBudget = null
@@ -603,7 +604,7 @@ class MusicService :
                 repeatMode = _repeatMode,
                 shuffleModeEnabled = _shuffleModeEnabled,
                 fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
-                onSave = ::savePlaybackState,
+                onSave = { savePlaybackState() },
                 onQueueCleared = ::clearPersistedPlaybackState,
                 onDiscordUpdate = ::syncDiscordState,
             )
@@ -2447,8 +2448,8 @@ class MusicService :
             }
         }
         serviceScope.launch {
-            observePlaybackCheckpoints(player.isPlaying, snapshotFlow { Settings.shared.persistentQueue }) {
-                savePlaybackState()
+            observePlaybackCheckpoints(player.isPlaying, snapshotFlow { Settings.shared.persistentQueue }, intervalMs = 5_000L) {
+                savePlaybackState(force = true)
             }
         }
         serviceScope.launch {
@@ -2486,7 +2487,7 @@ class MusicService :
     private fun buildPersistPlayerState(): PersistPlayerState? =
         if (playbackPersistenceLifecycle.restoring) null else queueCoordinator.buildPersistPlayerState()
 
-    private fun savePlaybackState() {
+    private fun savePlaybackState(force: Boolean = false) {
         if (!playbackPersistenceLifecycle.restoring) queueCoordinator.saveShuffleMode()
         val decision =
             decidePlaybackCheckpoint(
@@ -2495,6 +2496,7 @@ class MusicService :
                 persistentQueue = Settings.shared.persistentQueue,
                 previous = lastPersistenceState,
                 state = ::buildPersistPlayerState,
+                force = force,
             )
         val request = decision.request ?: return
         pendingPlaybackClear = request.takeIf { it.clear }

@@ -2,10 +2,12 @@ package com.auri.music.player
 
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import com.auri.music.data.AuriNativeEngine
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import java.nio.ByteBuffer
 
 /**
@@ -13,7 +15,9 @@ import java.nio.ByteBuffer
  * (10-band ISO EQ, -14.0 LUFS loudness normalization, and soft peak limiting).
  */
 @OptIn(UnstableApi::class)
-class AuriDspAudioProcessor : BaseAudioProcessor() {
+class AuriDspAudioProcessor(
+    private val normalizationGainDb: (PlaybackResource) -> Double,
+) : BaseAudioProcessor() {
     @Volatile
     private var nativeHandle: Long = 0L
 
@@ -27,10 +31,10 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
     private var autoHeadroomEnabled: Boolean = true
 
     @Volatile
-    private var loudnessGainDb: Double = -4.5
+    private var loudnessGainDb: Double = 0.0
 
     @Volatile
-    private var normalizerEnabled: Boolean = true
+    private var normalizerEnabled: Boolean = false
 
     @Volatile
     private var eqEnabled: Boolean = false
@@ -111,8 +115,18 @@ class AuriDspAudioProcessor : BaseAudioProcessor() {
 
     @Synchronized
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        val resource =
+            streamMetadata.periodUid?.takeUnless { streamMetadata.timeline.isEmpty }?.let { uid ->
+                val windowIndex = streamMetadata.timeline.getPeriodByUid(uid, Timeline.Period()).windowIndex
+                streamMetadata.timeline
+                    .getWindow(windowIndex, Timeline.Window())
+                    .mediaItem.localConfiguration
+                    ?.tag as? PlaybackResource
+            }
+        if (resource != null) loudnessGainDb = normalizationGainDb(resource)
         if (nativeHandle != 0L) {
             AuriNativeEngine.dspReset(nativeHandle)
+            pushConfigToNative()
         }
     }
 

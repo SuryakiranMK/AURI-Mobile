@@ -11,6 +11,7 @@ const val PLAYBACK_CHECKPOINT_INTERVAL_MS = 30_000L
 suspend fun observePlaybackCheckpoints(
     playing: Flow<Boolean>,
     enabled: Flow<Boolean>,
+    intervalMs: Long = PLAYBACK_CHECKPOINT_INTERVAL_MS,
     checkpoint: suspend () -> Unit,
 ) {
     combine(playing, enabled) { isPlaying, isEnabled -> isPlaying to isEnabled }
@@ -18,7 +19,7 @@ suspend fun observePlaybackCheckpoints(
         .collectLatest { (isPlaying, isEnabled) ->
             checkpoint()
             while (isPlaying && isEnabled) {
-                delay(PLAYBACK_CHECKPOINT_INTERVAL_MS)
+                delay(intervalMs)
                 checkpoint()
             }
         }

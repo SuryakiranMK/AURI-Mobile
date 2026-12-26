@@ -1,3 +1,8 @@
+---v2.6.4
+# Playback reliability and persistence
+
+Improved player progress and seeking, including duration updates and repeated songs. Save playback checkpoints every five seconds and after seeks. Configure native audio processing for newly prepared tracks and preserve their normalization gain across gapless playback.
+
 ---v2.6.3
 # AURI Mobile releases and identity
 

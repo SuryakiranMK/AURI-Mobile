@@ -69,6 +69,26 @@ fun PlaybackProgressSlider(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
+    val focused by interactionSource.collectIsFocusedAsState()
+    val isTv = LocalIsTv.current
+    val focusColor = MaterialTheme.colorScheme.primary
+    if (style == SliderStyle.DEFAULT && showThumb) {
+        Slider(
+            value = valueProvider().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f,
+            modifier =
+                modifier
+                    .retainPlaybackKeyFocus()
+                    .fillMaxWidth()
+                    .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+            enabled = enabled,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            colors = colors,
+            interactionSource = interactionSource,
+        )
+        return
+    }
+
     val latestValueProvider by rememberUpdatedState(valueProvider)
     val sliderState =
         rememberSliderState(
@@ -83,44 +103,25 @@ fun PlaybackProgressSlider(
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
     }
-    LaunchedEffect(value) {
-        sliderState.value = value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-    }
 
-    val focused by interactionSource.collectIsFocusedAsState()
-    val isTv = LocalIsTv.current
-    val focusColor = MaterialTheme.colorScheme.primary
     if (style == SliderStyle.DEFAULT) {
-        if (!showThumb) {
-            Slider(
-                state = sliderState,
-                modifier =
-                    modifier
-                        .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
-                        .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-                thumb = { Spacer(Modifier.size(0.dp)) },
-            )
-        } else {
-            Slider(
-                state = sliderState,
-                modifier =
-                    modifier
-                        .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
-                        .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-            )
-        }
+        Slider(
+            state = sliderState,
+            modifier =
+                modifier
+                    .retainPlaybackKeyFocus()
+                    .fillMaxWidth()
+                    .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+            enabled = enabled,
+            onValueChange = { position ->
+                sliderState.value = position
+                onValueChange(position)
+            },
+            onValueChangeFinished = onValueChangeFinished,
+            colors = colors,
+            interactionSource = interactionSource,
+            thumb = { Spacer(Modifier.size(0.dp)) },
+        )
         return
     }
 
@@ -152,7 +153,10 @@ fun PlaybackProgressSlider(
                     }
                 },
         enabled = enabled,
-        onValueChange = onValueChange,
+        onValueChange = { position ->
+            sliderState.value = position
+            onValueChange(position)
+        },
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interactionSource,

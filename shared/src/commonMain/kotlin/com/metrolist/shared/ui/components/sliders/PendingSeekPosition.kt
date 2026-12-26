@@ -15,12 +15,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Composable
 fun rememberPendingSeekPosition(
     songId: String?,
-    durationMs: Long,
+    entryKey: Long?,
     enabled: Boolean,
     position: () -> Long,
     renderedPosition: () -> Long = position,
 ): MutableState<PendingSeekPosition?> {
-    val pending = remember(songId, durationMs, enabled) { mutableStateOf<PendingSeekPosition?>(null) }
+    val pending = remember(songId, entryKey, enabled) { mutableStateOf<PendingSeekPosition?>(null) }
     val latestPosition by rememberUpdatedState(position)
     val latestRenderedPosition by rememberUpdatedState(renderedPosition)
     LaunchedEffect(pending, pending.value) {

@@ -194,6 +194,7 @@ class PlayerViewModel(
     fun currentPositionMs(): Long = playerConnection.currentPositionMs()
 
     val currentPosition: StateFlow<Long> = playerConnection.currentPosition
+    val queueState = playerConnection.queueState
     val bufferedPosition: StateFlow<Long> = playerConnection.bufferedPosition
     val playbackSpeed: StateFlow<Float> = playerConnection.playbackSpeedFlow
     val isPlaybackLoading: StateFlow<Boolean> = playerConnection.isPlaybackLoading
@@ -1099,13 +1100,19 @@ class PlayerViewModel(
         progress: Float,
         durationMs: Long,
         songId: String?,
+        expectedEntryKey: Long? = queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key },
     ): Boolean {
-        if (!progress.isFinite() || durationMs <= 0L || durationMs != playerConnection.duration.value ||
-            songId != playerConnection.currentSong.value?.id
+        val currentEntryKey = queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+        val currentDuration = playerConnection.duration.value
+        if (!progress.isFinite() || durationMs <= 0L ||
+            songId == null || songId != playerConnection.currentSong.value?.id || expectedEntryKey != currentEntryKey
         ) {
             return false
         }
-        val position = (progress.coerceIn(0f, 1f).toDouble() * durationMs).toLong()
+        val position =
+            (progress.coerceIn(0f, 1f).toDouble() * durationMs)
+                .toLong()
+                .coerceAtMost(currentDuration.takeIf { it > 0L } ?: durationMs)
         playerConnection.seekTo(
             position,
             PlaybackSeekSource("seek_bar", mapOf("fraction" to progress.toString(), "durationMs" to durationMs.toString())),

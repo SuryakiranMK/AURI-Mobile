@@ -131,6 +131,8 @@ internal class AndroidQueueCoordinator(
         val queue = player.queueSnapshots.value
         if (queue.displayedItems.isEmpty()) return null
         val currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices)
+        val currentSong = player.currentSong.value
+        if (currentSong != null && currentSong.id != queue.displayedItems[currentIndex].id) return null
         val persistedQueue = queue.copy(currentIndex = currentIndex)
 
         val playing = player.isPlaying.value

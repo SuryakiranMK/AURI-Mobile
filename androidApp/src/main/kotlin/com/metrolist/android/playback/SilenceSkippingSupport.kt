@@ -23,6 +23,7 @@ import com.metrolist.shared.playback.InstantSilenceDetector
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.instantSilenceSeekTarget
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +45,7 @@ private const val MUSIC_SILENCE_THRESHOLD_DB = -50.0
 internal class SilenceSkippingSupport(
     context: Context,
     vararg extraProcessors: AudioProcessor,
+    normalizationGainDb: (PlaybackResource) -> Double,
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
 ) {
@@ -75,7 +77,7 @@ internal class SilenceSkippingSupport(
                 val equalizer = EqualizerAudioProcessor().also { this@SilenceSkippingSupport.equalizer = it }
                 val auriDspProcessor =
                     com.auri.music.player
-                        .AuriDspAudioProcessor()
+                        .AuriDspAudioProcessor(normalizationGainDb)
                         .also { this@SilenceSkippingSupport.auriDsp = it }
                 return pitchSafeAudioSink(
                     context,
